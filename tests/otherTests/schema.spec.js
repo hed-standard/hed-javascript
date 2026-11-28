@@ -550,6 +550,7 @@ describe('HED schemas', () => {
       assert.deepStrictEqual(upperErrors, [])
       assert.deepStrictEqual(Array.from(upperSchemas.schemas.keys()), ['', 'ts'])
       assert.strictEqual(upperSchemas.getSchema('Ts'), upperSchemas.getSchema('ts'))
+      assert.isUndefined(upperSchemas.getSchema(undefined))
     })
 
     it('a tag keeps its typed prefix in its original form and shows the namespace in lower case when formatted', async () => {

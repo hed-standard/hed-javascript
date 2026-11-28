@@ -108,7 +108,7 @@ export class HedSchemas {
    * @returns {HedSchema|undefined} The schema object corresponding to that prefix.
    */
   getSchema(schemaName) {
-    return this.schemas?.get(schemaName.toLowerCase())
+    return this.schemas?.get(schemaName?.toLowerCase())
   }
 
   /**
