@@ -6,13 +6,4 @@
  * was added, not a diagnosis. Set HED_RUN_SKIPPED=1 to run the listed cases anyway.
  *
  */
-export const skippedTests = {
-  'tag-namespace-prefix-case-insensitive':
-    'Namespace prefixes are matched with case (namespace names are case-insensitive since specification 3.1.1).',
-  'tag-namespace_prefix-with-colon-values':
-    'Namespace prefixes are matched with case (namespace names are case-insensitive since specification 3.1.1).',
-  'tag-expression-repeated-namespace-case':
-    'Namespace prefixes are matched with case (namespace names are case-insensitive since specification 3.1.1).',
-  'standard-version-twice-in-namespace-differing-case':
-    'Namespace prefixes are matched with case (namespace names are case-insensitive since specification 3.1.1).',
-}
+export const skippedTests = {}
