@@ -170,6 +170,15 @@ testSpecs`.
   parenthesis (`Label/abc/ ,`, `Label/abc/,`) is TAG_INVALID, as at the end of
   the string. The hed-tests case `tag-blank-next-to-slash-in-value` is no
   longer skipped.
+- Namespace names are case-insensitive (specification 3.1.1; #1007): `ts`,
+  `TS` and `Ts` are one namespace, both among the entries of a version
+  specification and between it and the tags of an annotation. `TS:Red` matches
+  a schema listed as `ts:8.4.0`, and `ts:Red, TS:Red` is TAG_EXPRESSION_REPEATED.
+  Entries whose namespaces differ only in case form one merge group, so
+  `['ts:8.5.0', 'TS:8.4.0']` fails to load (SCHEMA_LOAD_FAILED). The keys of
+  `HedSchemas.schemas` and each schema's `prefix` are in lower case, and
+  `HedSchemas.getSchema` ignores case; a tag's `toString()` keeps its prefix as
+  typed. The four hed-tests cases skipped for this are no longer skipped.
 
 ### Fixed
 

@@ -78,7 +78,8 @@ export class HedSchemas {
    * The imported HED schemas.
    *
    * The empty string key ("") corresponds to the schema with no prefix,
-   * while other keys correspond to the respective prefixes.
+   * while other keys correspond to the respective prefixes, in lower case (namespace names are case-insensitive,
+   * specification 3.1.1).
    *
    * @type {Map<string, HedSchema>}
    */
@@ -92,7 +93,7 @@ export class HedSchemas {
    */
   constructor(schemas) {
     if (schemas instanceof Map) {
-      this.schemas = schemas
+      this.schemas = new Map(Array.from(schemas, ([prefix, schema]) => [prefix.toLowerCase(), schema]))
     } else if (schemas instanceof HedSchema) {
       this.schemas = new Map([['', schemas]])
     } else {
@@ -103,11 +104,11 @@ export class HedSchemas {
   /**
    * Return the schema with the given prefix.
    *
-   * @param {string} schemaName A prefix in the schema set.
+   * @param {string} schemaName A prefix in the schema set, in any case.
    * @returns {HedSchema|undefined} The schema object corresponding to that prefix.
    */
   getSchema(schemaName) {
-    return this.schemas?.get(schemaName)
+    return this.schemas?.get(schemaName?.toLowerCase())
   }
 
   /**

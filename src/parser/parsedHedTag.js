@@ -85,6 +85,13 @@ export default class ParsedHedTag extends ParsedHedSubstring {
   _normalized
 
   /**
+   * The namespace prefix as typed in the HED string, or the empty string.
+   * @type {string}
+   * @private
+   */
+  _typedPrefix
+
+  /**
    * Constructor.
    *
    * @param {TagSpec} tagSpec - The token for this tag.
@@ -93,6 +100,7 @@ export default class ParsedHedTag extends ParsedHedSubstring {
    */
   constructor(tagSpec, hedSchemas) {
     super(tagSpec.tag, tagSpec.bounds) // Sets originalTag and originalBounds
+    this._typedPrefix = tagSpec.library
     this._convertTag(hedSchemas, tagSpec)
     this._normalized = this._normalize()
   }
@@ -401,11 +409,11 @@ export default class ParsedHedTag extends ParsedHedSubstring {
   /**
    * Override of {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/toString | Object.prototype.toString}.
    *
-   * @returns {string} The original form of this HED tag.
+   * @returns {string} The original form of this HED tag, with its namespace prefix as typed.
    */
   toString() {
-    if (this.schema?.prefix) {
-      return this.schema.prefix + ':' + this.originalTag
+    if (this._typedPrefix) {
+      return this._typedPrefix + ':' + this.originalTag
     } else {
       return this.originalTag
     }

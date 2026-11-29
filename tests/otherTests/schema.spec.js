@@ -9,6 +9,7 @@ import { buildBidsSchemas } from '../../src/bids/schema'
 import { BidsJsonFile } from '../../src/bids/index.js'
 import { IssueError } from '../../src/issues/issues.js'
 import { getLocalSchemaVersions } from '../../src/schema/config.js'
+import { parseStandaloneString } from '../../src/parser/parser.js'
 
 const testSchemasDir = 'spec_tests/hed-tests/json_test_data/test_schemas/hedxml'
 
@@ -534,6 +535,73 @@ describe('HED schemas', () => {
 
         assert.isNull(await buildBidsSchemas(bidsFile), 'Should return null when jsonData is undefined')
       })
+    })
+  })
+
+  describe('Namespace names without case (specification 3.1.1)', () => {
+    const issueCodes = (issues) => issues.map((issue) => issue.hedCode)
+
+    it('a tag prefix matches a namespace in another case', async () => {
+      const lowerSchemas = await buildSchemasFromVersion('8.5.0, ts:8.4.0')
+      const [, lowerErrors] = parseStandaloneString('TS:Red, Ts:Blue', lowerSchemas)
+      assert.deepStrictEqual(lowerErrors, [])
+      const upperSchemas = await buildSchemasFromVersion('8.5.0, TS:8.4.0')
+      const [, upperErrors] = parseStandaloneString('ts:Red', upperSchemas)
+      assert.deepStrictEqual(upperErrors, [])
+      assert.deepStrictEqual(Array.from(upperSchemas.schemas.keys()), ['', 'ts'])
+      assert.strictEqual(upperSchemas.getSchema('Ts'), upperSchemas.getSchema('ts'))
+      assert.isUndefined(upperSchemas.getSchema(undefined))
+    })
+
+    it('a tag keeps its typed prefix in its original form and shows the namespace in lower case when formatted', async () => {
+      const schemas = await buildSchemasFromVersion('8.5.0, ts:8.4.0')
+      const [parsedString, errors] = parseStandaloneString('TS:Red', schemas)
+      assert.deepStrictEqual(errors, [])
+      const [tag] = parsedString.tags
+      assert.strictEqual(tag.toString(), 'TS:Red')
+      assert.strictEqual(tag.format(false), 'ts:Red')
+      assert.strictEqual(tag.normalized, 'ts:Red')
+    })
+
+    it('two tags whose prefixes differ only in case are a repeated expression', async () => {
+      const schemas = await buildSchemasFromVersion('8.5.0, ts:8.4.0')
+      const [, errors] = parseStandaloneString('ts:Red, TS:Red', schemas)
+      assert.deepStrictEqual(issueCodes(errors), ['TAG_EXPRESSION_REPEATED'])
+      const groupSchemas = await buildSchemasFromVersion('sc:score_2.2.0, SC:lang_1.2.0')
+      const [, groupErrors] = parseStandaloneString('sc:Red, SC:Red', groupSchemas)
+      assert.deepStrictEqual(issueCodes(groupErrors), ['TAG_EXPRESSION_REPEATED'])
+    })
+
+    it('entries whose namespaces differ only in case are one merge group', async () => {
+      const schemas = await buildSchemasFromVersion('ts:8.4.0, TS:lang_1.1.0')
+      assert.deepStrictEqual(Array.from(schemas.schemas.keys()), ['ts'])
+      const [, errors] = parseStandaloneString('TS:Red, ts:Arabic', schemas)
+      assert.deepStrictEqual(errors, [])
+    })
+
+    it('the same schema twice in one namespace, in different cases, fails to load', async () => {
+      const standardError = await buildSchemasFromVersion('ts:8.5.0, TS:8.4.0').catch((caught) => caught)
+      assert.instanceOf(standardError, IssueError)
+      assert.deepStrictEqual(
+        standardError.issue,
+        generateIssue('multipleVersionsOfSameLibrarySchema', { schema: 'the standard schema', prefix: 'ts' }),
+      )
+      const libraryError = await buildSchemasFromVersion('sc:score_2.1.0, SC:score_2.2.0').catch((caught) => caught)
+      assert.instanceOf(libraryError, IssueError)
+      assert.deepStrictEqual(
+        libraryError.issue,
+        generateIssue('multipleVersionsOfSameLibrarySchema', { schema: 'library "score"', prefix: 'sc' }),
+      )
+    })
+
+    it('an unpartnered library schema cannot share its namespace with another schema in a different case', async () => {
+      const specs = new SchemasSpec()
+        .addSchemaSpec(new SchemaSpec('ts', '8.4.0'))
+        .addSchemaSpec(new SchemaSpec('sc', '', '', 'tests/schemaData/HED_score_1.0.0.xml'))
+        .addSchemaSpec(new SchemaSpec('SC', '1.1.0', 'lang'))
+      const error = await buildSchemas(specs).catch((caught) => caught)
+      assert.instanceOf(error, IssueError)
+      assert.deepStrictEqual(error.issue, generateIssue('nonPartneredSchemaWithAnotherSchema', { prefix: 'sc' }))
     })
   })
 
