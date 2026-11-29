@@ -184,6 +184,14 @@ testSpecs`.
   `Sensory-event, (Definition/X, (Red))`. The issue `illegalInExclusiveContext`
   keeps its name and message. The hed-tests case
   `definition-invalid-beside-other-tags` is no longer skipped.
+- A version specification that names a standard schema before 8.0.0 fails to
+  load as SCHEMA_LOAD_FAILED, checked when the specification is read and again
+  when a loaded file's header gives such a version (specification 3.1.1,
+  SCHEMA_LOAD_FAILED g; #1002). The issue `deprecatedStandardSchemaVersion`
+  (VERSION_DEPRECATED) is renamed `unsupportedStandardSchemaVersion`, and
+  VERSION_DEPRECATED is no longer reported. `SchemasSpec.addSchemaSpec` rejects
+  a prefix that is not ASCII letters only (`invalidSchemaSpecification`,
+  SCHEMA_LOAD_FAILED h), as `SchemasSpec.parseVersionSpecs` already did.
 
 ### Fixed
 

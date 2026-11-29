@@ -1,3 +1,7 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
 import chai from 'chai'
 const assert = chai.assert
 import { beforeAll, describe, it } from '@jest/globals'
@@ -602,6 +606,72 @@ describe('HED schemas', () => {
       const error = await buildSchemas(specs).catch((caught) => caught)
       assert.instanceOf(error, IssueError)
       assert.deepStrictEqual(error.issue, generateIssue('nonPartneredSchemaWithAnotherSchema', { prefix: 'sc' }))
+    })
+  })
+
+  describe('Version specifications (specification 3.1.1, SCHEMA_LOAD_FAILED g and h)', () => {
+    const thrown = (callback) => {
+      try {
+        callback()
+      } catch (caught) {
+        return caught
+      }
+      return undefined
+    }
+
+    it('a standard schema version before 8.0.0 fails when the specification is read', async () => {
+      const expected = generateIssue('unsupportedStandardSchemaVersion', { version: '7.2.0' })
+      for (const versionSpec of ['7.2.0', 'ts:7.2.0']) {
+        const error = thrown(() => SchemaSpec.parseVersionSpec(versionSpec))
+        assert.instanceOf(error, IssueError, versionSpec)
+        assert.deepStrictEqual(error.issue, expected, versionSpec)
+      }
+      assert.deepStrictEqual(thrown(() => SchemasSpec.parseVersionSpecs(['8.4.0', 'ts:7.2.0'])).issue, expected)
+      const buildError = await buildSchemasFromVersion('7.2.0').catch((caught) => caught)
+      assert.instanceOf(buildError, IssueError)
+      assert.deepStrictEqual(buildError.issue, expected)
+      assert.strictEqual(expected.hedCode, 'SCHEMA_LOAD_FAILED')
+    })
+
+    it('a library schema version before 8.0.0 is not a standard version', () => {
+      const spec = SchemaSpec.parseVersionSpec('la:lang_1.1.0')
+      assert.strictEqual(spec.version, '1.1.0')
+      assert.strictEqual(spec.library, 'lang')
+    })
+
+    it('a schema file whose header gives a standard version before 8.0.0 fails to load', async () => {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-schema-'))
+      try {
+        const file = path.join(directory, 'HED7.2.0.xml')
+        const xml = fs.readFileSync('src/data/schemas/HED8.0.0.xml', 'utf8')
+        fs.writeFileSync(file, xml.replace('<HED version="8.0.0"', '<HED version="7.2.0"'))
+        const specs = new SchemasSpec().addSchemaSpec(new SchemaSpec('', '', '', file))
+        const error = await buildSchemas(specs).catch((caught) => caught)
+        assert.instanceOf(error, IssueError)
+        assert.deepStrictEqual(error.issue, generateIssue('unsupportedStandardSchemaVersion', { version: '7.2.0' }))
+      } finally {
+        fs.rmSync(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('a namespace name must be ASCII letters, in a version specification or a SchemaSpec', () => {
+      const badSpec = 'v2:testconflict_2.1.1'
+      const parseError = thrown(() => SchemasSpec.parseVersionSpecs(['testconflict_2.1.0', badSpec]))
+      assert.instanceOf(parseError, IssueError)
+      assert.deepStrictEqual(parseError.issue, generateIssue('invalidSchemaSpecification', { spec: badSpec }))
+      const addError = thrown(() => new SchemasSpec().addSchemaSpec(new SchemaSpec('v2', '2.1.1', 'testconflict')))
+      assert.instanceOf(addError, IssueError)
+      assert.deepStrictEqual(addError.issue, generateIssue('invalidSchemaSpecification', { spec: badSpec }))
+      const accented = 'é'
+      const accentError = thrown(() => SchemasSpec.parseVersionSpecs(['8.4.0', `${accented}:lang_1.1.0`]))
+      assert.strictEqual(accentError?.issue?.hedCode, 'SCHEMA_LOAD_FAILED')
+      const accentAddError = thrown(() => new SchemasSpec().addSchemaSpec(new SchemaSpec(accented, '1.1.0', 'lang')))
+      assert.deepStrictEqual(
+        accentAddError?.issue,
+        generateIssue('invalidSchemaSpecification', { spec: `${accented}:lang_1.1.0` }),
+      )
+      const specs = SchemasSpec.parseVersionSpecs(['8.4.0', 'la:lang_1.1.0'])
+      assert.deepStrictEqual(Array.from(specs.data.keys()), ['', 'la'])
     })
   })
 

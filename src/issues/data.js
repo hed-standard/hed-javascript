@@ -512,10 +512,10 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`The schema file has no "${'section'}" element. Every section but sources, prefixes and external annotations is required, even if empty.`,
   },
-  deprecatedStandardSchemaVersion: {
-    hedCode: 'VERSION_DEPRECATED',
+  unsupportedStandardSchemaVersion: {
+    hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
-    message: issueMessageTemplate`HED standard schema version ${'version'} is deprecated. Please upgrade to a newer version.`,
+    message: issueMessageTemplate`HED standard schema version ${'version'} is not supported; the earliest supported version is 8.0.0.`,
   },
   // BIDS issues
   duplicateTsvColumn: {
