@@ -3156,6 +3156,86 @@ export const bidsTestData = [
         ],
       },
       {
+        testname: 'inset-after-offset',
+        explanation: 'an Inset after the Offset of its event has no ongoing Onset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Inset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Inset', definition: 'mycolor' }),
+            {
+              path: 'inset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Inset', definition: 'mycolor' }),
+            {
+              path: 'inset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+      },
+      {
+        testname: 'offset-after-offset',
+        explanation: 'an Offset after an Offset with no Onset between them',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Offset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Offset', definition: 'mycolor' }),
+            {
+              path: 'offset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Offset', definition: 'mycolor' }),
+            {
+              path: 'offset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+      },
+      {
+        testname: 'inset-before-offset-okay',
+        explanation: 'an Inset between its Onset and Offset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Inset, Def/MyColor)\n3.0\t0\t(Offset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'inset-after-new-onset-okay',
+        explanation: 'an Inset after a new Onset that follows an Offset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Onset, Def/MyColor)\n4.0\t0\t(Inset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
         testname: 'delayed-onset-with-offset-okay',
         explanation: 'onset has delay, but offset appears after anyway',
         schemaVersion: '8.4.0',

@@ -6,6 +6,4 @@
  * was added, not a diagnosis. Set HED_RUN_SKIPPED=1 to run the listed cases anyway.
  *
  */
-export const skippedTests = {
-  'temporal-tag-error-inset-outside-its-event': 'An Inset after the Offset of its event gives no TEMPORAL_TAG_ERROR.',
-}
+export const skippedTests = {}

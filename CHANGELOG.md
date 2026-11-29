@@ -408,6 +408,11 @@ testSpecs`.
   shallowest file named exactly `dataset_description.json`. A file whose
   `File.text()` rejects now reads as `null`, giving a file read error instead
   of rejecting the whole validation.
+- An `Inset` or a second `Offset` after the `Offset` of its event was ignored;
+  it is now TEMPORAL_TAG_ERROR (`inactiveOnset`), since only a new `Onset` can
+  follow an `Offset` (specification 3.2.8.3, Appendix B TEMPORAL_TAG_ERROR g
+  and j; #1000). The hed-tests case `temporal-tag-error-inset-outside-its-event`
+  is no longer skipped.
 
 ### Dependencies
 

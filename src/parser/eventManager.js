@@ -220,13 +220,17 @@ export class EventManager {
       ]
     }
 
-    if (event.type === 'Onset') {
-      currentMap.set(event.defName, event)
-    } else if (event.type === 'Inset' && currentEvent.type !== 'Offset') {
-      currentMap.set(event.defName, event)
-    } else if (event.type === 'Offset' && currentEvent.type !== 'Offset') {
-      currentMap.set(event.defName, event)
+    // After an Offset, the anchor's process has ended: only a new Onset can follow (TEMPORAL_TAG_ERROR g and j).
+    if (currentEvent.type === 'Offset' && event.type !== 'Onset') {
+      return [
+        BidsHedIssue.fromHedIssue(
+          generateIssue('inactiveOnset', { tag: event.type, definition: event.defName }),
+          event.file,
+          { tsvLine: event.tsvLine },
+        ),
+      ]
     }
+    currentMap.set(event.defName, event)
 
     return []
   }
