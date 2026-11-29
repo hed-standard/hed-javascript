@@ -179,6 +179,11 @@ testSpecs`.
   `HedSchemas.schemas` and each schema's `prefix` are in lower case, and
   `HedSchemas.getSchema` ignores case; a tag's `toString()` keeps its prefix as
   typed. The four hed-tests cases skipped for this are no longer skipped.
+- A definition beside other tags in an annotation is DEFINITION_INVALID
+  instead of TAG_INVALID (specification 3.2.9.2; #999), as in
+  `Sensory-event, (Definition/X, (Red))`. The issue `illegalInExclusiveContext`
+  keeps its name and message. The hed-tests case
+  `definition-invalid-beside-other-tags` is no longer skipped.
 
 ### Fixed
 

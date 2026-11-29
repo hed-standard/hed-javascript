@@ -7,7 +7,5 @@
  *
  */
 export const skippedTests = {
-  'definition-invalid-beside-other-tags':
-    'A sidecar annotation holding a definition and another tag gives TAG_INVALID, not DEFINITION_INVALID.',
   'temporal-tag-error-inset-outside-its-event': 'An Inset after the Offset of its event gives no TEMPORAL_TAG_ERROR.',
 }
