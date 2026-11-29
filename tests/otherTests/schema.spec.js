@@ -673,6 +673,18 @@ describe('HED schemas', () => {
       const specs = SchemasSpec.parseVersionSpecs(['8.4.0', 'la:lang_1.1.0'])
       assert.deepStrictEqual(Array.from(specs.data.keys()), ['', 'la'])
     })
+
+    it('a library name must be ASCII letters, in a version specification or a SchemaSpec', () => {
+      for (const [prefix, library, spec] of [
+        ['', 'lang2', 'lang2_1.1.0'],
+        ['la', 'my-lang', 'la:my-lang_1.1.0'],
+      ]) {
+        const parseError = thrown(() => SchemasSpec.parseVersionSpecs([spec]))
+        assert.deepStrictEqual(parseError?.issue, generateIssue('invalidSchemaSpecification', { spec }))
+        const addError = thrown(() => new SchemasSpec().addSchemaSpec(new SchemaSpec(prefix, '1.1.0', library)))
+        assert.deepStrictEqual(addError?.issue, generateIssue('invalidSchemaSpecification', { spec }))
+      }
+    })
   })
 
   describe('getLocalSchemaVersions', () => {

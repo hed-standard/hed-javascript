@@ -223,13 +223,15 @@ export class SchemasSpec {
    *
    * @param {SchemaSpec} schemaSpec A schema specification.
    * @returns {SchemasSpec} This object.
-   * @throws {IssueError} If the prefix is not a namespace name, or the schema's name is already listed under its prefix.
+   * @throws {IssueError} If the prefix is not a namespace name, the library name is not ASCII letters, or the schema's
+   *   name is already listed under its prefix.
    */
   addSchemaSpec(schemaSpec) {
-    if (schemaSpec.prefix && !ASCII_LETTERS.test(schemaSpec.prefix)) {
-      IssueError.generateAndThrow('invalidSchemaSpecification', {
-        spec: `${schemaSpec.prefix}:${schemaSpec.toString()}`,
-      })
+    const badPrefix = schemaSpec.prefix && !ASCII_LETTERS.test(schemaSpec.prefix)
+    const badLibrary = schemaSpec.library && !ASCII_LETTERS.test(schemaSpec.library)
+    if (badPrefix || badLibrary) {
+      const spec = schemaSpec.prefix ? `${schemaSpec.prefix}:${schemaSpec.toString()}` : schemaSpec.toString()
+      IssueError.generateAndThrow('invalidSchemaSpecification', { spec })
     }
     const prefix = schemaSpec.prefix.toLowerCase()
     if (this._data.has(prefix)) {
