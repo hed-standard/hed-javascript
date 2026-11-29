@@ -413,6 +413,11 @@ testSpecs`.
   follow an `Offset` (specification 3.2.8.3, Appendix B TEMPORAL_TAG_ERROR g
   and j; #1000). The hed-tests case `temporal-tag-error-inset-outside-its-event`
   is no longer skipped.
+- Rows of a timeline table were joined into one event marker by the text of
+  their onsets, so `1.0` and `1.00` were checked apart and two `n/a` rows
+  together. Rows whose onsets are equal as numbers are now joined, within
+  1e-9 as in hed-python, and an `n/a` row is never joined (specification
+  3.2.10.4; #1001).
 
 ### Dependencies
 
