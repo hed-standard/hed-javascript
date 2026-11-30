@@ -692,6 +692,74 @@ export const bidsTestData = [
         ],
       },
       {
+        testname: 'invalid-duplicate-onsets-equal-as-numbers',
+        explanation: 'Rows at 1.0 and 1.00 are one event marker',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\tRed\n1.00\t0\tRed\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
+            { path: 'invalid-duplicate-onsets-equal-as-numbers.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
+            { path: 'invalid-duplicate-onsets-equal-as-numbers.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+      },
+      {
+        testname: 'invalid-duplicate-onsets-within-tolerance',
+        explanation: 'Rows whose onsets differ by less than 1e-9 are one event marker',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\tRed\n2.0\t0\tBlue\n1.0000000001\t0\tRed\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
+            { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
+            { tsvLine: '2,4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
+            { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
+            { tsvLine: '2,4' },
+          ),
+        ],
+      },
+      {
+        testname: 'valid-onsets-beyond-tolerance',
+        explanation: 'Rows whose onsets differ by more than 1e-9 are different event markers',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\tRed\n1.000001\t0\tRed\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'valid-na-onsets-not-joined',
+        explanation: 'Rows whose onset is n/a are never joined',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\nn/a\t0\tRed\nn/a\t0\tRed\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
         testname: 'invalid-duplicate-tags-on-data-rows-1-and-3',
         explanation:
           'Duplicate tags on data rows 1 and 3 (TSV lines 2 and 4) - verifies both line numbers are reported',
@@ -3154,6 +3222,86 @@ export const bidsTestData = [
             { tsvLine: '2' },
           ),
         ],
+      },
+      {
+        testname: 'inset-after-offset',
+        explanation: 'an Inset after the Offset of its event has no ongoing Onset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Inset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Inset', definition: 'mycolor' }),
+            {
+              path: 'inset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Inset', definition: 'mycolor' }),
+            {
+              path: 'inset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+      },
+      {
+        testname: 'offset-after-offset',
+        explanation: 'an Offset after an Offset with no Onset between them',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Offset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Offset', definition: 'mycolor' }),
+            {
+              path: 'offset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('inactiveOnset', { tag: 'Offset', definition: 'mycolor' }),
+            {
+              path: 'offset-after-offset.tsv',
+            },
+            { tsvLine: '4' },
+          ),
+        ],
+      },
+      {
+        testname: 'inset-before-offset-okay',
+        explanation: 'an Inset between its Onset and Offset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Inset, Def/MyColor)\n3.0\t0\t(Offset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'inset-after-new-onset-okay',
+        explanation: 'an Inset after a new Onset that follows an Offset',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString:
+          'onset\tduration\tHED\n1.0\t0\t(Onset, Def/MyColor)\n2.0\t0\t(Offset, Def/MyColor)\n3.0\t0\t(Onset, Def/MyColor)\n4.0\t0\t(Inset, Def/MyColor)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
       },
       {
         testname: 'delayed-onset-with-offset-okay',

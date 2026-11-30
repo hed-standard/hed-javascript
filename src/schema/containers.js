@@ -57,7 +57,7 @@ export class HedSchema {
     this.library = rootElement?.$?.library ?? ''
 
     if (!this.library && this.version && lt(this.version, '8.0.0')) {
-      IssueError.generateAndThrow('deprecatedStandardSchemaVersion', {
+      IssueError.generateAndThrow('unsupportedStandardSchemaVersion', {
         version: this.version,
       })
     }

@@ -179,6 +179,19 @@ testSpecs`.
   `HedSchemas.schemas` and each schema's `prefix` are in lower case, and
   `HedSchemas.getSchema` ignores case; a tag's `toString()` keeps its prefix as
   typed. The four hed-tests cases skipped for this are no longer skipped.
+- A definition beside other tags in an annotation is DEFINITION_INVALID
+  instead of TAG_INVALID (specification 3.2.9.2; #999), as in
+  `Sensory-event, (Definition/X, (Red))`. The issue `illegalInExclusiveContext`
+  keeps its name and message. The hed-tests case
+  `definition-invalid-beside-other-tags` is no longer skipped.
+- A version specification that names a standard schema before 8.0.0 fails to
+  load as SCHEMA_LOAD_FAILED, checked when the specification is read and again
+  when a loaded file's header gives such a version (specification 3.1.1,
+  SCHEMA_LOAD_FAILED g; #1002). The issue `deprecatedStandardSchemaVersion`
+  (VERSION_DEPRECATED) is renamed `unsupportedStandardSchemaVersion`, and
+  VERSION_DEPRECATED is no longer reported. `SchemasSpec.addSchemaSpec` rejects
+  a prefix that is not ASCII letters only (`invalidSchemaSpecification`,
+  SCHEMA_LOAD_FAILED h), as `SchemasSpec.parseVersionSpecs` already did.
 
 ### Fixed
 
@@ -403,6 +416,16 @@ testSpecs`.
   shallowest file named exactly `dataset_description.json`. A file whose
   `File.text()` rejects now reads as `null`, giving a file read error instead
   of rejecting the whole validation.
+- An `Inset` or a second `Offset` after the `Offset` of its event was ignored;
+  it is now TEMPORAL_TAG_ERROR (`inactiveOnset`), since only a new `Onset` can
+  follow an `Offset` (specification 3.2.8.3, Appendix B TEMPORAL_TAG_ERROR g
+  and j; #1000). The hed-tests case `temporal-tag-error-inset-outside-its-event`
+  is no longer skipped.
+- Rows of a timeline table were joined into one event marker by the text of
+  their onsets, so `1.0` and `1.00` were checked apart and two `n/a` rows
+  together. Rows whose onsets are equal as numbers are now joined, within
+  1e-9 as in hed-python, and an `n/a` row is never joined (specification
+  3.2.10.4; #1001).
 
 ### Dependencies
 
