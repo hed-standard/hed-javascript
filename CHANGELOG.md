@@ -195,6 +195,10 @@ testSpecs`.
 
 ### Fixed
 
+- `parseHedString` reports a HED string that is not a string (such as a
+  number) as `invalidTagString` (`TAG_INVALID`) instead of throwing when
+  placeholders are not allowed, and the message no longer says only null or
+  undefined.
 - A schema with two tags of exactly the same name (such as `Mini-tag` under
   `Mini-tag`) is rejected as `duplicateTagsInSchema`; before, only names that
   differ by case were caught.

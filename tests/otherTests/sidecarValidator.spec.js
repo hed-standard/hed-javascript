@@ -36,5 +36,16 @@ describe('BidsHedSidecarValidator', () => {
     assert.strictEqual(issue.hedIssue.parameters.sidecarKey, 'event_code')
     assert.strictEqual(issue.hedIssue.parameters.filePath, 'task-test_events.json')
     assert.include(issue.issueMessage, 'File path: "task-test_events.json"')
+
+    const valueSidecar = new BidsSidecar(
+      'task-test_events.json',
+      { path: 'task-test_events.json' },
+      { age: { HED: 'Label/abc' } },
+    )
+    const [placeholderIssue] = valueSidecar.validate(hedSchemas)
+    assert.strictEqual(placeholderIssue.hedIssue.internalCode, 'missingPlaceholder')
+    assert.strictEqual(placeholderIssue.hedIssue.parameters.sidecarKey, 'age')
+    assert.strictEqual(placeholderIssue.hedIssue.parameters.filePath, 'task-test_events.json')
+    assert.include(placeholderIssue.issueMessage, 'File path: "task-test_events.json"')
   })
 })

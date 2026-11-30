@@ -61,7 +61,8 @@ class HedStringParser {
    * @returns {Array} A tuple [ParsedHedString|null, Issue[], Issue[]] representing the parsed HED string and any parsing issues.
    */
   parse(fullValidation) {
-    if (this.hedString === null || this.hedString === undefined) {
+    // Anything other than a string or a ParsedHedString (null, undefined, a number) cannot be parsed.
+    if (typeof this.hedString !== 'string' && !(this.hedString instanceof ParsedHedString)) {
       return [null, [generateIssue('invalidTagString', {})], []]
     }
 
