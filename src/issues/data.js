@@ -368,7 +368,7 @@ const issueData = {
   invalidTagString: {
     hedCode: 'TAG_INVALID',
     level: 'error',
-    message: issueMessageTemplate`Tag string is null or undefined.`,
+    message: issueMessageTemplate`HED string is not a string (null, undefined, or another type).`,
   },
   duplicateTagsInSchema: {
     hedCode: 'SCHEMA_DUPLICATE_NODE',

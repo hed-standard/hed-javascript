@@ -131,6 +131,7 @@ describe('Parser layer', () => {
         errors.map((issue) => issue.internalCode),
         ['invalidTagString'],
       )
+      assert.include(errors[0].message, 'HED string is not a string')
     })
   })
 
