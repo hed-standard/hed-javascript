@@ -123,6 +123,15 @@ describe('Parser layer', () => {
         ['invalidTagString'],
       )
     })
+
+    it('should report a HED string that is not a string when placeholders are not allowed', () => {
+      const [parsedString, errors] = parseHedString(42, hedSchemas, false, false, true)
+      assert.isNull(parsedString)
+      assert.deepStrictEqual(
+        errors.map((issue) => issue.internalCode),
+        ['invalidTagString'],
+      )
+    })
   })
 
   describe('GroupSpec', () => {
