@@ -39,8 +39,8 @@ testSpecs`.
   `null` for a tag without a value) and a two-argument constructor;
   `Issue.message` is computed from the parameters, which `addParameters` adds
   without overwriting (`generateMessage` is now a no-op);
-  `addIssueParameters` replaces `updateIssueParameters`, which stays as an
-  alias; `BidsHedIssue` gains `toString` and `addIssueParameters`; internal
+  `updateIssueParameters` is renamed `addIssueParameters` (no alias is kept);
+  `BidsHedIssue` gains `toString` and `addIssueParameters`; internal
   errors are thrown as `IssueError`.
 - The schema layer follows hed-typescript's layout (realignment phase 3):
   `src/schema/entries.js` and `src/schema/parser.js` are split into one file

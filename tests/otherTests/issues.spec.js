@@ -1,5 +1,5 @@
-import { BidsHedIssue } from '../../src/bids/types/issues.js'
-import { Issue, IssueError, addIssueParameters, generateIssue, updateIssueParameters } from '../../src/issues/issues.js'
+import { BidsHedIssue } from '../../src/bids/types/issues'
+import { Issue, IssueError, addIssueParameters, generateIssue } from '../../src/issues/issues'
 
 describe('BidsHedIssue', () => {
   describe('transformToBids', () => {
@@ -246,6 +246,15 @@ describe('BidsHedIssue', () => {
       expect(warning1.issueMessage).toContain('There are 1 total issues of this type in 1 unique files.')
     })
   })
+
+  describe('code', () => {
+    it('should report an internal error with the BIDS code HED_ERROR and the subcode INTERNAL_ERROR', () => {
+      const issue = new BidsHedIssue(generateIssue('internalError', { message: 'x' }), { path: '/test/file.tsv' })
+      expect(issue.code).toBe('HED_ERROR')
+      expect(issue.subCode).toBe('INTERNAL_ERROR')
+      expect(issue.severity).toBe('error')
+    })
+  })
 })
 
 describe('Issue', () => {
@@ -269,8 +278,7 @@ describe('Issue', () => {
     expect(issue.parameters.message).toBe('first')
   })
 
-  it('should keep updateIssueParameters as an alias of addIssueParameters', () => {
-    expect(updateIssueParameters).toBe(addIssueParameters)
+  it('should add parameters to an Issue and to the issue of an IssueError', () => {
     const issue = generateIssue('internalError', { message: 'x' })
     const issueError = new IssueError(generateIssue('internalError', { message: 'y' }))
     addIssueParameters([issue, issueError], { filePath: 'a.json' })
