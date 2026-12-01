@@ -1,5 +1,5 @@
 import { assert } from 'chai'
-import { describe, it } from '@jest/globals'
+import { afterAll, describe, it } from '@jest/globals'
 
 import fs from 'node:fs'
 import os from 'node:os'
@@ -70,6 +70,9 @@ describe('Schema layer (realignment phase 3)', () => {
 
   describe('malformed schema files', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-schema-'))
+    afterAll(() => {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    })
     const cases = [
       ['a file without a HED root', 'not_hed.xml', '<?xml version="1.0"?>\n<foo><bar/></foo>\n'],
       ['a HED root without a schema element', 'no_schema.xml', '<?xml version="1.0"?>\n<HED version="8.4.0"/>\n'],
