@@ -7,7 +7,7 @@ import { BidsFileAccessor } from '../../src/bids/accessors/file'
 import { BidsDirectoryAccessor } from '../../src/bids/accessors/directory'
 import { BidsDirectoryAccessor as BrowserDirectoryAccessor } from '../../src/bids/accessors/directory.browser'
 import { BidsHedIssue } from '../../src/bids/types/issues'
-import { Schemas } from '../../src/schema/containers'
+import { HedSchemas } from '../../src/schema/containers'
 
 expect.extend({
   toMatchIssue(receivedError, expectedCode, expectedParams) {
@@ -31,7 +31,7 @@ describe('BidsDataset', () => {
       const [dataset, issues] = await BidsDataset.create(demoDataRoot, BidsDirectoryAccessor)
       expect(dataset).toBeInstanceOf(BidsDataset)
       expect(issues.length).toBe(0)
-      expect(dataset.hedSchemas).toBeInstanceOf(Schemas)
+      expect(dataset.hedSchemas).toBeInstanceOf(HedSchemas)
       expect(dataset.sidecarMap.size).toBe(9)
     })
 
@@ -76,7 +76,7 @@ describe('BidsDataset', () => {
       expect(issues).toEqual([])
       expect(dataset.hedSchemas).toBeDefined()
       expect(dataset.hedSchemas).not.toBeNull()
-      expect(dataset.hedSchemas).toBeInstanceOf(Schemas)
+      expect(dataset.hedSchemas).toBeInstanceOf(HedSchemas)
     })
 
     it('should throw "missingSchemaSpecification" if dataset_description.json is missing', async () => {
@@ -132,16 +132,12 @@ describe('BidsDataset', () => {
     })
 
     it('should handle JSON parsing errors gracefully', async () => {
-      const fileMap = new Map([['task-testing_events.json', {}]])
-      const accessor = new BidsFileAccessor('/fake/dir', fileMap)
-
-      const getFileContentSpy = jest.spyOn(accessor, 'getFileContent').mockImplementation(async (relativePath) => {
-        if (relativePath === 'task-testing_events.json') {
-          return '{"HED": "something", "invalidJson": }' // Invalid JSON
+      class InvalidJsonAccessor extends BidsFileAccessor {
+        async getFileContent() {
+          return '{"HED": "something", "invalidJson": }'
         }
-        return null
-      })
-
+      }
+      const accessor = new InvalidJsonAccessor('/fake/dir', new Map([['task-testing_events.json', {}]]))
       const dataset = new BidsDataset(accessor)
       const issues = await dataset.setSidecars()
 
@@ -149,10 +145,9 @@ describe('BidsDataset', () => {
       expect(issues.length).toBe(1)
       expect(issues[0].code).toBe('HED_ERROR')
       expect(issues[0].hedIssue.internalCode).toBe('fileReadError')
+      expect(issues[0].hedIssue.parameters.fileName).toBe('task-testing_events.json')
       expect(issues[0].issueMessage).toContain('file or directory "task-testing_events.json"')
       expect(issues[0].location).toBe('task-testing_events.json')
-
-      getFileContentSpy.mockRestore()
     })
 
     it.each([
@@ -177,7 +172,7 @@ describe('BidsDataset', () => {
   describe('validate', () => {
     it('should return an empty array if there are no validation issues', async () => {
       const [dataset, issues] = await BidsDataset.create(demoDataRoot, BidsDirectoryAccessor)
-      expect(dataset.hedSchemas).toBeInstanceOf(Schemas)
+      expect(dataset.hedSchemas).toBeInstanceOf(HedSchemas)
       expect(issues).toEqual([])
 
       const tissues = await dataset.validate()
