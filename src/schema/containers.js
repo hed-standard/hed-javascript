@@ -120,15 +120,3 @@ export class HedSchemas {
     return this.getSchema('')
   }
 }
-
-/**
- * The former name of {@link HedSchema}.
- * @deprecated Use HedSchema. Kept through 4.x.
- */
-export const Schema = HedSchema
-
-/**
- * The former name of {@link HedSchemas}.
- * @deprecated Use HedSchemas. Kept through 4.x.
- */
-export const Schemas = HedSchemas

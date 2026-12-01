@@ -24,7 +24,7 @@ export class BidsHedSidecarValidator extends BidsValidator {
    * Constructor for the BidsHedSidecarValidator.
    *
    * @param {BidsSidecar} sidecar - The BIDS sidecar being validated.
-   * @param {Schemas} hedSchemas - The schemas used for the sidecar validation.
+   * @param {HedSchemas} hedSchemas - The schemas used for the sidecar validation.
    */
   constructor(sidecar, hedSchemas) {
     super(hedSchemas)

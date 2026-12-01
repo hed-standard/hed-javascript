@@ -28,7 +28,6 @@ import {
   // Schema
   HedSchema,
   HedSchemas,
-  Schema,
   SchemaEntries,
   SchemaEntryManager,
   SchemaEntry,
@@ -40,7 +39,6 @@ import {
   SchemaUnitModifier,
   SchemaValueClass,
   SchemaTag,
-  Schemas,
 
   // Parser functions
   parseStandaloneString,
@@ -213,7 +211,7 @@ function testParser(
   // ParsedHedTag
   const tagSpec: TagSpec = { tag: 'tag', library: 'lib', start: 0, end: 3 }
   const parsedHedTag = new ParsedHedTag(tagSpec, schemas)
-  const schema: Schema = parsedHedTag.schema
+  const schema: HedSchema = parsedHedTag.schema
   const schemaTag: SchemaTag = parsedHedTag.schemaTag
   console.log(
     parsedHedTag.originalTag,
@@ -285,11 +283,6 @@ function testSchemaTypes(schemas: HedSchemas) {
     return
   }
   console.log(schema.version, schema.library, schema.prefix, schema.entries, schema.withStandard)
-
-  // The former names (deprecated aliases)
-  const formerSchemas: Schemas = schemas
-  const formerSchema: Schema = formerSchemas.baseSchema
-  console.log(formerSchema instanceof Schema, formerSchemas instanceof Schemas)
 
   // SchemaEntries
   const entries: SchemaEntries = schema.entries

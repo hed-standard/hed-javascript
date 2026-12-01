@@ -46,7 +46,7 @@ testSpecs`.
   `src/schema/entries.js` and `src/schema/parser.js` are split into one file
   per class under `src/schema/entries/` and `src/schema/parser/`; `Schema`,
   `Schemas` and `SchemaXmlCollection` are renamed `HedSchema`, `HedSchemas` and
-  `HedSchemaXMLCollection`, and the old names stay as aliases through 4.x. A
+  `HedSchemaXMLCollection` (no aliases are kept). A
   schema attribute holds one set of properties and a `recursive` flag; every
   property a schema defines is registered (8.3.0 and later gain 13
   domain/range properties); `getSingleAttributeValue` and `getAttributeValues`

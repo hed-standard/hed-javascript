@@ -555,11 +555,6 @@ export class HedSchema {
   constructor(xmlData: object, entries: SchemaEntries, prefix?: string)
 }
 
-/** @deprecated Use {@link HedSchema}. Kept through 4.x. */
-export type Schema = HedSchema
-/** @deprecated Use {@link HedSchema}. Kept through 4.x. */
-export declare const Schema: typeof HedSchema
-
 export class SchemaEntries {
   /** The schema's properties */
   properties: SchemaEntryManager<SchemaProperty>
@@ -762,11 +757,6 @@ export class HedSchemas {
   /** The base schema, i.e. the schema with no prefix, if one is defined. */
   get baseSchema(): HedSchema
 }
-
-/** @deprecated Use {@link HedSchemas}. Kept through 4.x. */
-export type Schemas = HedSchemas
-/** @deprecated Use {@link HedSchemas}. Kept through 4.x. */
-export declare const Schemas: typeof HedSchemas
 
 // BIDS utilities
 /**
