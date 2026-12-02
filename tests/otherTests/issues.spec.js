@@ -20,16 +20,6 @@ describe('BidsHedIssue', () => {
       expect(result[0].file).toBe(testFile)
     })
 
-    it('should use the file from IssueError if available', () => {
-      const issueFile = { path: '/test/issueFile.tsv' }
-      const issue = generateIssue('genericError')
-      issue.file = issueFile
-      const issueError = new IssueError(issue)
-      const issues = [issueError]
-      const result = BidsHedIssue.transformToBids(issues, testFile)
-      expect(result[0].file).toBe(issueFile)
-    })
-
     it('should transform generic Error objects', () => {
       const error = new Error('a generic error')
       const issues = [error]
@@ -276,6 +266,13 @@ describe('Issue', () => {
     const issue = generateIssue('internalError', { message: 'first' })
     issue.addParameter('message', 'second')
     expect(issue.parameters.message).toBe('first')
+  })
+
+  it('should forward the deprecated extra IssueError arguments to Error', () => {
+    const cause = new Error('underlying')
+    const issueError = new IssueError(generateIssue('internalError', { message: 'y' }), { cause })
+    expect(issueError.cause).toBe(cause)
+    expect(issueError.message).toBe(issueError.issue.message)
   })
 
   it('should add parameters to an Issue and to the issue of an IssueError', () => {

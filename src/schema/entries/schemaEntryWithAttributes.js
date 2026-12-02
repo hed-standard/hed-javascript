@@ -158,4 +158,22 @@ export default class SchemaEntryWithAttributes extends SchemaEntry {
   getAttributeValues(attributeName) {
     return this.valueAttributeNames.get(attributeName)
   }
+
+  /**
+   * Retrieve the value of a value attribute (by name) on this schema entry.
+   *
+   * A single value is returned unwrapped unless alwaysReturnArray is true; several values are returned as an array.
+   *
+   * @deprecated Use {@link getSingleAttributeValue} or {@link getAttributeValues}. Removed in hed-validator 5.0.0.
+   * @param {string} attributeName The attribute whose value should be returned.
+   * @param {boolean} [alwaysReturnArray=false] Whether to return a singleton array instead of a scalar value.
+   * @returns {string|string[]|undefined} The value of the attribute.
+   */
+  getAttributeValue(attributeName, alwaysReturnArray = false) {
+    const value = this.valueAttributeNames.get(attributeName)
+    if (!alwaysReturnArray && Array.isArray(value) && value.length === 1) {
+      return value[0]
+    }
+    return value
+  }
 }

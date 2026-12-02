@@ -17,10 +17,12 @@ export class IssueError extends Error {
    * Constructor.
    *
    * @param {Issue} issue - The associated HED issue.
+   * @param {...*} params - Extra parameters, forwarded to the {@link Error} constructor (such as `{ cause }`). Deprecated:
+   *   hed-validator 5.0.0 takes only the issue.
    */
-  constructor(issue) {
+  constructor(issue, ...params) {
     // Pass remaining arguments (including vendor specific ones) to parent constructor
-    super(issue.message)
+    super(issue.message, ...params)
 
     // Maintains proper stack trace for where our error was thrown (only available on V8)
     if (Error.captureStackTrace) {
@@ -127,7 +129,8 @@ export class Issue {
    * @param {string} internalCode - The internal error code.
    * @param {string} hedCode - The HED 3 error code.
    * @param {string} level - The issue level (error or warning).
-   * @param {Object<string, *>} parameters - The error string parameters.
+   * @param {Object<string, *>} [parameters] - The error string parameters. Omitting them is deprecated; they are
+   *   required from hed-validator 5.0.0.
    */
   constructor(internalCode, hedCode, level, parameters) {
     this.internalCode = internalCode
@@ -249,6 +252,7 @@ export class Issue {
    * (Re-)generate the issue message.
    *
    * @deprecated The message is a getter computed from the current parameters, so there is nothing to regenerate.
+   *   Removed in hed-validator 5.0.0.
    */
   generateMessage() {}
 

@@ -49,6 +49,7 @@ import {
   getLocalSchemaVersions,
   buildSchemasFromVersion,
 } from 'hed-validator'
+import type { Schema, Schemas } from 'hed-validator'
 
 // This is a type-only test file.
 // It is not intended to be run, but to be type-checked.
@@ -232,6 +233,9 @@ function testParser(
   const tagRemainder: string = parsedHedTag.remainder
   const tagTakesValue: boolean = parsedHedTag.takesValue
   const tagHasUnitClass: boolean = parsedHedTag.hasUnitClass
+  // Deprecated, kept through 4.x
+  const tagIsUnitClass: boolean = parsedHedTag.isUnitClass()
+  console.log(tagIsUnitClass)
   const tagUnitClasses: SchemaUnitClass[] = parsedHedTag.unitClasses
   console.log(tagValue, tagSplitValue, tagRemainder, tagTakesValue, tagHasUnitClass, tagUnitClasses)
 
@@ -277,6 +281,11 @@ function testParser(
 }
 
 function testSchemaTypes(schemas: HedSchemas) {
+  // The former names (deprecated type aliases, kept through 4.x)
+  const formerSchemas: Schemas = schemas
+  const formerSchema: Schema | undefined = formerSchemas.baseSchema
+  console.log(formerSchema === schemas.baseSchema)
+
   // HedSchema
   const schema: HedSchema = schemas.getSchema('')
   if (!schema) {
@@ -342,6 +351,9 @@ function testSchemaTypes(schemas: HedSchemas) {
     entryWithAttrs.hasBooleanAttribute('attribute')
     entryWithAttrs.getSingleAttributeValue('attribute')
     entryWithAttrs.getAttributeValues('attribute')
+    // Deprecated, kept through 4.x
+    entryWithAttrs.getAttributeValue('attribute')
+    entryWithAttrs.getAttributeValue('attribute', true)
   }
 
   // SchemaUnit

@@ -126,9 +126,7 @@ export default class AbstractHedSchemaLoader {
     ])
     if (standardVersions.size !== 1) {
       IssueError.generateAndThrow('differentWithStandard', {
-        versions: Array.from(standardVersions)
-          .toSorted((a, b) => a.localeCompare(b))
-          .join(', '),
+        versions: JSON.stringify(Array.from(standardVersions).toSorted((a, b) => a.localeCompare(b))),
       })
     }
     const standardVersion = Array.from(standardVersions)[0]

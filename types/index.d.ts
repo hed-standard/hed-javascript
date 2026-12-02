@@ -243,7 +243,11 @@ export class IssueError extends Error {
   /** The associated HED issue */
   issue: Issue
 
-  protected constructor(issue: Issue)
+  /**
+   * @param issue The associated HED issue.
+   * @param params Extra parameters forwarded to the Error constructor. Deprecated: hed-validator 5.0.0 takes only the issue.
+   */
+  protected constructor(issue: Issue, ...params: any[])
 
   /** Generate a new Issue and immediately throw it as an IssueError */
   static generateAndThrow(internalCode: string, parameters?: Record<string, any>): never
@@ -276,6 +280,10 @@ export class Issue {
   /** The bounds of this issue within the parent string, if any */
   readonly bounds: [number, number] | undefined
 
+  /**
+   * @param parameters The error string parameters. Omitting them is deprecated; they are required from
+   *   hed-validator 5.0.0.
+   */
   constructor(internalCode: string, hedCode: string, level: 'error' | 'warning', parameters?: Record<string, any>)
 
   /** Override of Object.prototype.toString */
@@ -292,7 +300,8 @@ export class Issue {
 
   /**
    * (Re-)generate the issue message.
-   * @deprecated The message is computed from the current parameters; this does nothing.
+   * @deprecated The message is computed from the current parameters; this does nothing. Removed in
+   *   hed-validator 5.0.0.
    */
   generateMessage(): void
 }
@@ -440,6 +449,8 @@ export class ParsedHedTag {
   readonly takesValue: boolean
   /** Whether this tag has any unit classes */
   readonly hasUnitClass: boolean
+  /** @deprecated Use the hasUnitClass getter. Removed in hed-validator 5.0.0. */
+  isUnitClass(): boolean
   /** The unit classes of this tag (empty if none) */
   readonly unitClasses: SchemaUnitClass[]
   /** The names of the deprecated unit and unit modifiers in this tag's value (empty if none) */
@@ -640,6 +651,11 @@ export class SchemaEntryWithAttributes extends SchemaEntry {
   getSingleAttributeValue(attributeName: string): any
   /** All values of a value attribute */
   getAttributeValues(attributeName: string): any[] | undefined
+  /**
+   * The value of a value attribute: a single value unwrapped unless alwaysReturnArray is true, several as an array.
+   * @deprecated Use getSingleAttributeValue or getAttributeValues. Removed in hed-validator 5.0.0.
+   */
+  getAttributeValue(attributeName: string, alwaysReturnArray?: boolean): any
 }
 
 export class SchemaUnit extends SchemaEntryWithAttributes {
@@ -757,6 +773,12 @@ export class HedSchemas {
   /** The base schema, i.e. the schema with no prefix, if one is defined. */
   get baseSchema(): HedSchema
 }
+
+/** @deprecated Use {@link HedSchema}. A type alias only; kept through 4.x, absent from hed-validator 5.0.0. */
+export type Schema = HedSchema
+
+/** @deprecated Use {@link HedSchemas}. A type alias only; kept through 4.x, absent from hed-validator 5.0.0. */
+export type Schemas = HedSchemas
 
 // BIDS utilities
 /**
