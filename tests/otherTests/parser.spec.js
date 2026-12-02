@@ -35,6 +35,16 @@ describe('Parser layer', () => {
       assert.isTrue(tag.hasUnitClass)
     })
 
+    it('keeps the deprecated isUnitClass method, which agrees with hasUnitClass', () => {
+      for (const [hedString, expected] of [
+        ['Frequency/3 Hz', true],
+        ['Label/abc', false],
+        ['Red', false],
+      ]) {
+        assert.strictEqual(parse(hedString).tags[0].isUnitClass(), expected, hedString)
+      }
+    })
+
     it('should give no unit classes for a value tag without them or a tag without a value', () => {
       for (const hedString of ['Label/abc', 'Red']) {
         const tag = parse(hedString).tags[0]

@@ -268,6 +268,13 @@ describe('Issue', () => {
     expect(issue.parameters.message).toBe('first')
   })
 
+  it('should forward the deprecated extra IssueError arguments to Error', () => {
+    const cause = new Error('underlying')
+    const issueError = new IssueError(generateIssue('internalError', { message: 'y' }), { cause })
+    expect(issueError.cause).toBe(cause)
+    expect(issueError.message).toBe(issueError.issue.message)
+  })
+
   it('should add parameters to an Issue and to the issue of an IssueError', () => {
     const issue = generateIssue('internalError', { message: 'x' })
     const issueError = new IssueError(generateIssue('internalError', { message: 'y' }))

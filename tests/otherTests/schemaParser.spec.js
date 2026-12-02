@@ -129,6 +129,16 @@ describe('Schema layer (realignment phase 3)', () => {
       const twice = new SchemaUnitModifier('m', undefined, new Set(), new Map([[factor, ['1', '2']]]))
       assert.throws(() => twice.getSingleAttributeValue('conversionFactor'), IssueError)
     })
+
+    it('keeps the deprecated getAttributeValue with its 4.2.0 results', () => {
+      const factor = new SchemaAttribute('conversionFactor', undefined, new Set(), false)
+      const modifier = new SchemaUnitModifier('k', undefined, new Set(), new Map([[factor, ['1000']]]))
+      assert.strictEqual(modifier.getAttributeValue('conversionFactor'), '1000')
+      assert.deepStrictEqual(modifier.getAttributeValue('conversionFactor', true), ['1000'])
+      assert.isUndefined(modifier.getAttributeValue('SIUnitModifier'))
+      const twice = new SchemaUnitModifier('m', undefined, new Set(), new Map([[factor, ['1', '2']]]))
+      assert.deepStrictEqual(twice.getAttributeValue('conversionFactor'), ['1', '2'])
+    })
   })
 
   describe('specifications', () => {

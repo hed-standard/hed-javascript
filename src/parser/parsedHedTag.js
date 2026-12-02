@@ -518,6 +518,16 @@ export default class ParsedHedTag extends ParsedHedSubstring {
   }
 
   /**
+   * Checks if this HED tag has the `unitClass` attribute.
+   *
+   * @deprecated Use the {@link hasUnitClass} getter. Removed in hed-validator 5.0.0.
+   * @returns {boolean} Whether this HED tag has the `unitClass` attribute.
+   */
+  isUnitClass() {
+    return this.hasUnitClass
+  }
+
+  /**
    * Get the unit classes for this HED tag.
    *
    * @returns {SchemaUnitClass[]} The unit classes for this HED tag.

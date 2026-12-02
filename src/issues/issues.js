@@ -17,10 +17,12 @@ export class IssueError extends Error {
    * Constructor.
    *
    * @param {Issue} issue - The associated HED issue.
+   * @param {...*} params - Extra parameters, forwarded to the {@link Error} constructor (such as `{ cause }`). Deprecated:
+   *   hed-validator 5.0.0 takes only the issue.
    */
-  constructor(issue) {
+  constructor(issue, ...params) {
     // Pass remaining arguments (including vendor specific ones) to parent constructor
-    super(issue.message)
+    super(issue.message, ...params)
 
     // Maintains proper stack trace for where our error was thrown (only available on V8)
     if (Error.captureStackTrace) {
