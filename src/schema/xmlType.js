@@ -61,12 +61,6 @@ export class HedSchemaXMLCollection {
 }
 
 /**
- * The former name of {@link HedSchemaXMLCollection}.
- * @deprecated Use HedSchemaXMLCollection. Kept through 4.x.
- */
-export const SchemaXmlCollection = HedSchemaXMLCollection
-
-/**
  * Extract the name of an XML element.
  *
  * @param {Object} element An XML element.

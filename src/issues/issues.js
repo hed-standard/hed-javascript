@@ -335,10 +335,3 @@ export function addIssueParameters(issues, parameters) {
     }
   }
 }
-
-/**
- * Update the parameters of a list of issues.
- *
- * @deprecated Use {@link addIssueParameters}.
- */
-export const updateIssueParameters = addIssueParameters

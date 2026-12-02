@@ -1,13 +1,11 @@
-import chai from 'chai'
-const assert = chai.assert
-import { describe, it } from '@jest/globals'
+import { assert } from 'chai'
+import { afterAll, describe, it } from '@jest/globals'
 
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { HedSchema, HedSchemas, Schema, Schemas } from '../../src/schema/containers'
-import { HedSchemaXMLCollection, SchemaXmlCollection } from '../../src/schema/xmlType'
+import { HedSchemaXMLCollection } from '../../src/schema/xmlType'
 import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
 import { buildSchemas, buildSchemasFromVersion } from '../../src/schema/init'
 import SchemaParser from '../../src/schema/parser/schemaParser'
@@ -72,6 +70,9 @@ describe('Schema layer (realignment phase 3)', () => {
 
   describe('malformed schema files', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-schema-'))
+    afterAll(() => {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    })
     const cases = [
       ['a file without a HED root', 'not_hed.xml', '<?xml version="1.0"?>\n<foo><bar/></foo>\n'],
       ['a HED root without a schema element', 'no_schema.xml', '<?xml version="1.0"?>\n<HED version="8.4.0"/>\n'],
@@ -152,17 +153,6 @@ describe('Schema layer (realignment phase 3)', () => {
       const specs = SchemasSpec.parseVersionSpecs(['8.4.0'])
       specs.data.delete('')
       assert.isTrue(specs.data.has(''))
-    })
-  })
-
-  describe('former class names', () => {
-    it('are the renamed classes', async () => {
-      assert.strictEqual(Schema, HedSchema)
-      assert.strictEqual(Schemas, HedSchemas)
-      assert.strictEqual(SchemaXmlCollection, HedSchemaXMLCollection)
-      const schemas = await buildSchemasFromVersion('8.4.0')
-      assert.instanceOf(schemas, Schemas)
-      assert.instanceOf(schemas.baseSchema, Schema)
     })
   })
 })

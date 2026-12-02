@@ -39,14 +39,14 @@ testSpecs`.
   `null` for a tag without a value) and a two-argument constructor;
   `Issue.message` is computed from the parameters, which `addParameters` adds
   without overwriting (`generateMessage` is now a no-op);
-  `addIssueParameters` replaces `updateIssueParameters`, which stays as an
-  alias; `BidsHedIssue` gains `toString` and `addIssueParameters`; internal
+  `updateIssueParameters` is renamed `addIssueParameters` (no alias is kept);
+  `BidsHedIssue` gains `toString` and `addIssueParameters`; internal
   errors are thrown as `IssueError`.
 - The schema layer follows hed-typescript's layout (realignment phase 3):
   `src/schema/entries.js` and `src/schema/parser.js` are split into one file
   per class under `src/schema/entries/` and `src/schema/parser/`; `Schema`,
   `Schemas` and `SchemaXmlCollection` are renamed `HedSchema`, `HedSchemas` and
-  `HedSchemaXMLCollection`, and the old names stay as aliases through 4.x. A
+  `HedSchemaXMLCollection` (no aliases are kept). A
   schema attribute holds one set of properties and a `recursive` flag; every
   property a schema defines is registered (8.3.0 and later gain 13
   domain/range properties); `getSingleAttributeValue` and `getAttributeValues`

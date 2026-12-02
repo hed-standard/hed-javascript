@@ -46,7 +46,7 @@ export default class TagConverter {
 
   /**
    * A HED schema collection.
-   * @type {Schemas}
+   * @type {HedSchemas}
    * @private
    */
   hedSchemas
@@ -83,7 +83,7 @@ export default class TagConverter {
    * Constructor.
    *
    * @param {TagSpec} tagSpec - The tag specification to convert.
-   * @param {Schemas} hedSchemas - The HED schema collection.
+   * @param {HedSchemas} hedSchemas - The HED schema collection.
    */
   constructor(tagSpec, hedSchemas) {
     this.hedSchemas = hedSchemas
