@@ -127,7 +127,8 @@ export class Issue {
    * @param {string} internalCode - The internal error code.
    * @param {string} hedCode - The HED 3 error code.
    * @param {string} level - The issue level (error or warning).
-   * @param {Object<string, *>} parameters - The error string parameters.
+   * @param {Object<string, *>} [parameters] - The error string parameters. Omitting them is deprecated; they are
+   *   required from hed-validator 5.0.0.
    */
   constructor(internalCode, hedCode, level, parameters) {
     this.internalCode = internalCode
@@ -249,6 +250,7 @@ export class Issue {
    * (Re-)generate the issue message.
    *
    * @deprecated The message is a getter computed from the current parameters, so there is nothing to regenerate.
+   *   Removed in hed-validator 5.0.0.
    */
   generateMessage() {}
 

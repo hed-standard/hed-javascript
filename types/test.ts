@@ -49,6 +49,7 @@ import {
   getLocalSchemaVersions,
   buildSchemasFromVersion,
 } from 'hed-validator'
+import type { Schema, Schemas } from 'hed-validator'
 
 // This is a type-only test file.
 // It is not intended to be run, but to be type-checked.
@@ -277,6 +278,11 @@ function testParser(
 }
 
 function testSchemaTypes(schemas: HedSchemas) {
+  // The former names (deprecated type aliases, kept through 4.x)
+  const formerSchemas: Schemas = schemas
+  const formerSchema: Schema | undefined = formerSchemas.baseSchema
+  console.log(formerSchema === schemas.baseSchema)
+
   // HedSchema
   const schema: HedSchema = schemas.getSchema('')
   if (!schema) {

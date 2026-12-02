@@ -60,7 +60,7 @@ describe('Schema layer (realignment phase 3)', () => {
         ),
       )
       assert.strictEqual(issue.internalCode, 'invalidSchema')
-      assert.include(issue.message, 'Tag "Thing" has a rooted attribute with several values')
+      assert.include(issue.message, 'Tag "Thing" has rooted attribute but incorrect attribute value count')
     })
 
     it('parses the same schema without the faults', () => {

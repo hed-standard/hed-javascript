@@ -38,7 +38,7 @@ testSpecs`.
   `takesValue` and `hasUnitClass` getters (`value` is `''` and `splitValue`
   `null` for a tag without a value) and a two-argument constructor;
   `Issue.message` is computed from the parameters, which `addParameters` adds
-  without overwriting (`generateMessage` is now a no-op);
+  without overwriting (`generateMessage` is now a no-op and deprecated);
   `updateIssueParameters` is renamed `addIssueParameters` (no alias is kept);
   `BidsHedIssue` gains `toString` and `addIssueParameters`; internal
   errors are thrown as `IssueError`.
@@ -46,7 +46,8 @@ testSpecs`.
   `src/schema/entries.js` and `src/schema/parser.js` are split into one file
   per class under `src/schema/entries/` and `src/schema/parser/`; `Schema`,
   `Schemas` and `SchemaXmlCollection` are renamed `HedSchema`, `HedSchemas` and
-  `HedSchemaXMLCollection` (no aliases are kept). A
+  `HedSchemaXMLCollection`; `Schema` and `Schemas` stay in `types/index.d.ts`
+  as deprecated type aliases (they were never run-time exports). A
   schema attribute holds one set of properties and a `recursive` flag; every
   property a schema defines is registered (8.3.0 and later gain 13
   domain/range properties); `getSingleAttributeValue` and `getAttributeValues`
@@ -192,6 +193,17 @@ testSpecs`.
   VERSION_DEPRECATED is no longer reported. `SchemasSpec.addSchemaSpec` rejects
   a prefix that is not ASCII letters only (`invalidSchemaSpecification`,
   SCHEMA_LOAD_FAILED h), as `SchemasSpec.parseVersionSpecs` already did.
+
+### Deprecated
+
+- `Issue.generateMessage()` does nothing (the message is computed from the
+  current parameters) and is removed in hed-validator 5.0.0.
+- Constructing an `Issue` without its `parameters` argument is deprecated;
+  from hed-validator 5.0.0 the argument is required. `generateIssue` is
+  unaffected: it still defaults the parameters to `{}`.
+- The type names `Schema` and `Schemas` in `types/index.d.ts` are deprecated
+  aliases of `HedSchema` and `HedSchemas` and are absent from hed-validator
+  5.0.0.
 
 ### Fixed
 
