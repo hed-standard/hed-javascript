@@ -99,6 +99,24 @@ describe('Schema layer (realignment phase 3)', () => {
       assert.strictEqual(entries.unitClasses.getEntry('myUnits').description, 'First.')
     })
 
+    it('takes the units of a unit class from its first declaration only', () => {
+      const entries = parseSchema(
+        minimalSchema('<node><name>Item</name></node>').replace(
+          '<unitClassDefinitions/>',
+          '<unitClassDefinitions>' +
+            '<unitClassDefinition><name>myUnits</name><description>First.</description>' +
+            '<unit><name>u</name><description>A.</description></unit></unitClassDefinition>' +
+            '<unitClassDefinition><name>myUnits</name><description>Second.</description>' +
+            '<unit><name>u</name><description>B.</description></unit><unit><name>v</name></unit>' +
+            '</unitClassDefinition>' +
+            '</unitClassDefinitions>',
+        ),
+      )
+      const units = entries.unitClasses.getEntry('myUnits').units
+      assert.deepStrictEqual([...units.keys()], ['u'])
+      assert.strictEqual(units.get('u').description, 'A.')
+    })
+
     it('skips a top-level "#"', () => {
       const entries = parseSchema(minimalSchema('<node><name>Item</name></node><node><name>#</name></node>'))
       assert.isDefined(entries.tags.getEntry('item'))
