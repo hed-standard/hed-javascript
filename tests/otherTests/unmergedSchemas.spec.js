@@ -193,25 +193,49 @@ describe('Unmerged partnered library schemas', () => {
       }
     })
 
-    it('rejects a tag whose name repeats its parent apart from case (SCHEMA_DUPLICATE_NODE)', async () => {
-      const path = 'tests/schemaData/HED_testminimal_2.1.0_duplicate_child.xml'
-      try {
-        await build([['testminimal', '2.1.0', path]])
-        assert.fail('the duplicate MINI-TAG was accepted')
-      } catch (error) {
-        assert.strictEqual(error.issue?.internalCode, 'duplicateTagsInSchema', error.message)
-      }
+    // A duplicate node is a compliance error of one schema (SCHEMA_DUPLICATE_NODE), which loads anyway (specification
+    // 3.1.2.4); the first tag of the name is kept and the duplicate child does not become its own parent.
+    for (const [label, fixture] of [
+      ['apart from case', 'duplicate_child'],
+      ['exactly', 'duplicate_exact'],
+    ]) {
+      it(`loads a library with a tag whose name repeats its parent ${label}, keeping the parent`, async () => {
+        const schemas = await build([['testminimal', '2.1.0', `tests/schemaData/HED_testminimal_2.1.0_${fixture}.xml`]])
+        const tag = schemas.baseSchema.entries.tags.getEntry('mini-tag')
+        assert.isUndefined(tag.parent)
+        const [, errors] = parseHedString('Mini-tag, Mini-one', schemas, false, false, true)
+        assert.isEmpty(errors)
+      })
+    }
+
+    it('loads an unmerged library that names a partner unit class only to add a unit', async () => {
+      const schemas = await build([['testminimal', '2.1.0', 'tests/schemaData/HED_testminimal_2.1.0_adds_unit.xml']])
+      const timeUnits = schemas.baseSchema.entries.unitClasses.getEntry('timeUnits')
+      assert.isTrue(timeUnits.units.has('fortnight'))
+      assert.isTrue(timeUnits.units.has('s'))
+      const [, errors] = parseHedString('Time-value/3 fortnight', schemas, false, false, true)
+      assert.isEmpty(errors)
     })
 
-    it('rejects a tag whose name repeats its parent exactly (SCHEMA_DUPLICATE_NODE)', async () => {
-      const path = 'tests/schemaData/HED_testminimal_2.1.0_duplicate_exact.xml'
-      try {
-        await build([['testminimal', '2.1.0', path]])
-        assert.fail('the duplicate Mini-tag was accepted')
-      } catch (error) {
-        assert.strictEqual(error.issue?.internalCode, 'duplicateTagsInSchema', error.message)
-      }
-    })
+    // A partnered library schema that uses a name of its standard partner cannot be loaded (specification 3.1.2.4,
+    // 7.4.1), for every kind of schema element and for schema attributes.
+    for (const fixture of [
+      'redeclares_unit_class',
+      'redeclares_unit',
+      'redeclares_unit_modifier',
+      'redeclares_value_class',
+      'redeclares_schema_attribute',
+    ]) {
+      it(`rejects an unmerged library that ${fixture.replaceAll('_', ' ')} of its standard partner`, async () => {
+        try {
+          await build([['testminimal', '2.1.0', `tests/schemaData/HED_testminimal_2.1.0_${fixture}.xml`]])
+          assert.fail(`${fixture} was accepted`)
+        } catch (error) {
+          assert.strictEqual(error.issue?.internalCode, 'lazyPartneredSchemaOverloadsStandardEntry', error.message)
+          assert.strictEqual(error.issue?.hedCode, 'SCHEMA_LOAD_FAILED')
+        }
+      })
+    }
 
     it('rejects an unmerged library that redeclares a tag of its standard partner', async () => {
       const path = 'tests/schemaData/HED_testminimal_2.1.0_redeclares_event.xml'
@@ -221,6 +245,44 @@ describe('Unmerged partnered library schemas', () => {
       } catch (error) {
         assert.strictEqual(error.issue?.internalCode, 'lazyPartneredSchemaOverloadsStandardTag', error.message)
       }
+    })
+  })
+
+  // Element compatibility in a merge group (specification 3.1.2.4), with the hed-tests test schemas testclash 20.0.0
+  // and 21.0.0.
+  describe('element compatibility', () => {
+    it('rejects a unit that two libraries list in different unit classes', async () => {
+      for (const order of [
+        [
+          ['testaux', '1.0.0', mergedPath('testaux', '1.0.0')],
+          ['testclash', '20.0.0', mergedPath('testclash', '20.0.0')],
+        ],
+        [
+          ['testclash', '20.0.0', mergedPath('testclash', '20.0.0')],
+          ['testaux', '1.0.0', mergedPath('testaux', '1.0.0')],
+        ],
+      ]) {
+        try {
+          await build(order)
+          assert.fail('the unit in two unit classes was accepted')
+        } catch (error) {
+          assert.strictEqual(
+            error.issue?.internalCode,
+            'lazyPartneredSchemasShareUnitInDifferentUnitClasses',
+            error.message,
+          )
+          assert.include(error.message, 'bigauxunit')
+        }
+      }
+    })
+
+    it('merges a shared element that differs only in hedId', async () => {
+      const schemas = await build([
+        ['testconflict', '2.0.0', mergedPath('testconflict', '2.0.0')],
+        ['testclash', '21.0.0', mergedPath('testclash', '21.0.0')],
+      ])
+      const [, errors] = parseHedString('Shared-item, Clash-one', schemas, false, false, true)
+      assert.isEmpty(errors)
     })
   })
 })

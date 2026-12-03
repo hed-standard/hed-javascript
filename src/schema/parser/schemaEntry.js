@@ -172,9 +172,14 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
     const descriptions = new Map()
 
     for (const element of elements) {
+      const elementName = namer(element)
+      // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
+      // 3.1.2.4); the first declaration is kept, so only one declaration per schema reaches the merge comparison.
+      if (booleanAttributeDefinitions.has(elementName)) {
+        continue
+      }
       const [booleanAttributes, valueAttributes] = this._parseAttributeElement(element)
 
-      const elementName = namer(element)
       booleanAttributeDefinitions.set(elementName, booleanAttributes)
       valueAttributeDefinitions.set(elementName, valueAttributes)
       descriptions.set(elementName, getElementDescription(element))
@@ -187,8 +192,9 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
    * Parse the attributes of one element.
    *
    * @param {Object} element The XML element.
-   * @returns {[Set<SchemaAttribute>, Map<SchemaAttribute, string[]>]} The boolean and value attributes.
-   * @throws {IssueError} If the element uses an attribute the schema does not define.
+   * @returns {[Set<SchemaAttribute>, Map<SchemaAttribute, string[]>]} The boolean and value attributes. An attribute
+   *     the schema does not define is a compliance error of that schema, which loads anyway (specification 3.1.2.4);
+   *     it is ignored.
    * @private
    */
   _parseAttributeElement(element) {
@@ -201,9 +207,7 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
       const attributeName = getElementName(tagAttribute)
       const attribute = this.attributes.getEntry(attributeName)
       if (!attribute) {
-        IssueError.generateAndThrow('invalidSchema', {
-          error: `Schema attribute "${attributeName}" is used but not defined`,
-        })
+        continue
       }
       if (tagAttribute.value === undefined) {
         booleanAttributes.add(attribute)
@@ -262,8 +266,32 @@ export class SchemaDefinitionEntryParser extends SchemaEntryWithAttributesParser
     for (const [name, valueAttributes] of valueAttributeDefinitions) {
       const booleanAttributes = booleanAttributeDefinitions.get(name) ?? new Set()
       const description = descriptions.get(name)
+      const existing = this.entryTypeMap.get(name)
+      if (schemaXml.HED.$?.unmerged === true && existing !== undefined && !existing.hasAttribute('inLibrary')) {
+        // An unmerged partnered library MUST NOT use a name of its standard partner (specification 7.4.1), except a
+        // unit class it names only to add units; such a library cannot be loaded (specification 3.1.2.4).
+        if (this._extendsPartnerEntry(description, booleanAttributes, valueAttributes)) {
+          continue
+        }
+        IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: name })
+      }
       this.addEntry(name, this._buildEntry(name, description, booleanAttributes, valueAttributes))
     }
+  }
+
+  /**
+   * Whether an unmerged library's declaration with the name of a partner element only extends that element.
+   *
+   * @param {string|undefined} description The declaration's description.
+   * @param {Set<SchemaAttribute>} booleanAttributes The declaration's boolean attributes.
+   * @param {Map<SchemaAttribute, string[]>} valueAttributes The declaration's value attributes.
+   * @returns {boolean} Whether the declaration extends the partner element. Only a unit class can be extended (with
+   *     units).
+   * @protected
+   */
+  // eslint-disable-next-line no-unused-vars
+  _extendsPartnerEntry(description, booleanAttributes, valueAttributes) {
+    return false
   }
 
   /**

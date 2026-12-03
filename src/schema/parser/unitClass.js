@@ -25,6 +25,12 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
   unitClassesUnits
 
   /**
+   * The unit classes that list each unit in the schemas of the group parsed so far.
+   * @type {Map<string, Set<string>>}
+   */
+  unitClassesOfUnit
+
+  /**
    * Constructor.
    *
    * @param {HedSchemaXMLCollection} xmlCollection A collection of XML data for a given prefix.
@@ -38,6 +44,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
 
   _preprocessSchemas(schemaXml) {
     this.unitClassesUnits = new Map()
+    this.unitClassesOfUnit = new Map()
     for (const schema of schemaXml) {
       this._parseUnits(schema)
     }
@@ -58,14 +65,38 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
   }
 
   /**
+   * A unit class named only to add units to the partner's unit class of that name: no description, no attributes.
+   *
+   * @param {string|undefined} description The declaration's description.
+   * @param {Set<SchemaAttribute>} booleanAttributes The declaration's boolean attributes.
+   * @param {Map<SchemaAttribute, string[]>} valueAttributes The declaration's value attributes.
+   * @returns {boolean} Whether the declaration only adds units.
+   * @protected
+   */
+  _extendsPartnerEntry(description, booleanAttributes, valueAttributes) {
+    return !description && booleanAttributes.size === 0 && valueAttributes.size === 0
+  }
+
+  /**
    * Parse the units of one schema.
    *
    * @param {Object} schemaXml The XML for a specific schema.
+   * @throws {IssueError} If a unit is in another unit class than in an earlier schema of the group, or an unmerged
+   *     library declares a unit of its standard partner.
    * @private
    */
   _parseUnits(schemaXml) {
+    // The unit classes of each unit in this schema, compared with those of the earlier schemas of the group below.
+    const classesOfUnitsHere = new Map()
+    // A unit class declared twice in one schema is a compliance error of that schema, which loads anyway (specification
+    // 3.1.2.4); as in _parseAttributeElements, only its first declaration is kept, units included.
+    const unitClassesHere = new Set()
     for (const element of this._getDefinitions(schemaXml)) {
       const elementName = getElementName(element)
+      if (unitClassesHere.has(elementName)) {
+        continue
+      }
+      unitClassesHere.add(elementName)
       const unitClassUnits = this.unitClassesUnits.get(elementName) ?? new Map()
       this.unitClassesUnits.set(elementName, unitClassUnits)
       const [unitBooleanAttributeDefinitions, unitValueAttributeDefinitions, unitDescriptions] =
@@ -74,9 +105,42 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
       for (const [name, valueAttributes] of unitValueAttributeDefinitions) {
         const booleanAttributes = unitBooleanAttributeDefinitions.get(name) ?? new Set()
         const description = unitDescriptions.get(name)
+        this._checkUnitClass(name, elementName)
+        const existing = unitClassUnits.get(name)
+        if (schemaXml.HED.$?.unmerged === true && existing !== undefined && !existing.hasAttribute('inLibrary')) {
+          // A unit of the standard partner (specification 7.4.1); such a library cannot be loaded (3.1.2.4).
+          IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: name })
+        }
         const unit = new SchemaUnit(name, description, booleanAttributes, valueAttributes, this.unitModifiers)
         this._addUnit(unitClassUnits, name, unit)
+        classesOfUnitsHere.set(name, (classesOfUnitsHere.get(name) ?? new Set()).add(elementName))
       }
+    }
+    for (const [name, classes] of classesOfUnitsHere) {
+      this.unitClassesOfUnit.set(name, (this.unitClassesOfUnit.get(name) ?? new Set()).union(classes))
+    }
+  }
+
+  /**
+   * Check that a unit an earlier schema of the group declared is in the same unit class here.
+   *
+   * The unit class is the parent of a unit, and an element shared by two schemas of a merge group must have the same
+   * ancestor path in each (specification 3.1.2.4). A unit listed in two unit classes of one schema is a compliance
+   * error of that schema, which loads anyway, so only the earlier schemas are compared.
+   *
+   * @param {string} unitName The unit name.
+   * @param {string} unitClassName The name of the unit class that lists it in this schema.
+   * @throws {IssueError} If an earlier schema lists the unit only in other unit classes.
+   * @private
+   */
+  _checkUnitClass(unitName, unitClassName) {
+    const earlierClasses = this.unitClassesOfUnit.get(unitName)
+    if (earlierClasses !== undefined && !earlierClasses.has(unitClassName)) {
+      IssueError.generateAndThrow('lazyPartneredSchemasShareUnitInDifferentUnitClasses', {
+        unit: unitName,
+        unitClass: [...earlierClasses].join('", "'),
+        otherUnitClass: unitClassName,
+      })
     }
   }
 

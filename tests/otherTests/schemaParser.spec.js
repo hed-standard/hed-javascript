@@ -31,6 +31,11 @@ const minimalSchema = (nodes, attributeNames = ['rooted']) => `<?xml version="1.
 </HED>`
 
 /**
+ * Parse an XML string as a one-schema merge group.
+ */
+const parseSchema = (xml) => new SchemaParser(new HedSchemaXMLCollection(parseSchemaXML(xml), '8.4.0')).parse()
+
+/**
  * Parse an XML string as a one-schema merge group and return the thrown issue's code, or null.
  */
 const parseError = (xml) => {
@@ -44,23 +49,77 @@ const parseError = (xml) => {
 }
 
 describe('Schema layer (realignment phase 3)', () => {
-  describe('invalidSchema', () => {
-    it('reports an attribute that the schema does not define', () => {
-      const issue = parseError(minimalSchema('<node><name>Item</name><attribute><name>bogus</name></attribute></node>'))
-      assert.strictEqual(issue.internalCode, 'invalidSchema')
-      assert.strictEqual(issue.hedCode, 'SCHEMA_LOAD_FAILED')
-      assert.include(issue.message, 'Schema attribute "bogus" is used but not defined')
+  // Loading assumes that a schema is compliant and loads it even if it is not (specification 3.1.2.4): an error that
+  // concerns one schema is left to schema validation.
+  describe('single-schema errors load', () => {
+    it('ignores an attribute that the schema does not define', () => {
+      const entries = parseSchema(
+        minimalSchema('<node><name>Item</name><attribute><name>bogus</name></attribute></node>'),
+      )
+      const item = entries.tags.getEntry('item')
+      assert.isDefined(item)
+      assert.isFalse(item.hasAttribute('bogus'))
     })
 
-    it('reports a rooted attribute with several values', () => {
-      const issue = parseError(
+    it('uses the first value of a rooted attribute with several values', () => {
+      const entries = parseSchema(
         minimalSchema(
           '<node><name>Item</name></node><node><name>Thing</name>' +
             '<attribute><name>rooted</name><value>Item</value><value>Other</value></attribute></node>',
         ),
       )
-      assert.strictEqual(issue.internalCode, 'invalidSchema')
-      assert.include(issue.message, 'Tag "Thing" has rooted attribute but incorrect attribute value count')
+      assert.strictEqual(entries.tags.getEntry('thing').longName, 'Item/Thing')
+    })
+
+    it('keeps the first of two tags of one name, and a duplicate child does not become its own parent', () => {
+      const entries = parseSchema(
+        minimalSchema(
+          '<node><name>Item</name><description>First.</description>' +
+            '<node><name>ITEM</name><node><name>Thing</name></node></node></node>' +
+            '<node><name>Item</name><description>Second.</description></node>',
+        ),
+      )
+      const item = entries.tags.getEntry('item')
+      assert.strictEqual(item.description, 'First.')
+      assert.isUndefined(item.parent)
+      assert.strictEqual(entries.tags.getEntry('thing').longName, 'Item/Thing')
+    })
+
+    it('keeps the first of two unit classes of one name', () => {
+      const entries = parseSchema(
+        minimalSchema('<node><name>Item</name></node>').replace(
+          '<unitClassDefinitions/>',
+          '<unitClassDefinitions>' +
+            '<unitClassDefinition><name>myUnits</name><description>First.</description><unit><name>u</name></unit>' +
+            '</unitClassDefinition>' +
+            '<unitClassDefinition><name>myUnits</name><description>Second.</description></unitClassDefinition>' +
+            '</unitClassDefinitions>',
+        ),
+      )
+      assert.strictEqual(entries.unitClasses.getEntry('myUnits').description, 'First.')
+    })
+
+    it('takes the units of a unit class from its first declaration only', () => {
+      const entries = parseSchema(
+        minimalSchema('<node><name>Item</name></node>').replace(
+          '<unitClassDefinitions/>',
+          '<unitClassDefinitions>' +
+            '<unitClassDefinition><name>myUnits</name><description>First.</description>' +
+            '<unit><name>u</name><description>A.</description></unit></unitClassDefinition>' +
+            '<unitClassDefinition><name>myUnits</name><description>Second.</description>' +
+            '<unit><name>u</name><description>B.</description></unit><unit><name>v</name></unit>' +
+            '</unitClassDefinition>' +
+            '</unitClassDefinitions>',
+        ),
+      )
+      const units = entries.unitClasses.getEntry('myUnits').units
+      assert.deepStrictEqual([...units.keys()], ['u'])
+      assert.strictEqual(units.get('u').description, 'A.')
+    })
+
+    it('skips a top-level "#"', () => {
+      const entries = parseSchema(minimalSchema('<node><name>Item</name></node><node><name>#</name></node>'))
+      assert.isDefined(entries.tags.getEntry('item'))
     })
 
     it('parses the same schema without the faults', () => {
