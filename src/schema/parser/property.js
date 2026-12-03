@@ -15,8 +15,15 @@ export default class PropertyParser extends SchemaEntryParser {
    * @protected
    */
   _parseSchema(schemaXml) {
+    const namesHere = new Set()
     for (const definition of getDefinitionElements(schemaXml.HED, 'property')) {
       const propertyName = getElementName(definition)
+      // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
+      // 3.1.2.4); the first declaration is kept.
+      if (namesHere.has(propertyName)) {
+        continue
+      }
+      namesHere.add(propertyName)
       const propertyDescription = getElementDescription(definition)
       this.addEntry(propertyName, new SchemaProperty(propertyName, propertyDescription))
     }

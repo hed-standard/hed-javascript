@@ -222,9 +222,36 @@ testSpecs`.
   number) as `invalidTagString` (`TAG_INVALID`) instead of throwing when
   placeholders are not allowed, and the message no longer says only null or
   undefined.
-- A schema with two tags of exactly the same name (such as `Mini-tag` under
-  `Mini-tag`) is rejected as `duplicateTagsInSchema`; before, only names that
-  differ by case were caught.
+- A schema with two tags of the same name, apart from case or exactly (such as
+  `Mini-tag` under `Mini-tag`), loads: the first tag of the name is kept, and a
+  duplicate child no longer becomes its own parent. Loading assumes that a
+  schema is compliant and loads it even if it is not (hed-specification
+  3.1.2.4); hed-python's schema compliance check reports the duplicate as
+  `SCHEMA_DUPLICATE_NODE`. Before 4.3.0 a duplicate that differed by case was
+  rejected as `duplicateTagsInSchema` (`SCHEMA_DUPLICATE_NODE`), and an exact
+  duplicate could make a tag its own parent.
+- The other single-schema errors that stopped a load no longer do, as above:
+  an attribute the schema does not define is ignored (was `invalidSchema`,
+  `SCHEMA_LOAD_FAILED`); a `rooted` attribute with several values uses the
+  first (was `invalidSchema`); a top-level `#` is skipped (was an internal
+  error); and a unit class, unit, unit modifier, value class, schema attribute
+  or property listed twice in one schema keeps its first declaration instead
+  of the last, or instead of failing as `lazyPartneredSchemasShareEntry` when
+  the two declarations differ. Several libraries in one namespace are new in
+  hed-specification 4.0.0, so loading a schema that used to fail is a fix.
+- A unit that two library schemas of one merge group list in different unit
+  classes fails to load as `lazyPartneredSchemasShareUnitInDifferentUnitClasses`
+  (`SCHEMA_LOAD_FAILED`): the unit class is the parent of a unit, and a shared
+  element must have the same ancestor path in each schema (hed-specification
+  3.1.2.4). It loaded, with the unit in both classes.
+- An unmerged partnered library schema that declares a unit class, unit, unit
+  modifier, value class or schema attribute with the name of one of its
+  standard partner fails to load as `lazyPartneredSchemaOverloadsStandardEntry`
+  (`SCHEMA_LOAD_FAILED`), as a tag already did
+  (`lazyPartneredSchemaOverloadsStandardTag`); hed-specification 3.1.2.4 and
+  7.4.1. A unit class named only to add units (no description, no attributes)
+  still loads, and now adds its units instead of failing as
+  `lazyPartneredSchemasShareEntry`.
 - The `unmerged` header attribute is read in any case, and a library file
   marked `unmerged="False"` loads as merged instead of unmerged.
 - A sidecar warning (such as `extendedTag` or `deprecatedUnit`) is reported
