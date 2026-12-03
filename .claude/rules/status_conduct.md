@@ -32,5 +32,6 @@ paths:
 - Do not read `archive/` unless a file is named for you.
 - Filenames: lowercase ASCII, `_` as separator. Every note is
   `YYYY-MM-DD_slug.md` (date first); a note without a leading date is
-  renamed, never left. Plans and prompts are `slug.md` - no date, no status
-  word in the name - until they are archived.
+  renamed, never left. Plans and prompts are named the same way,
+  `YYYY-MM-DD_slug.md` with the day they were written (date first), and no
+  status word in the name.
