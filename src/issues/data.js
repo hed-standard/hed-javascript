@@ -267,12 +267,12 @@ const issueData = {
   temporalTagInNonTemporalContext: {
     hedCode: 'TEMPORAL_TAG_ERROR',
     level: 'error',
-    message: issueMessageTemplate`HED event string "${'string'}" has temporal tags on line(s) [${'tsvline'}] in a tsv file without an onset time.`,
+    message: issueMessageTemplate`HED event string "${'string'}" has temporal tags on line(s) [${'tsvLine'}] in a tsv file without an onset time.`,
   },
   reservedTagInNonTemporalContext: {
     hedCode: 'TAG_GROUP_ERROR',
     level: 'error',
-    message: issueMessageTemplate`HED event string "${'string'}" has timeline-only tags on line(s) [${'tsvline'}] in a tsv file without an onset time.`,
+    message: issueMessageTemplate`HED event string "${'string'}" has timeline-only tags on line(s) [${'tsvLine'}] in a tsv file without an onset time.`,
   },
   temporalTagNoConversion: {
     hedCode: 'TEMPORAL_TAG_ERROR',

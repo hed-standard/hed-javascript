@@ -419,9 +419,8 @@ export class BidsHedTsvValidator extends BidsValidator {
       // Assemble the pieces of the marker into a single string. Use the parse duplicate detection.
       const markerString = marker.map((piece) => piece.text).join(',')
       const [, errorIssues, warningIssues] = parseHedString(markerString, this.hedSchemas, false, false, true)
-      const markerElements = [...new Set(marker.map((piece) => piece.element))].sort(
-        (a, b) => elements.indexOf(a) - elements.indexOf(b),
-      )
+      // The pieces of a marker are in file order, so their distinct rows are too.
+      const markerElements = [...new Set(marker.map((piece) => piece.element))]
       const tsvLines = BidsTsvElement.getTsvLines(markerElements)
       addTsvLineIssues(this, errorIssues, warningIssues, this.tsvFile.file, tsvLines)
     }
