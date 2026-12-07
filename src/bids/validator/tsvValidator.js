@@ -454,7 +454,7 @@ export class BidsHedTsvValidator extends BidsValidator {
         continue
       }
       if (rest.length > 0) {
-        pieces.push({ time: onset, element, text: rest.map((item) => item.originalTag).join(', ') })
+        pieces.push({ time: onset, element, text: rest.map((item) => item.toString()).join(', ') })
       }
       pieces.push(...delayed)
     }
@@ -468,12 +468,15 @@ export class BidsHedTsvValidator extends BidsValidator {
    * @param {number} onset - The onset of the group's row.
    * @param {BidsTsvElement} element - The group's row.
    * @returns {MarkerPiece|null} - The piece, or null if the group does not move (see
-   *     {@link ReservedChecker.getDelayedContent}).
+   *     {@link ReservedChecker.getDelayedContent}) or its delay does not convert to seconds.
    * @private
    */
   _getDelayedPiece(group, onset, element) {
     const content = ReservedChecker.getDelayedContent(group)
-    return content === null ? null : { time: onset + content.delay, element, text: content.text }
+    if (content === null || content.delay === null) {
+      return null
+    }
+    return { time: onset + content.delay, element, text: content.text }
   }
 
   /**

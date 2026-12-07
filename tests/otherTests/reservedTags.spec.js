@@ -322,6 +322,38 @@ describe('Reserved tags from the published reserved_tags.json', () => {
       assert.isEmpty(validateEvents(timeline('(Duration/2 minute, (Red))'), {}, '8.4.0'))
     })
   })
+
+  // Specification 3.2.8.4: the group placed at the delayed time, and the rest of its row, keep the schema prefix of
+  // each tag, so tags of different schemas are not taken for a repeated expression.
+  describe('A Delay group keeps the schema prefixes of its tags', () => {
+    let prefixedSchemas
+    beforeAll(async () => {
+      prefixedSchemas = await buildSchemasFromVersion('8.4.0, ts:8.3.0')
+    })
+
+    const validatePrefixedEvents = (rows) => {
+      const tsvText = 'onset\tduration\tHED\n' + rows.join('\n') + '\n'
+      const tsvFile = new BidsTsvFile('events', { path: 'events.tsv' }, parseTSV(tsvText), {}, new DefinitionManager())
+      return errorCodes(tsvFile.validate(prefixedSchemas))
+    }
+
+    it('in the rest of the row', () => {
+      assert.isEmpty(validatePrefixedEvents(['1.0\t0\tts:Red, (Delay/2 s, (Blue))', '1.0\t0\tRed']))
+      assert.deepEqual(validatePrefixedEvents(['1.0\t0\tts:Red, (Delay/2 s, (Blue))', '1.0\t0\tts:Red']), [
+        'TAG_EXPRESSION_REPEATED',
+      ])
+    })
+
+    it('in the group placed at the delayed time without its Delay tag', () => {
+      assert.isEmpty(
+        validatePrefixedEvents(['1.0\t0\t(ts:Duration/1 s, Delay/2 s, (Blue))', '3.0\t0\t(Duration/1 s, (Blue))']),
+      )
+      assert.deepEqual(
+        validatePrefixedEvents(['1.0\t0\t(ts:Duration/1 s, Delay/2 s, (Blue))', '3.0\t0\t(ts:Duration/1 s, (Blue))']),
+        ['TAG_EXPRESSION_REPEATED'],
+      )
+    })
+  })
 })
 
 // Specification Appendix A.6.1: refuse a file whose file version major number is not 1.

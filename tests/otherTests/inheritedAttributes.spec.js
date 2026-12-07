@@ -105,6 +105,22 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
         assert.deepEqual(events(['1.0\t0\t(Delay/2 s, (Uniq-thing))', '3.0\t0\tUniq-child']), ['TAG_NOT_UNIQUE'])
         assert.isEmpty(events(['1.0\t0\t(Delay/2 s, (Uniq-thing))', '1.0\t0\tUniq-child']))
       })
+
+      // The scopes depend on the form of the group, not on the value of Delay, so a placeholder value is scoped as
+      // the row it becomes.
+      it('scopes a placeholder Delay value by the form of its group', () => {
+        const sidecar = { delay: { HED: 'Uniq-thing, (Delay/# s, (Uniq-child))' } }
+        const bidsSidecar = new BidsSidecar('sidecar', { path: 'sidecar.json' }, sidecar, newDefManager(inheritSchemas))
+        assert.isEmpty(errorCodes(bidsSidecar.validate(inheritSchemas)))
+        const tsvFile = new BidsTsvFile(
+          'events',
+          { path: 'events.tsv' },
+          parseTSV('onset\tduration\tdelay\n1.0\t0\t2\n'),
+          sidecar,
+          newDefManager(inheritSchemas),
+        )
+        assert.isEmpty(errorCodes(tsvFile.validate(inheritSchemas)))
+      })
     })
   })
 

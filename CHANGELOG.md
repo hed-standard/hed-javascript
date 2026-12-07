@@ -238,7 +238,9 @@ testSpecs`.
 - A `Delay` group that moves is its own scope for `unique`, in HED strings,
   sidecar values and rows alike, so a unique tag in the group and another one
   outside it are no longer reported as TAG_NOT_UNIQUE; the event marker at the
-  delayed time is checked instead (specification 3.2.8.4).
+  delayed time is checked instead (specification 3.2.8.4). The scope follows
+  the form of the group, not the value of `Delay`, so a sidecar value with
+  `Delay/# s` is scoped as the row it becomes.
 
 - `parseHedString` reports a HED string that is not a string (such as a
   number) as `invalidTagString` (`TAG_INVALID`) instead of throwing when
