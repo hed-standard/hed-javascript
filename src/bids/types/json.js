@@ -433,7 +433,7 @@ export class BidsSidecarKey {
    * Parse the value string in a sidecar.
    *
    * ### Note:
-   *  The value strings cannot contain definitions.
+   *  A string that holds only definitions is a dummy entry written as one string; its definitions are registered.
    *
    * @param {HedSchemas} hedSchemas - The HED schemas to use.
    * @param {boolean} fullValidation - True if full validation should be performed.
@@ -447,14 +447,19 @@ export class BidsSidecarKey {
       this.parsedValueString = null
       return [[generateIssue('missingPlaceholder', { string: this.valueString, sidecarKey: this.name })], []]
     }
+    // A dummy entry may be a single HED string that holds only definitions (specification 3.2.8.1), so
+    // definitions are allowed; the parser refuses a string that mixes definitions with other tags or groups.
     const [parsedString, errorIssues, warningIssues] = parseHedString(
       this.valueString,
       hedSchemas,
-      false,
+      true,
       true,
       fullValidation,
     )
     this.parsedValueString = parsedString
+    if (parsedString !== null) {
+      errorIssues.push(...this._checkDefinitions(parsedString))
+    }
     return [errorIssues, warningIssues]
   }
 

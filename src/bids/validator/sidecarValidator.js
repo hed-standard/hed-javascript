@@ -145,7 +145,12 @@ export class BidsHedSidecarValidator extends BidsValidator {
   _checkPlaceholders(sidecarKeyName, hedString) {
     const numberPlaceholders = getCharacterCount(hedString.hedString, '#')
     const sidecarKey = this.sidecar.sidecarKeys.get(sidecarKeyName)
-    if (!sidecarKey.valueString && !sidecarKey.hasDefinitions && numberPlaceholders > 0) {
+    // A dummy entry of definitions, a dictionary or a single string, is not a value entry: the placeholders of a
+    // definition are checked with the definition (specification 3.2.8.1).
+    if (sidecarKey.hasDefinitions) {
+      return []
+    }
+    if (!sidecarKey.valueString && numberPlaceholders > 0) {
       return [
         BidsHedIssue.fromHedIssue(
           generateIssue('invalidSidecarPlaceholder', { sidecarKey: sidecarKeyName, string: hedString.hedString }),

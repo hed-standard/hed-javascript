@@ -229,6 +229,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`Definition "${'definition'}" was found in string "${'string'}" in a context where definitions are not allowed.`,
   },
+  definitionInColumnEntry: {
+    hedCode: 'DEFINITION_INVALID',
+    level: 'error',
+    message: issueMessageTemplate`Definition "${'definition'}" is in the sidecar entry of column "${'sidecarKey'}", which the table has. Definitions belong in an entry whose key is not a column name.`,
+  },
   illegalInExclusiveContext: {
     hedCode: 'DEFINITION_INVALID',
     level: 'error',
