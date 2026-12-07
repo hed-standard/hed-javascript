@@ -8,6 +8,7 @@ import { BidsTsvElement, BidsTsvRow } from '../types/tsv'
 import { BidsValidator } from './validator'
 import { parseHedString, parseStandaloneString } from '../../parser/parser'
 import ParsedHedString from '../../parser/parsedHedString'
+import ParsedHedGroup from '../../parser/parsedHedGroup'
 import { generateIssue } from '../../issues/issues'
 import { ReservedChecker } from '../../parser/reservedChecker'
 import { getTagListString, replaceColumnReferences } from '../../parser/parseUtils'
@@ -36,6 +37,15 @@ const onsetValue = function (onset) {
   const text = stripNameWhitespace(onset)
   return text === '' ? NaN : Number(text)
 }
+
+/**
+ * A piece of an event marker: the part of a row's annotation that is validated at one time.
+ *
+ * @typedef {Object} MarkerPiece
+ * @property {number} time - The time, in seconds, at which the piece is validated.
+ * @property {BidsTsvElement} element - The row that supplied the piece.
+ * @property {string} text - The annotation of the piece.
+ */
 
 /**
  * Add the issues found on one or more TSV lines to lists of errors and warnings.
@@ -382,60 +392,118 @@ export class BidsHedTsvValidator extends BidsValidator {
   }
 
   /**
-   * Check for duplicate tags when multiple rows with the same onset.
+   * Check for repeated expressions in the event markers of a timeline file.
    *
-   * ### Note:
-   * Duplicate onsets are relatively rare and duplicates for single rows are checked when a ParsedHedString is
-   * constructed.
+   * An event marker is the annotation of all rows at one time (specification 3.2.10.4). A group that contains
+   * Delay is validated as though it were in a row at its row's time plus the delay (3.2.10.3): it is moved to that
+   * time, as its group without the Delay tag, and joins the rows there, or the other groups delayed to that time.
+   * A single row's own annotation is checked when its ParsedHedString is constructed, so a marker made of one piece
+   * is not checked again. An issue names the lines of all rows that supplied the marker's pieces, including the
+   * rows that hold the Delay groups.
    *
    * @param {BidsTsvElement[]} elements - The elements representing the tsv file.
-   * @returns {BidsHedIssue[]} - Errors in temporal relationships among events.
    * @private
    */
   _checkDuplicatesAcrossRows(elements) {
-    for (const elementList of this._getOnsetGroups(elements)) {
-      if (elementList.length === 1) {
+    for (const marker of this._getEventMarkers(this._getMarkerPieces(elements))) {
+      if (marker.length === 1) {
         continue
       }
-      // Assemble the HED strings associated with same onset into single string. Use the parse duplicate detection.
-      const rowString = elementList.map((element) => element.hedString).join(',')
-      const [, errorIssues, warningIssues] = parseHedString(rowString, this.hedSchemas, false, false, true)
-      const tsvLines = BidsTsvElement.getTsvLines(elementList)
+      // Assemble the pieces of the marker into a single string. Use the parse duplicate detection.
+      const markerString = marker.map((piece) => piece.text).join(',')
+      const [, errorIssues, warningIssues] = parseHedString(markerString, this.hedSchemas, false, false, true)
+      // The pieces of a marker are in file order, so their distinct rows are too.
+      const markerElements = [...new Set(marker.map((piece) => piece.element))]
+      const tsvLines = BidsTsvElement.getTsvLines(markerElements)
       addTsvLineIssues(this, errorIssues, warningIssues, this.tsvFile.file, tsvLines)
     }
   }
 
   /**
-   * Group the rows that form one event marker.
+   * Split the rows of a timeline file into the pieces of their event markers.
    *
-   * Rows whose onsets are equal as numbers form one event marker (specification 3.2.10.4), so `1.0` and `1.00` are
-   * joined. As in hed-python, the rows are sorted by onset and a row joins the current group while its onset is within
-   * ONSET_TOLERANCE of the group's first onset. A row whose onset is not a number (`n/a`) is never joined.
-   * Each group keeps its rows in file order.
+   * Each top-level group holding Delay is a piece at the row's onset plus the delay (specification 3.2.10.3): the
+   * inner group of a group whose only top tag is Delay, or the group without its Delay tag when Delay accompanies
+   * Onset, Offset, Inset or Duration. Any other group holding Delay stays in its row as written. The rest of the
+   * row is one piece at the row's onset; a row without a moved group keeps its annotation as written. A row whose
+   * onset is not a number (`n/a`) has no pieces.
    *
    * @param {BidsTsvElement[]} elements - The elements representing the tsv file.
-   * @returns {BidsTsvElement[][]} - The groups of elements, each in file order.
+   * @returns {MarkerPiece[]} - The pieces, in file order.
    * @private
    */
-  _getOnsetGroups(elements) {
-    const timed = []
-    elements.forEach((element, index) => {
+  _getMarkerPieces(elements) {
+    const pieces = []
+    for (const element of elements) {
       const onset = onsetValue(element.onset)
-      if (element.hedString && Number.isFinite(onset)) {
-        timed.push([onset, index, element])
+      if (!element.hedString || !Number.isFinite(onset)) {
+        continue
       }
-    })
-    timed.sort(([onsetA, indexA], [onsetB, indexB]) => onsetA - onsetB || indexA - indexB)
-    const groups = []
-    for (const entry of timed) {
-      const group = groups.at(-1)
-      if (group !== undefined && Math.abs(entry[0] - group[0][0]) <= ONSET_TOLERANCE) {
-        group.push(entry)
+      const delayed = []
+      const rest = []
+      for (const item of element.parsedHedString?.parseTree ?? []) {
+        const piece = item instanceof ParsedHedGroup ? this._getDelayedPiece(item, onset, element) : null
+        if (piece === null) {
+          rest.push(item)
+        } else {
+          delayed.push(piece)
+        }
+      }
+      if (delayed.length === 0) {
+        pieces.push({ time: onset, element, text: element.hedString })
+        continue
+      }
+      if (rest.length > 0) {
+        pieces.push({ time: onset, element, text: rest.map((item) => item.toString()).join(', ') })
+      }
+      pieces.push(...delayed)
+    }
+    return pieces
+  }
+
+  /**
+   * Return the piece that a top-level group holding Delay places at its delayed time.
+   *
+   * @param {ParsedHedGroup} group - A top-level group of a row.
+   * @param {number} onset - The onset of the group's row.
+   * @param {BidsTsvElement} element - The group's row.
+   * @returns {MarkerPiece|null} - The piece, or null if the group does not move (see
+   *     {@link ReservedChecker.getDelayedContent}) or its delay does not convert to seconds.
+   * @private
+   */
+  _getDelayedPiece(group, onset, element) {
+    const content = ReservedChecker.getDelayedContent(group)
+    if (content === null || content.delay === null) {
+      return null
+    }
+    return { time: onset + content.delay, element, text: content.text }
+  }
+
+  /**
+   * Join the pieces that form one event marker.
+   *
+   * Pieces whose times are equal as numbers form one event marker (specification 3.2.10.4), so `1.0` and `1.00` are
+   * joined. As in hed-python, the pieces are sorted by time and a piece joins the current marker while its time is
+   * within ONSET_TOLERANCE of the marker's first time. Each marker keeps its pieces in file order.
+   *
+   * @param {MarkerPiece[]} pieces - The pieces, in file order.
+   * @returns {MarkerPiece[][]} - The event markers, each a list of pieces in file order.
+   * @private
+   */
+  _getEventMarkers(pieces) {
+    const sorted = pieces
+      .map((piece, order) => ({ piece, order }))
+      .sort((a, b) => a.piece.time - b.piece.time || a.order - b.order)
+    const markers = []
+    for (const entry of sorted) {
+      const marker = markers.at(-1)
+      if (marker !== undefined && Math.abs(entry.piece.time - marker[0].piece.time) <= ONSET_TOLERANCE) {
+        marker.push(entry)
       } else {
-        groups.push([entry])
+        markers.push([entry])
       }
     }
-    return groups.map((group) => group.sort((a, b) => a[1] - b[1]).map(([, , element]) => element))
+    return markers.map((marker) => marker.sort((a, b) => a.order - b.order).map(({ piece }) => piece))
   }
 
   /**
@@ -461,18 +529,32 @@ export class BidsHedTsvValidator extends BidsValidator {
   }
 
   /**
-   * Verify that this non-temporal file does not contain any temporal tags.
+   * Verify that this non-temporal file does not contain any timeline-only tags.
+   *
+   * A tag whose reserved-tag row has requiresTimeline is valid only in a table with an onset column (specification
+   * 3.2.8, Appendix A.6). The issue carries the ERROR_CODE of the tag's row: TAG_GROUP_ERROR for Event-context
+   * (3.2.8.5, Appendix B TAG_GROUP_ERROR g), TEMPORAL_TAG_ERROR for the temporal tags. A row holding tags of both
+   * kinds gets both issues.
    *
    * @param {BidsTsvElement[]} elements - The elements representing a tsv file (with HED string parsed).
    */
   _checkNoTime(elements) {
     for (const element of elements) {
-      if (element.parsedHedString.tags.some((tag) => this.reserved.timelineTags.has(tag.schemaTag.name))) {
+      const timelineTags = (element.parsedHedString?.tags ?? []).filter((tag) =>
+        this.reserved.timelineTags.has(tag.schemaTag.name),
+      )
+      const errorCodes = new Set(
+        timelineTags.map((tag) => ReservedChecker.reservedMap.get(tag.schemaTag.name)?.ERROR_CODE),
+      )
+      const parameters = { string: element.hedString, tsvLine: element.tsvLine }
+      if (errorCodes.has('TAG_GROUP_ERROR')) {
         this.errors.push(
-          BidsHedIssue.fromHedIssue(
-            generateIssue('temporalTagInNonTemporalContext', { string: element.hedString, tsvLine: element.tsvLine }),
-            this.tsvFile.file,
-          ),
+          BidsHedIssue.fromHedIssue(generateIssue('reservedTagInNonTemporalContext', parameters), this.tsvFile.file),
+        )
+      }
+      if ([...errorCodes].some((code) => code !== 'TAG_GROUP_ERROR')) {
+        this.errors.push(
+          BidsHedIssue.fromHedIssue(generateIssue('temporalTagInNonTemporalContext', parameters), this.tsvFile.file),
         )
       }
     }

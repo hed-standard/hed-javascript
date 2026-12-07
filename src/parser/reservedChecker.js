@@ -15,6 +15,12 @@ import { checkFileVersion } from '../utils/specFiles'
 checkFileVersion(reservedTags, 'fileVersion', 'reserved_tags.json')
 
 /**
+ * The reserved tag whose group may not contain a Def-expand group at any level (specification 3.2.8.5, Appendix B
+ * TAG_GROUP_ERROR f). reserved_tags.json has no field for this rule.
+ */
+const DEF_EXPAND_FORBIDDEN_IN = 'Event-context'
+
+/**
  * The issues for a content error of a reserved-tag group, keyed by the governing row's ERROR_CODE (specification
  * 3.2.8 rule 6): a wrong anchor, a wrong number of inner groups, and a column splice in a group whose row has
  * allowSpliceInGroup false (every TEMPORAL_TAG_ERROR row allows splices). Each takes the governing tag, the group,
@@ -150,6 +156,7 @@ export class ReservedChecker {
     const checks = [
       () => this.checkUnique(hedString),
       () => this.checkTagGroupLevels(hedString, fullValidation),
+      () => this.checkTopLevelTagGroupCount(hedString),
       () => this.checkTopGroupRequirements(hedString),
     ]
     for (const check of checks) {
@@ -162,21 +169,72 @@ export class ReservedChecker {
   }
 
   /**
-   * Check for tags with the unique attribute.
+   * Check for tags with the unique attribute (specification 3.2.10.3, Appendix B TAG_NOT_UNIQUE a).
+   *
+   * The unique attribute is inherited, and a tag with it and its descendants are counted together: a scope may
+   * hold at most one tag whose topmost schema ancestor-or-self with the attribute is the same schema tag. Schema
+   * tags are compared, not names, so tags of different schemas never match and a sibling whose name only begins
+   * with the unique tag's name is not counted.
+   *
+   * Each top-level group that has the form of a group a Delay moves to a later time (see
+   * {@link ReservedChecker.getDelayedContent}) is its own scope, and the rest of the string is one scope: the moved
+   * group takes no part in the checks of its own row (specification 3.2.8.4), and in a timeline file the event
+   * marker it joins is checked when the markers are assembled. This holds in HED strings and sidecar values too,
+   * which have no time. The scopes depend on the form only, not on the value of Delay, so a sidecar value such as
+   * `(Delay/# s, (Uniq-child))` is scoped as the row it becomes once the placeholder is replaced.
    *
    * @param {ParsedHedString} hedString - The HED string to be checked for tags with the unique attribute.
    * @returns {Issue[]} An array of `Issue` objects if there are violations; otherwise, an empty array.
    */
   checkUnique(hedString) {
-    const uniqueTags = hedString.tags.filter((tag) => tag.hasAttribute('unique'))
-    const uniqueNames = new Set()
-    for (const tag of uniqueTags) {
-      if (uniqueNames.has(tag.schemaTag.name)) {
-        return [generateIssue('multipleUniqueTags', { tag: tag.originalTag, string: hedString.hedString })]
+    const movedGroups = hedString.tagGroups.filter((group) => ReservedChecker.getDelayedContent(group) !== null)
+    const movedTags = new Set(movedGroups.flatMap((group) => group.allTags))
+    const scopes = [hedString.tags.filter((tag) => !movedTags.has(tag)), ...movedGroups.map((group) => group.allTags)]
+    for (const scope of scopes) {
+      const uniqueKeys = new Set()
+      for (const tag of scope.filter((scopeTag) => scopeTag.hasAttribute('unique'))) {
+        const lineage = [tag.schemaTag, ...tag.schemaTag.ancestors]
+        const key = lineage.filter((schemaTag) => schemaTag.hasAttribute('unique')).at(-1) ?? tag.schemaTag
+        if (uniqueKeys.has(key)) {
+          return [generateIssue('multipleUniqueTags', { tag: tag.originalTag, string: hedString.hedString })]
+        }
+        uniqueKeys.add(key)
       }
-      uniqueNames.add(tag.schemaTag.name)
     }
     return []
+  }
+
+  /**
+   * Return what a top-level group holding Delay places at its delayed time (specification 3.2.8.4).
+   *
+   * A group moves if it has exactly one Delay tag and one of two forms: Delay is its only top tag and it has one
+   * inner group, which is what moves; or Delay accompanies one of the tags of the Delay row's secondaryWith (Onset,
+   * Offset, Inset, Duration), and the group without its Delay tag moves. Any other group holding Delay does not
+   * move; the reserved-tag checks report it. The text keeps each tag's schema prefix (`ts:Red`).
+   *
+   * @param {ParsedHedGroup} group - A top-level group.
+   * @returns {{delay: (number|null), text: string}|null} The delay in seconds, or null if the value does not convert
+   *     to seconds (a placeholder, or a unit without a conversion factor, which the time-conversion check reports),
+   *     and the text placed at the delayed time; or null if the group does not have a form that moves.
+   */
+  static getDelayedContent(group) {
+    const delayTags = group.reservedTags.get('Delay') ?? []
+    if (delayTags.length !== 1) {
+      return null
+    }
+    const delay = delayTags[0].valueAsDefaultUnit()
+    if (group.topTags.length === 1 && group.topGroups.length === 1 && group.tags.length === 2) {
+      return { delay, text: group.topGroups[0].toString() }
+    }
+    const primaryTags = ReservedChecker.reservedMap.get('Delay')?.secondaryWith ?? []
+    if (primaryTags.some((name) => group.reservedTags.has(name))) {
+      const text = group.tags
+        .filter((item) => item !== delayTags[0])
+        .map((item) => item.toString())
+        .join(', ')
+      return { delay, text: `(${text})` }
+    }
+    return null
   }
 
   /**
@@ -216,6 +274,37 @@ export class ReservedChecker {
         issues.push(generateIssue('missingTagGroup', { tag: tag.originalTag, string: hedString.hedString }))
       }
     })
+    return issues
+  }
+
+  /**
+   * Check that no top-level group holds more than one tag with the topLevelTagGroup attribute (specification
+   * 3.2.7.2, Appendix B TAG_GROUP_ERROR c).
+   *
+   * Each tag is tested on its own, so a tag and its descendant count as two. A group whose such tags are all
+   * reserved tags is left to {@link checkTopGroupRequirements}, which applies the rule of the governing row
+   * (Delay may share a group with Onset, Offset, Inset or Duration).
+   *
+   * @param {ParsedHedString} hedString - The HED string to be checked.
+   * @returns {Issue[]} An array with one `Issue` per offending group; otherwise, an empty array.
+   */
+  checkTopLevelTagGroupCount(hedString) {
+    const issues = []
+    for (const group of hedString.tagGroups) {
+      const topLevelTags = group.topTags.filter((tag) => ReservedChecker.hasTopLevelTagGroupAttribute(tag))
+      if (topLevelTags.length < 2) {
+        continue
+      }
+      if (topLevelTags.every((tag) => ReservedChecker.reservedMap.has(tag.schemaTag.name))) {
+        continue
+      }
+      issues.push(
+        generateIssue('multipleTopLevelTagGroupTags', {
+          tag: topLevelTags[1].originalTag,
+          otherTag: topLevelTags[0].originalTag,
+        }),
+      )
+    }
     return issues
   }
 
@@ -293,6 +382,8 @@ export class ReservedChecker {
    *    row is secondary to one that requires an anchor (the splice may supply that tag). The checks that no
    *    substitution can repair are made: a splice where none is allowed, more than one anchor, a disallowed
    *    tag, too many inner groups that cannot vanish.
+   *  - An Event-context group must not contain a Def-expand group at any level (specification 3.2.8.5, Appendix B
+   *    TAG_GROUP_ERROR f); each one is reported.
    * @private
    */
   _checkGroupRequirements(group, reservedTags) {
@@ -305,6 +396,19 @@ export class ReservedChecker {
     const row = ReservedChecker.reservedMap.get(governingTag.schemaTag.name)
     const contentIssues = CONTENT_ISSUES[row.ERROR_CODE]
     const deferred = !group.columnSpliceIterator().next().done
+
+    // No Def-expand group at any level of an Event-context group (3.2.8.5). A Def tag is allowed.
+    if (governingTag.schemaTag.name === DEF_EXPAND_FORBIDDEN_IN) {
+      const defExpandGroups = [...group.subParsedGroupIterator('Def-expand')]
+      if (defExpandGroups.length > 0) {
+        return defExpandGroups.map((defExpandGroup) =>
+          generateIssue('defExpandInEventContext', {
+            defExpandGroup: defExpandGroup.originalTag,
+            tagGroup: group.originalTag,
+          }),
+        )
+      }
+    }
 
     // A column splice anywhere in a group whose row does not allow one (rule 5).
     if (!row.allowSpliceInGroup) {
