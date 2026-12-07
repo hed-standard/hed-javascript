@@ -199,6 +199,69 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
+  // Specification 3.2.8.5 and Appendix B TAG_GROUP_ERROR f: an Event-context group holds no Def-expand group.
+  describe('A Def-expand group inside Event-context (TAG_GROUP_ERROR f)', () => {
+    const cases = [
+      ['(Event-context, ((Def-expand/MyColor, (Label/Pie))))', ['TAG_GROUP_ERROR']],
+      [
+        '(Event-context, (Red, ((Def-expand/MyColor, (Label/Pie)), (Label/Initiation-time, Time-value/1.0 s))))',
+        ['TAG_GROUP_ERROR'],
+      ],
+      ['(Event-context, ((Def/MyColor)))', []],
+      [
+        '(Event-context, ((Def/MyColor, (Label/Initiation-time, Time-value/1.0 s)), ((Red), (Label/Initiation-time, Time-value/2.5 s))))',
+        [],
+      ],
+      ['(Event-context, (Red)), (Def-expand/MyColor, (Label/Pie))', []],
+      ['(Event-context, (Red, (Def/MyColor, Blue)))', []],
+    ]
+    it.each(cases)('string "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateString(hedString), expected)
+    })
+
+    it('reports each Def-expand group', () => {
+      const [, errorIssues] = parseHedString(
+        '(Event-context, ((Def-expand/MyColor, (Label/Pie))), ((Def-expand/MyColor, (Label/Pie)), Red))',
+        schemasByVersion.get('8.4.0'),
+        false,
+        false,
+        true,
+      )
+      assert.deepEqual(
+        errorIssues.map((issue) => issue.internalCode),
+        ['defExpandInEventContext', 'defExpandInEventContext'],
+      )
+    })
+
+    it('checks sidecars and timeline rows', () => {
+      const sidecar = { event_code: { HED: { code1: '(Event-context, ((Def-expand/MyColor, (Label/Pie))))' } } }
+      assert.deepEqual(validateSidecar(sidecar), ['TAG_GROUP_ERROR'])
+      const events = 'onset\tduration\tHED\n4.5\t0\t(Event-context, ((Def-expand/MyColor, (Label/Pie))))\n'
+      assert.deepEqual(validateEvents(events), ['TAG_GROUP_ERROR'])
+    })
+  })
+
+  // Specification 3.2.8.5 and Appendix B TAG_GROUP_ERROR g: Event-context is timeline only.
+  describe('Event-context in a table without an onset column (TAG_GROUP_ERROR g)', () => {
+    it('is TAG_GROUP_ERROR without onset and valid with onset', () => {
+      assert.deepEqual(validateEvents('duration\tHED\n0\tBlue, (Event-context, ((Red)))\n'), ['TAG_GROUP_ERROR'])
+      assert.isEmpty(validateEvents('onset\tduration\tHED\n4.5\t0\tBlue, (Event-context, ((Red)))\n'))
+      const sidecar = { event_code: { HED: { code1: '(Event-context, ((Def/MyColor)))' } } }
+      assert.deepEqual(validateEvents('duration\tevent_code\tHED\n0\tcode1\tRed\n', sidecar), ['TAG_GROUP_ERROR'])
+    })
+
+    it('leaves Onset without onset a TEMPORAL_TAG_ERROR', () => {
+      assert.deepEqual(validateEvents('duration\tHED\n0\t(Onset, Def/MyColor)\n'), ['TEMPORAL_TAG_ERROR'])
+    })
+
+    it('reports both codes for a row with both kinds of tag', () => {
+      assert.sameMembers(validateEvents('duration\tHED\n0\t(Onset, Def/MyColor), (Event-context, ((Red)))\n'), [
+        'TEMPORAL_TAG_ERROR',
+        'TAG_GROUP_ERROR',
+      ])
+    })
+  })
+
   describe('The two-part value of Definition (DEFINITION_INVALID l)', () => {
     const definitions = (definition) => ({ defs: { HED: { def1: definition } } })
     it.each([

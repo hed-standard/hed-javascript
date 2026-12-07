@@ -1,0 +1,112 @@
+import chai from 'chai'
+const assert = chai.assert
+import { beforeAll, describe, it } from '@jest/globals'
+
+import { buildSchemas, buildSchemasFromVersion } from '../../src/schema/init'
+import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
+import { BidsSidecar, BidsTsvFile } from '../../src/bids'
+import parseTSV from '../../src/bids/tsvParser'
+import { Definition, DefinitionManager } from '../../src/parser/definitionManager'
+import { parseHedString } from '../../src/parser/parser'
+
+// The test library testinherit 1.0.0 (partnered with standard 8.5.0) has Uniq-thing (unique) with the child
+// Uniq-child and the sibling Uniq-thing-other, Top-thing (topLevelTagGroup) with the child Top-child, and the
+// unrelated Top-other (topLevelTagGroup). No released schema has such tags with a child.
+const testinheritPath = 'tests/schemaData/HED_testinherit_1.0.0.xml'
+
+describe('Inherited unique and topLevelTagGroup attributes', () => {
+  let inheritSchemas
+  let standardSchemas
+
+  beforeAll(async () => {
+    const specs = new SchemasSpec().addSchemaSpec(new SchemaSpec('', '1.0.0', 'testinherit', testinheritPath))
+    inheritSchemas = await buildSchemas(specs)
+    standardSchemas = await buildSchemasFromVersion('8.5.0')
+  })
+
+  // The HED codes of the errors (not warnings) in a list of Issue or BidsHedIssue objects.
+  const errorCodes = (issues) =>
+    issues
+      .filter((issue) => (issue.severity ?? issue.level) === 'error')
+      .map((issue) => issue.hedIssue?.hedCode ?? issue.hedCode)
+
+  const newDefManager = (hedSchemas) => {
+    const defManager = new DefinitionManager()
+    const [definition, issues] = Definition.createDefinition('(Definition/MyColor, (Label/Pie))', hedSchemas)
+    assert.isEmpty(issues, 'the test definition should be valid')
+    defManager.addDefinition(definition)
+    return defManager
+  }
+
+  const validateString = (hedString, hedSchemas = inheritSchemas) => {
+    const [, errorIssues] = parseHedString(hedString, hedSchemas, false, false, true)
+    return errorCodes(errorIssues)
+  }
+
+  const validateSidecar = (annotation, hedSchemas = inheritSchemas) => {
+    const sidecar = { event_code: { HED: { face: annotation } } }
+    const bidsSidecar = new BidsSidecar('sidecar', { path: 'sidecar.json' }, sidecar, newDefManager(hedSchemas))
+    return errorCodes(bidsSidecar.validate(hedSchemas))
+  }
+
+  const validateEvents = (tsvText, hedSchemas = inheritSchemas) => {
+    const tsvFile = new BidsTsvFile('events', { path: 'events.tsv' }, parseTSV(tsvText), {}, newDefManager(hedSchemas))
+    return errorCodes(tsvFile.validate(hedSchemas))
+  }
+
+  // Specification 3.2.10.3 and Appendix B TAG_NOT_UNIQUE a: a tag with unique and its descendants, taken
+  // together, occur at most once in the annotation of an event.
+  describe('unique counts a tag and its descendants together (TAG_NOT_UNIQUE)', () => {
+    const cases = [
+      ['Uniq-thing, (Uniq-thing, Red)', ['TAG_NOT_UNIQUE']],
+      ['Uniq-thing, Uniq-child', ['TAG_NOT_UNIQUE']],
+      ['Uniq-child, Uniq-thing', ['TAG_NOT_UNIQUE']],
+      ['Uniq-child, (Uniq-child, Red)', ['TAG_NOT_UNIQUE']],
+      ['Uniq-child, Red', []],
+      ['Uniq-thing, Uniq-thing-other', []],
+      ['Uniq-thing-other, (Uniq-thing-other, Red)', []],
+    ]
+    it.each(cases)('string "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateString(hedString), expected)
+    })
+    it.each(cases)('sidecar "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateSidecar(hedString), expected)
+    })
+
+    it('joins the rows of one event marker', () => {
+      assert.deepEqual(validateEvents('onset\tduration\tHED\n1.0\t0\tUniq-thing\n1.0\t0\tUniq-child\n'), [
+        'TAG_NOT_UNIQUE',
+      ])
+      assert.isEmpty(validateEvents('onset\tduration\tHED\n1.0\t0\tUniq-thing\n2.0\t0\tUniq-child\n'))
+    })
+  })
+
+  // Specification 3.2.7.2 and Appendix B TAG_GROUP_ERROR c: a top-level group holds at most one tag with
+  // topLevelTagGroup; a tag and its descendant count as two.
+  describe('one topLevelTagGroup tag per top-level group (TAG_GROUP_ERROR)', () => {
+    const cases = [
+      ['(Top-thing, Top-child)', ['TAG_GROUP_ERROR']],
+      ['(Top-thing, Top-other)', ['TAG_GROUP_ERROR']],
+      ['(Top-child, Top-other, Red)', ['TAG_GROUP_ERROR']],
+      ['(Top-child, Red)', []],
+      ['(Top-thing, Red), (Top-child, Blue)', []],
+    ]
+    it.each(cases)('string "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateString(hedString), expected)
+    })
+    it.each(cases)('sidecar "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateSidecar(hedString), expected)
+    })
+
+    it('checks the assembled row', () => {
+      assert.deepEqual(validateEvents('onset\tduration\tHED\n1.0\t0\t(Top-thing, Top-child)\n'), ['TAG_GROUP_ERROR'])
+      assert.isEmpty(validateEvents('onset\tduration\tHED\n1.0\t0\t(Top-child, Red)\n'))
+    })
+
+    it('leaves the reserved tags of a standard schema to their own rules', () => {
+      assert.isEmpty(validateString('(Onset, Delay/3 s, Def/MyColor)', standardSchemas))
+      assert.deepEqual(validateString('(Onset, Offset)', standardSchemas), ['TAG_GROUP_ERROR'])
+      assert.deepEqual(validateString('(Onset, Def/MyColor, Offset)', standardSchemas), ['TAG_GROUP_ERROR'])
+    })
+  })
+})

@@ -760,6 +760,137 @@ export const bidsTestData = [
         comboErrors: [],
       },
       {
+        testname: 'invalid-delay-group-at-delayed-time',
+        explanation: 'A Delay group is checked at its row time plus the delay, as its inner group (3.2.10.3)',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Delay/2 s, (Red))\n3.0\t0\t(Red)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-delay-group-at-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-delay-group-at-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+      },
+      {
+        testname: 'invalid-delay-group-at-delayed-time-within-tolerance',
+        explanation: 'A Delay group joins the rows within 1e-9 s of its delayed time',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Delay/2 s, (Red))\n3.0000000001\t0\t(Red)\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-delay-group-at-delayed-time-within-tolerance.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-delay-group-at-delayed-time-within-tolerance.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+      },
+      {
+        testname: 'invalid-two-delay-groups-at-same-delayed-time',
+        explanation: 'Two Delay groups that land at the same time form an event marker with no row there',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Delay/2 s, (Red))\n2.0\t0\t(Delay/1 s, (Red))\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-two-delay-groups-at-same-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', { tags: '[(Red)]', string: '(Red),(Red)' }),
+            { path: 'invalid-two-delay-groups-at-same-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+      },
+      {
+        testname: 'invalid-delay-beside-duration-at-delayed-time',
+        explanation: 'A Delay beside Duration is checked at the delayed time as its group without the Delay tag',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n2.0\t0\t(Delay/1 s, Duration/2 s, (Red))\n3.0\t0\t(Duration/2 s, (Red))\n',
+        sidecarErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', {
+              tags: '[((Red),Duration/2 s)]',
+              string: '(Duration/2 s, (Red)),(Duration/2 s, (Red))',
+            }),
+            { path: 'invalid-delay-beside-duration-at-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('duplicateTag', {
+              tags: '[((Red),Duration/2 s)]',
+              string: '(Duration/2 s, (Red)),(Duration/2 s, (Red))',
+            }),
+            { path: 'invalid-delay-beside-duration-at-delayed-time.tsv' },
+            { tsvLine: '2,3' },
+          ),
+        ],
+      },
+      {
+        testname: 'valid-delay-group-moved-from-its-row',
+        explanation: 'A Delay group is moved to its delayed time, so it does not repeat a group of its own row',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Red), (Delay/2 s, (Red))\n5.0\t0\tBlue\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'valid-delay-group-at-delayed-time-no-repeat',
+        explanation: 'A Delay group at its delayed time beside a different group',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Delay/2 s, (Red))\n3.0\t0\t(Blue)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'valid-delay-group-no-row-at-delayed-time',
+        explanation: 'A Delay group whose delayed time has no row',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {},
+        eventsString: 'onset\tduration\tHED\n1.0\t0\t(Delay/2 s, (Red))\n5.0\t0\t(Red)\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
         testname: 'invalid-duplicate-tags-on-data-rows-1-and-3',
         explanation:
           'Duplicate tags on data rows 1 and 3 (TSV lines 2 and 4) - verifies both line numbers are reported',

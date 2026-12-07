@@ -269,6 +269,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`HED event string "${'string'}" has temporal tags on line(s) [${'tsvline'}] in a tsv file without an onset time.`,
   },
+  reservedTagInNonTemporalContext: {
+    hedCode: 'TAG_GROUP_ERROR',
+    level: 'error',
+    message: issueMessageTemplate`HED event string "${'string'}" has timeline-only tags on line(s) [${'tsvline'}] in a tsv file without an onset time.`,
+  },
   temporalTagNoConversion: {
     hedCode: 'TEMPORAL_TAG_ERROR',
     level: 'error',
@@ -405,6 +410,11 @@ const issueData = {
     hedCode: 'TAG_GROUP_ERROR',
     level: 'error',
     message: issueMessageTemplate`Illegal curly brace expression "${'splice'}" found in the "${'tag'}" tag group "${'tagGroup'}".`,
+  },
+  defExpandInEventContext: {
+    hedCode: 'TAG_GROUP_ERROR',
+    level: 'error',
+    message: issueMessageTemplate`Def-expand group "${'defExpandGroup'}" found in the Event-context group "${'tagGroup'}".`,
   },
   curlyBracesInHedColumn: {
     hedCode: 'CHARACTER_INVALID',

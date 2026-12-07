@@ -194,6 +194,9 @@ testSpecs`.
   VERSION_DEPRECATED is no longer reported. `SchemasSpec.addSchemaSpec` rejects
   a prefix that is not ASCII letters only (`invalidSchemaSpecification`,
   SCHEMA_LOAD_FAILED h), as `SchemasSpec.parseVersionSpecs` already did.
+- `src/data/json/reserved_tags.json` is replaced with the hed-specification
+  file, in which `Event-context` requires a timeline, and the hed-tests
+  submodule is moved to `b723d2b`.
 
 ### Deprecated
 
@@ -217,6 +220,21 @@ testSpecs`.
   hed-validator 5.0.0 the constructor takes only the issue.
 
 ### Fixed
+
+- A tag with `unique` and its descendants count together, so a tag and its
+  child in one event are reported as TAG_NOT_UNIQUE (specification 3.2.10.3).
+- A top-level tag group holds at most one tag with `topLevelTagGroup`, a tag
+  and its descendant counting as two; a second is reported as TAG_GROUP_ERROR
+  (`multipleTopLevelTagGroupTags`, specification 3.2.7.2). Groups whose such
+  tags are all reserved tags keep their own rules.
+- A `Def-expand` group inside an `Event-context` group is reported as
+  TAG_GROUP_ERROR (`defExpandInEventContext`), and `Event-context` in a table
+  without an `onset` column as TAG_GROUP_ERROR
+  (`reservedTagInNonTemporalContext`), specification 3.2.8.5. `Onset` there
+  is still TEMPORAL_TAG_ERROR.
+- A `Delay` group is checked for TAG_EXPRESSION_REPEATED at its row time plus
+  the delay, as part of the event marker at that time, without the `Delay` tag
+  (specification 3.2.8.4 and 3.2.10.3).
 
 - `parseHedString` reports a HED string that is not a string (such as a
   number) as `invalidTagString` (`TAG_INVALID`) instead of throwing when
