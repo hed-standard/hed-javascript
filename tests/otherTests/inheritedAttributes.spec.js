@@ -79,6 +79,33 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
       ])
       assert.isEmpty(validateEvents('onset\tduration\tHED\n1.0\t0\tUniq-thing\n2.0\t0\tUniq-child\n'))
     })
+
+    // Specification 3.2.8.4: a group with Delay is moved to its delayed time and takes no part in the checks of its
+    // own row, so it is its own scope. HED strings and sidecar values, which have no time, are checked the same way.
+    describe('a group moved by Delay is its own scope', () => {
+      const scopeCases = [
+        ['Uniq-thing, (Delay/2 s, (Uniq-child))', []],
+        ['(Delay/1 s, (Uniq-thing)), (Delay/2 s, (Uniq-child))', []],
+        ['(Delay/2 s, (Uniq-thing, Uniq-child))', ['TAG_NOT_UNIQUE']],
+        ['Uniq-thing, Uniq-child, (Delay/2 s, (Red))', ['TAG_NOT_UNIQUE']],
+        ['Uniq-thing, (Delay/2 s, Uniq-child)', ['TAG_NOT_UNIQUE']],
+      ]
+      it.each(scopeCases)('string "%s" gives %j', (hedString, expected) => {
+        assert.deepEqual(validateString(hedString), expected)
+      })
+      it.each(scopeCases)('sidecar "%s" gives %j', (hedString, expected) => {
+        assert.deepEqual(validateSidecar(hedString), expected)
+      })
+
+      it('checks the moved group in the event marker at its delayed time', () => {
+        const events = (rows) => validateEvents('onset\tduration\tHED\n' + rows.join('\n') + '\n')
+        assert.isEmpty(events(['1.0\t0\tUniq-thing, (Delay/2 s, (Uniq-child))']))
+        assert.isEmpty(events(['1.0\t0\t(Delay/1 s, (Uniq-thing)), (Delay/2 s, (Uniq-child))']))
+        assert.deepEqual(events(['1.0\t0\t(Delay/2 s, (Uniq-thing)), (Delay/2 s, (Uniq-child))']), ['TAG_NOT_UNIQUE'])
+        assert.deepEqual(events(['1.0\t0\t(Delay/2 s, (Uniq-thing))', '3.0\t0\tUniq-child']), ['TAG_NOT_UNIQUE'])
+        assert.isEmpty(events(['1.0\t0\t(Delay/2 s, (Uniq-thing))', '1.0\t0\tUniq-child']))
+      })
+    })
   })
 
   // Specification 3.2.7.2 and Appendix B TAG_GROUP_ERROR c: a top-level group holds at most one tag with

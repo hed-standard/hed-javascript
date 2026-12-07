@@ -171,26 +171,70 @@ export class ReservedChecker {
   /**
    * Check for tags with the unique attribute (specification 3.2.10.3, Appendix B TAG_NOT_UNIQUE a).
    *
-   * The unique attribute is inherited, and a tag with it and its descendants are counted together: the string may
+   * The unique attribute is inherited, and a tag with it and its descendants are counted together: a scope may
    * hold at most one tag whose topmost schema ancestor-or-self with the attribute is the same schema tag. Schema
    * tags are compared, not names, so tags of different schemas never match and a sibling whose name only begins
    * with the unique tag's name is not counted.
+   *
+   * Each top-level group that a Delay moves to a later time (see {@link ReservedChecker.getDelayedContent}) is its
+   * own scope, and the rest of the string is one scope: the moved group takes no part in the checks of its own row
+   * (specification 3.2.8.4), and in a timeline file the event marker it joins is checked when the markers are
+   * assembled. This holds in HED strings and sidecar values too, which have no time.
    *
    * @param {ParsedHedString} hedString - The HED string to be checked for tags with the unique attribute.
    * @returns {Issue[]} An array of `Issue` objects if there are violations; otherwise, an empty array.
    */
   checkUnique(hedString) {
-    const uniqueTags = hedString.tags.filter((tag) => tag.hasAttribute('unique'))
-    const uniqueKeys = new Set()
-    for (const tag of uniqueTags) {
-      const lineage = [tag.schemaTag, ...tag.schemaTag.ancestors]
-      const key = lineage.filter((schemaTag) => schemaTag.hasAttribute('unique')).at(-1) ?? tag.schemaTag
-      if (uniqueKeys.has(key)) {
-        return [generateIssue('multipleUniqueTags', { tag: tag.originalTag, string: hedString.hedString })]
+    const movedGroups = hedString.tagGroups.filter((group) => ReservedChecker.getDelayedContent(group) !== null)
+    const movedTags = new Set(movedGroups.flatMap((group) => group.allTags))
+    const scopes = [hedString.tags.filter((tag) => !movedTags.has(tag)), ...movedGroups.map((group) => group.allTags)]
+    for (const scope of scopes) {
+      const uniqueKeys = new Set()
+      for (const tag of scope.filter((scopeTag) => scopeTag.hasAttribute('unique'))) {
+        const lineage = [tag.schemaTag, ...tag.schemaTag.ancestors]
+        const key = lineage.filter((schemaTag) => schemaTag.hasAttribute('unique')).at(-1) ?? tag.schemaTag
+        if (uniqueKeys.has(key)) {
+          return [generateIssue('multipleUniqueTags', { tag: tag.originalTag, string: hedString.hedString })]
+        }
+        uniqueKeys.add(key)
       }
-      uniqueKeys.add(key)
     }
     return []
+  }
+
+  /**
+   * Return what a top-level group holding Delay places at its delayed time (specification 3.2.8.4).
+   *
+   * A group moves if it has exactly one Delay tag whose value converts to seconds and it has one of two forms: Delay
+   * is its only top tag and it has one inner group, which is what moves; or Delay accompanies one of the tags of the
+   * Delay row's secondaryWith (Onset, Offset, Inset, Duration), and the group without its Delay tag moves. Any other
+   * group holding Delay does not move; the reserved-tag checks and the time-conversion check report it.
+   *
+   * @param {ParsedHedGroup} group - A top-level group.
+   * @returns {{delay: number, text: string}|null} The delay in seconds and the text placed at the delayed time, or
+   *     null if the group does not move.
+   */
+  static getDelayedContent(group) {
+    const delayTags = group.reservedTags.get('Delay') ?? []
+    if (delayTags.length !== 1) {
+      return null
+    }
+    const delay = delayTags[0].valueAsDefaultUnit()
+    if (delay === null) {
+      return null
+    }
+    if (group.topTags.length === 1 && group.topGroups.length === 1 && group.tags.length === 2) {
+      return { delay, text: group.topGroups[0].originalTag }
+    }
+    const primaryTags = ReservedChecker.reservedMap.get('Delay')?.secondaryWith ?? []
+    if (primaryTags.some((name) => group.reservedTags.has(name))) {
+      const text = group.tags
+        .filter((item) => item !== delayTags[0])
+        .map((item) => item.originalTag)
+        .join(', ')
+      return { delay, text: `(${text})` }
+    }
+    return null
   }
 
   /**
