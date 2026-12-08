@@ -667,7 +667,11 @@ export class SchemaUnit extends SchemaEntryWithAttributes {
     unitModifiers: SchemaEntryManager<SchemaUnitModifier>,
   )
 
-  /** Whether this unit is written before the value ($ 3) */
+  /**
+   * Whether this unit has the unitPrefix attribute.
+   * @deprecated The unitPrefix attribute is deprecated and has no effect on validation: a unit is always written
+   *     after its value.
+   */
   get isPrefixUnit(): boolean
   /** Whether this unit takes SI modifiers */
   get isSIUnit(): boolean
