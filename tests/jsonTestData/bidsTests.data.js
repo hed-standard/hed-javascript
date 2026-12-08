@@ -2651,6 +2651,70 @@ export const bidsTestData = [
         ],
       },
       {
+        testname: 'valid-definitions-in-single-string-dummy-entry',
+        explanation: 'A dummy entry may be a single HED string that holds only definitions (3.2.8.1)',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {
+          trial: { HED: { go: 'Sensory-event, Def/StringDef' } },
+          my_defs: { HED: '(Definition/StringDef, (Red))' },
+        },
+        eventsString: 'onset\tduration\ttrial\n' + '4.5\t0\tgo\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'valid-definition-entry-of-a-column-the-table-lacks',
+        explanation: 'An entry with definitions is a dummy entry when the table has no column with its key',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {
+          trial: { HED: { go: '(Definition/ColumnDef, (Red))' } },
+        },
+        eventsString: 'onset\tduration\tresponse\n' + '4.5\t0\tgo\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [],
+      },
+      {
+        testname: 'invalid-definition-in-entry-of-table-column-not-used',
+        explanation:
+          'A definition in the entry of a column the table has is an error even when no row uses it (3.2.8.1)',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {
+          trial: { HED: { go: '(Definition/ColumnDef, (Red))' } },
+        },
+        eventsString: 'onset\tduration\ttrial\n' + '4.5\t0\tn/a\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('definitionInColumnEntry', { definition: 'Definition/ColumnDef', sidecarKey: 'trial' }),
+            { path: 'invalid-definition-in-entry-of-table-column-not-used.tsv' },
+          ),
+        ],
+      },
+      {
+        testname: 'invalid-definition-in-string-entry-of-table-column',
+        explanation: 'A single-string entry with a definition is not a dummy entry when the table has its column',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {
+          trial: { HED: '(Definition/ColumnDef/#, (Label/#))' },
+        },
+        eventsString: 'onset\tduration\ttrial\n' + '4.5\t0\t5\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('definitionInColumnEntry', { definition: 'Definition/ColumnDef/#', sidecarKey: 'trial' }),
+            { path: 'invalid-definition-in-string-entry-of-table-column.tsv' },
+          ),
+        ],
+      },
+      {
         testname: 'invalid-definition-with-missing-placeholder',
         explanation: 'Definition in sidecar has missing placeholder',
         schemaVersion: '8.4.0',

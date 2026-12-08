@@ -200,6 +200,9 @@ testSpecs`.
 
 ### Deprecated
 
+- `SchemaUnit.isPrefixUnit`: the `unitPrefix` attribute is deprecated in the
+  schema and no longer has an effect on validation, so the getter only reports
+  that a unit carries the attribute. It is removed in hed-validator 5.
 - `Issue.generateMessage()` does nothing (the message is computed from the
   current parameters) and is removed in hed-validator 5.0.0.
 - Constructing an `Issue` without its `parameters` argument is deprecated;
@@ -221,6 +224,20 @@ testSpecs`.
 
 ### Fixed
 
+- A unit is always written after its value (specification 3.1.4.4, 3.2.4): the
+  deprecated `unitPrefix` attribute no longer changes where a unit is looked
+  for. `Quantity/$ 50` is reported as UNITS_INVALID instead of being accepted,
+  and `Quantity/50 $` is valid with the ELEMENT_DEPRECATED warning instead of
+  being UNITS_INVALID.
+- A dummy sidecar entry may be a single HED string that holds only definitions,
+  such as `{"my_defs": {"HED": "(Definition/MyDef, (Red))"}}` (specification
+  3.2.8.1). It was reported as DEFINITION_INVALID; its definitions are now
+  registered, and the one-placeholder rule of value entries does not apply to
+  it. A string that mixes definitions with other tags is still an error.
+- A definition in the sidecar entry of a column that the table has is reported
+  as DEFINITION_INVALID (`definitionInColumnEntry`) whether or not a row uses
+  the annotation (specification 3.2.8.1). It was reported only for a row that
+  used it. The sidecar alone, or with a table that lacks the column, is valid.
 - A tag with `unique` and its descendants count together, so a tag and its
   child in one event are reported as TAG_NOT_UNIQUE (specification 3.2.10.3).
 - A top-level tag group holds at most one tag with `topLevelTagGroup`, a tag

@@ -132,6 +132,11 @@ export class BidsHedTsvValidator extends BidsValidator {
       if (this.errors.length > 0) {
         return
       }
+      // Only the table says which sidecar keys are column names, so this is checked here and not in the sidecar.
+      this._validateDefinitionColumns()
+      if (this.errors.length > 0) {
+        return
+      }
     }
 
     // A padded value in a column with HED annotations is reported before any value is checked or assembled.
@@ -158,6 +163,39 @@ export class BidsHedTsvValidator extends BidsValidator {
     if (this.errors.length === 0 && this.tsvFile.mergedSidecar?.hasHedData) {
       this._checkMissingHedWarning()
       this._checkMissingValueWarnings()
+    }
+  }
+
+  /**
+   * Report each definition in a sidecar entry whose key is a column of this table.
+   *
+   * An entry whose top-level key is a column name is a categorical or value entry, so a definition in it is
+   * DEFINITION_INVALID whether or not a row uses its annotation (specification 3.2.8.1). Definitions belong in a
+   * dummy entry, whose key is not a column name. The sidecar alone passes, since it cannot know the columns.
+   *
+   * @private
+   */
+  _validateDefinitionColumns() {
+    for (const [columnName, sidecarKey] of this.tsvFile.mergedSidecar.sidecarKeys) {
+      if (!sidecarKey.hasDefinitions || !this.tsvFile.parsedTsv.has(columnName)) {
+        continue
+      }
+      const parsedStrings = sidecarKey.isValueKey
+        ? [sidecarKey.parsedValueString]
+        : [...(sidecarKey.parsedCategoryMap?.values() ?? [])]
+      for (const parsedString of parsedStrings) {
+        for (const group of parsedString?.definitions ?? []) {
+          this.errors.push(
+            BidsHedIssue.fromHedIssue(
+              generateIssue('definitionInColumnEntry', {
+                definition: getTagListString(group.definitionTags),
+                sidecarKey: columnName,
+              }),
+              this.tsvFile.file,
+            ),
+          )
+        }
+      }
     }
   }
 

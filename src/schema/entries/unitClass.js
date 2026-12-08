@@ -81,39 +81,22 @@ export default class SchemaUnitClass extends SchemaEntryWithAttributes {
    * @returns {[SchemaUnit|null, string|null, string]} A tuple with the unit, unit string, and value string.
    */
   extractUnit(value, listedOnly = false) {
-    let actualUnit = null // The Unit class of the value
-    let actualValueString // The actual value part of the value
-    let actualUnitString
-    let lastPart
-    let firstPart
     const index = value.indexOf(' ')
-    if (index !== -1) {
-      lastPart = value.slice(index + 1)
-      firstPart = value.slice(0, index)
-    } else {
+    if (index === -1) {
       // no blank -- there are no units
       return [null, null, value]
     }
-    actualValueString = firstPart
-    actualUnitString = lastPart
+    // A unit is always written after its value; the deprecated unitPrefix attribute has no effect (specification
+    // 3.1.4.4), so "$ 50" has the value "$" and no unit of the class.
+    const valueString = value.slice(0, index)
+    const unitString = value.slice(index + 1)
+    let actualUnit = null // The unit of this class that the unit string is a form of
     for (const unit of this._units.values()) {
-      if (!unit.isPrefixUnit && (listedOnly ? lastPart === unit.name : unit.validateUnit(lastPart))) {
-        // Checking if it is non-prefixed unit
-        actualValueString = firstPart
-        actualUnitString = lastPart
+      if (listedOnly ? unitString === unit.name : unit.validateUnit(unitString)) {
         actualUnit = unit
         break
-      } else if (!unit.isPrefixUnit) {
-        continue
       }
-      if (unit.validateUnit(firstPart)) {
-        actualUnit = unit
-        actualValueString = value.substring(unit.name.length + 1)
-        actualUnitString = unit.name
-        break
-      }
-      // If it got here, can only be a prefix Unit
     }
-    return [actualUnit, actualUnitString, actualValueString]
+    return [actualUnit, unitString, valueString]
   }
 }

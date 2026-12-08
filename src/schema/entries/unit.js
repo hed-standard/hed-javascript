@@ -212,6 +212,13 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
     }
   }
 
+  /**
+   * Whether this unit has the unitPrefix attribute.
+   *
+   * @deprecated The unitPrefix attribute is deprecated and has no effect on validation: a unit is always written
+   *     after its value (specification 3.1.4.4).
+   * @returns {boolean} Whether this unit has the unitPrefix attribute.
+   */
   get isPrefixUnit() {
     return this.hasAttribute('unitPrefix')
   }
@@ -242,15 +249,12 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
   /**
    * Determine if a value has this unit.
    *
-   * @param {string} value Either the whole value or the part after a blank (if not a prefix unit).
+   * @param {string} value The part of a tag value after the blank.
    * @returns {boolean} Whether the value has these units.
    */
   validateUnit(value) {
     if (value == null || value === '') {
       return false
-    }
-    if (this.isPrefixUnit) {
-      return value.startsWith(this.name)
     }
     if (this._compoundComponents !== null) {
       return this._matchCompound(value) !== null
@@ -328,7 +332,7 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
    */
   _simpleModifier(value) {
     const plainForms = this._plainForms()
-    if (this.isPrefixUnit || plainForms.includes(value)) {
+    if (plainForms.includes(value)) {
       return ''
     }
     const modifier = [...this._modifierFactors.keys()].find(
