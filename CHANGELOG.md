@@ -197,6 +197,12 @@ testSpecs`.
 - `src/data/json/reserved_tags.json` is replaced with the hed-specification
   file, in which `Event-context` requires a timeline, and the hed-tests
   submodule is moved to `b723d2b`.
+- A `#` in a tag name is TAG_INVALID instead of PLACEHOLDER_INVALID
+  (specification Appendix B, TAG_INVALID a and d): `Red#`, `Label#`, `Bl#ech`
+  and `#/x` are tags that are not in the schema, and are reported as
+  `invalidTag`. A `#` that follows a slash of its tag is still
+  PLACEHOLDER_INVALID (`Label/a#b`, and `Label/#` where placeholders are not
+  allowed).
 
 ### Deprecated
 

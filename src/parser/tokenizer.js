@@ -640,7 +640,13 @@ export class HedStringTokenizer {
    * @private
    */
   _checkForBadPlaceholderIssues() {
-    const tokenSplit = this.state.currentToken.split(CHARACTERS.PLACEHOLDER)
+    // A "#" before the first slash is part of the tag name, not a placeholder (Ex: "Red#", "#/x"). Such a tag is
+    // not in the schema and is reported as TAG_INVALID by the tag converter (specification Appendix B).
+    const firstSlash = this.state.currentToken.indexOf(CHARACTERS.SLASH)
+    if (firstSlash === -1) {
+      return ''
+    }
+    const tokenSplit = this.state.currentToken.slice(firstSlash).split(CHARACTERS.PLACEHOLDER)
     if (tokenSplit.length === 1) {
       return ''
     } else if (tokenSplit.length > 2) {
