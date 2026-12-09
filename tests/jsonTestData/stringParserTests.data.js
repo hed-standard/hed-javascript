@@ -515,6 +515,21 @@ export const parseTestData = [
         warnings: [],
       },
       {
+        testname: 'value-node-name-is-not-a-tag',
+        explanation: '"Label-#, Blue" -- the name the schema is stored under for the value of Label is not a tag name',
+        schemaVersion: '8.4.0',
+        stringIn: 'Label-#, Blue',
+        stringLong: null,
+        stringShort: null,
+        placeholdersAllowed: true,
+        definitionsAllowed: false,
+        fullValidation: false,
+        errors: [
+          generateIssue('invalidTag', { tag: 'Label-#', msg: 'Tag extensions must have a parent in the HED schema.' }),
+        ],
+        warnings: [],
+      },
+      {
         testname: 'number-sign-in-tag-name-no-placeholders',
         explanation: '"Red#, Blue" -- a "#" in a tag name is not a placeholder, and the tag is not in the schema',
         schemaVersion: '8.4.0',

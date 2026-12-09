@@ -202,7 +202,9 @@ testSpecs`.
   and `#/x` are tags that are not in the schema, and are reported as
   `invalidTag`. A `#` that follows a slash of its tag is still
   PLACEHOLDER_INVALID (`Label/a#b`, and `Label/#` where placeholders are not
-  allowed).
+  allowed). This includes the names the schema's value nodes are stored
+  under: `Label-#` is not a tag name and is reported as `invalidTag`, not as
+  an invalid value of `Label`.
 
 ### Deprecated
 

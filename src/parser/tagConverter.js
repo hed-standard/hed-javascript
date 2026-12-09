@@ -274,6 +274,11 @@ export default class TagConverter {
    */
   _getSchemaTag(tagLevelIndex) {
     const tagLevel = this.tagLevels[tagLevelIndex].toLowerCase()
+    if (tagLevel.includes('#')) {
+      // No schema tag has a "#" in its name. The schema's value nodes are stored under names such as "label-#",
+      // which are internal and are not tag names in an annotation.
+      return undefined
+    }
     return this.tagMapping?.getEntry(tagLevel)
   }
 
