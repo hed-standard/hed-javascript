@@ -558,6 +558,20 @@ export const parseTestData = [
         warnings: [],
       },
       {
+        testname: 'placeholder-after-column-reference-no-placeholders',
+        explanation:
+          '"{a/b#}, Label/#" -- the "#" in the braces is part of a column name; the one after "Label/" is a placeholder',
+        schemaVersion: '8.4.0',
+        stringIn: '{a/b#}, Label/#',
+        stringLong: null,
+        stringShort: null,
+        placeholdersAllowed: false,
+        definitionsAllowed: false,
+        fullValidation: false,
+        errors: [generateIssue('invalidPlaceholderContext', { string: '{a/b#}, Label/#' })],
+        warnings: [],
+      },
+      {
         testname: 'multiple-placeholders-not-allowed',
         explanation: '"Label/##, Red" -- a placeholder cannot be followed by another placeholder',
         schemaVersion: '8.4.0',

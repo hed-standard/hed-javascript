@@ -189,12 +189,42 @@ class HedStringParser {
       return []
     }
     const checkString = this.hedString instanceof ParsedHedString ? this.hedString.hedString : this.hedString
-    // Only a "#" that follows a slash of its tag is a placeholder. A "#" in a tag name (Ex: "Red#") is reported
-    // with the tag as TAG_INVALID (specification Appendix B).
-    if (/\/[^,()]*#/.test(checkString)) {
+    if (HedStringParser._hasPlaceholderAfterSlash(checkString)) {
       return [generateIssue('invalidPlaceholderContext', { string: checkString })]
     }
     return []
+  }
+
+  /**
+   * Whether a tag of a HED string has a "#" after one of its slashes.
+   *
+   * Only such a "#" is a placeholder. A "#" in a tag name (Ex: "Red#") is reported with the tag as TAG_INVALID
+   * (specification Appendix B), and a "#" inside a curly-brace column reference is part of the column name.
+   *
+   * @param {string} checkString - The HED string to check.
+   * @returns {boolean} True if a "#" follows a slash of its tag.
+   * @private
+   */
+  static _hasPlaceholderAfterSlash(checkString) {
+    let slashSeen = false
+    let inColumnReference = false
+    for (const character of checkString) {
+      if (character === '{') {
+        inColumnReference = true
+        slashSeen = false
+      } else if (character === '}') {
+        inColumnReference = false
+      } else if (inColumnReference) {
+        continue
+      } else if (character === ',' || character === '(' || character === ')') {
+        slashSeen = false
+      } else if (character === '/') {
+        slashSeen = true
+      } else if (character === '#' && slashSeen) {
+        return true
+      }
+    }
+    return false
   }
 
   /**
