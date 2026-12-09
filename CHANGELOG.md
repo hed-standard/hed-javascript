@@ -197,6 +197,14 @@ testSpecs`.
 - `src/data/json/reserved_tags.json` is replaced with the hed-specification
   file, in which `Event-context` requires a timeline, and the hed-tests
   submodule is moved to `b723d2b`.
+- A `#` in a tag name is TAG_INVALID instead of PLACEHOLDER_INVALID
+  (specification Appendix B, TAG_INVALID a and d): `Red#`, `Label#`, `Bl#ech`
+  and `#/x` are tags that are not in the schema, and are reported as
+  `invalidTag`. A `#` that follows a slash of its tag is still
+  PLACEHOLDER_INVALID (`Label/a#b`, and `Label/#` where placeholders are not
+  allowed). This includes the names the schema's value nodes are stored
+  under: `Label-#` is not a tag name and is reported as `invalidTag`, not as
+  an invalid value of `Label`.
 
 ### Deprecated
 
@@ -224,6 +232,11 @@ testSpecs`.
 
 ### Fixed
 
+- A string that ends inside a group whose `(` is directly before its last tag
+  (`(Green`, `Red, (Green`) is PARENTHESES_MISMATCH (`unclosedParenthesis`).
+  The tokenizer raised an issue name that does not exist, so the string was
+  reported as INTERNAL_ERROR, and it also reported COMMA_MISSING for the
+  same defect.
 - A unit is always written after its value (specification 3.1.4.4, 3.2.4): the
   deprecated `unitPrefix` attribute no longer changes where a unit is looked
   for. `Quantity/$ 50` is reported as UNITS_INVALID instead of being accepted,

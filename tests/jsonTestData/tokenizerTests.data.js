@@ -819,6 +819,34 @@ export const tokenizerTests = [
         ],
       },
       {
+        testname: 'unclosed-group-at-end-single-tag',
+        explanation: '"(x" ends inside a group that is never closed',
+        string: '(x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('unclosedParenthesis', {
+            index: '0',
+            string: '(x',
+            msg: 'Unclosed group due to unmatched "(".',
+          }),
+        ],
+      },
+      {
+        testname: 'unclosed-group-at-end-after-tag',
+        explanation: '"y, (x" ends inside a group that is never closed',
+        string: 'y, (x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('unclosedParenthesis', {
+            index: '3',
+            string: 'y, (x',
+            msg: 'Unclosed group due to unmatched "(".',
+          }),
+        ],
+      },
+      {
         testname: 'unmatched-opening-parentheses',
         explanation: '"x, (((y, z), w))), (u" should matching open-close parentheses',
         string: 'x, (((y, z), w), u',
@@ -867,19 +895,27 @@ export const tokenizerTests = [
     description: 'Test various placeholder issues',
     tests: [
       {
-        testname: 'leading-placeholder',
-        explanation: '"#/x, y" should not have a leading placeholder',
-        string: '#/x, y',
+        testname: 'placeholder-not-after-slash',
+        explanation: '"x/a#, y" should have a slash directly before the placeholder',
+        string: 'x/a#, y',
         tagSpecs: [],
         groupSpec: null,
         errors: [
           generateIssue('invalidPlaceholder', {
-            index: '3',
-            string: '#/x, y',
-            tag: '#/x',
+            index: '4',
+            string: 'x/a#, y',
+            tag: 'x/a#',
             msg: 'A placeholder must be preceded by a slash in the tag.',
           }),
         ],
+      },
+      {
+        testname: 'number-sign-in-tag-name',
+        explanation: '"#/x, y#" has no placeholder: a "#" before the first slash is part of the tag name',
+        string: '#/x, y#',
+        tagSpecs: [new TagSpec('#/x', 0, 3, ''), new TagSpec('y#', 5, 7, '')],
+        groupSpec: new GroupSpec(0, 7, []),
+        errors: [],
       },
       {
         testname: 'extra-placeholder-extension',

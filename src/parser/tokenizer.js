@@ -316,13 +316,6 @@ export class HedStringTokenizer {
         this.state.lastDelimiterIndex,
         'The string ends before the previous "{" has been closed.',
       ) // Extra opening brace
-    } else if (this.state.lastDelimiter === CHARACTERS.OPENING_GROUP) {
-      // Extra opening parenthesis
-      this.pushIssue(
-        'unclosedParentheses',
-        this.state.lastDelimiterIndex,
-        'The string ends before the previous "(" has been closed.',
-      ) // Extra opening parenthesis
     } else if (
       this.state.lastDelimiter === CHARACTERS.COMMA &&
       this.hedString.slice(this.state.lastDelimiterIndex + 1).trim().length === 0
@@ -337,9 +330,10 @@ export class HedStringTokenizer {
     }
     if (
       this.state.currentToken.trim().length > 0 &&
-      ![undefined, CHARACTERS.COMMA].includes(this.state.lastDelimiter)
+      ![undefined, CHARACTERS.COMMA, CHARACTERS.OPENING_GROUP].includes(this.state.lastDelimiter)
     ) {
-      // Missing comma
+      // Missing comma. A tag after an opening parenthesis (Ex: "(x") needs no comma: the unclosed group is reported
+      // by unwindGroupStack.
       this.pushIssue(
         'commaMissing',
         this.state.lastDelimiterIndex + 1,
@@ -640,7 +634,13 @@ export class HedStringTokenizer {
    * @private
    */
   _checkForBadPlaceholderIssues() {
-    const tokenSplit = this.state.currentToken.split(CHARACTERS.PLACEHOLDER)
+    // A "#" before the first slash is part of the tag name, not a placeholder (Ex: "Red#", "#/x"). Such a tag is
+    // not in the schema and is reported as TAG_INVALID by the tag converter (specification Appendix B).
+    const firstSlash = this.state.currentToken.indexOf(CHARACTERS.SLASH)
+    if (firstSlash === -1) {
+      return ''
+    }
+    const tokenSplit = this.state.currentToken.slice(firstSlash).split(CHARACTERS.PLACEHOLDER)
     if (tokenSplit.length === 1) {
       return ''
     } else if (tokenSplit.length > 2) {
