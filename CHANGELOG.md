@@ -230,6 +230,11 @@ testSpecs`.
 
 ### Fixed
 
+- A string that ends inside a group whose `(` is directly before its last tag
+  (`(Green`, `Red, (Green`) is PARENTHESES_MISMATCH (`unclosedParenthesis`).
+  The tokenizer raised an issue name that does not exist, so the string was
+  reported as INTERNAL_ERROR, and it also reported COMMA_MISSING for the
+  same defect.
 - A unit is always written after its value (specification 3.1.4.4, 3.2.4): the
   deprecated `unitPrefix` attribute no longer changes where a unit is looked
   for. `Quantity/$ 50` is reported as UNITS_INVALID instead of being accepted,

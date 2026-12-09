@@ -819,6 +819,34 @@ export const tokenizerTests = [
         ],
       },
       {
+        testname: 'unclosed-group-at-end-single-tag',
+        explanation: '"(x" ends inside a group that is never closed',
+        string: '(x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('unclosedParenthesis', {
+            index: '0',
+            string: '(x',
+            msg: 'Unclosed group due to unmatched "(".',
+          }),
+        ],
+      },
+      {
+        testname: 'unclosed-group-at-end-after-tag',
+        explanation: '"y, (x" ends inside a group that is never closed',
+        string: 'y, (x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('unclosedParenthesis', {
+            index: '3',
+            string: 'y, (x',
+            msg: 'Unclosed group due to unmatched "(".',
+          }),
+        ],
+      },
+      {
         testname: 'unmatched-opening-parentheses',
         explanation: '"x, (((y, z), w))), (u" should matching open-close parentheses',
         string: 'x, (((y, z), w), u',
