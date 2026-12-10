@@ -205,6 +205,15 @@ testSpecs`.
   allowed). This includes the names the schema's value nodes are stored
   under: `Label-#` is not a tag name and is reported as `invalidTag`, not as
   an invalid value of `Label`.
+- A negative `Duration` or `Delay` value is TEMPORAL_TAG_ERROR
+  (`temporalTagValueLimit`; specification 3.2.8.4, Appendix B
+  TEMPORAL_TAG_ERROR p). `(Duration/-3 s, (Red))` and `(Delay/-2 s, (Red))`
+  were valid. The limit is the `minValue` of the tag's entry in
+  `reserved_tags.json`, which with `maxValue` is new in that file; the number
+  is compared as written, before any unit conversion, so `Duration/-0.5 ms`
+  and `Duration/-3` are also errors. Zero is allowed. The bundled
+  `src/data/json/reserved_tags.json` is the current file of the
+  specification.
 - An empty group is reported once. `(Red, ())` and `(((   ))), Red` gave two
   identical TAG_EMPTY issues (`emptyTagFound`) at the same index, one for the
   missing tag and one for the empty group; only the empty group is reported.
