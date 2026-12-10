@@ -505,7 +505,13 @@ export class HedStringTokenizer {
         'A "{" appears before the previous "{" has been closed.',
       ) // After open curly brace Ex: "{ )"
     } else {
-      if (this.state.lastDelimiter === CHARACTERS.OPENING_GROUP || this.state.lastDelimiter === CHARACTERS.COMMA) {
+      // An empty group, e.g. "(  )", is one defect: closeGroup reports it, so the missing tag is not reported too.
+      const emptyGroup =
+        this.state.lastDelimiter === CHARACTERS.OPENING_GROUP && this.state.currentToken.trim().length === 0
+      if (
+        !emptyGroup &&
+        (this.state.lastDelimiter === CHARACTERS.OPENING_GROUP || this.state.lastDelimiter === CHARACTERS.COMMA)
+      ) {
         // Should be a tag here
         this.pushTag(i)
       }

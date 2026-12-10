@@ -205,6 +205,11 @@ testSpecs`.
   allowed). This includes the names the schema's value nodes are stored
   under: `Label-#` is not a tag name and is reported as `invalidTag`, not as
   an invalid value of `Label`.
+- An empty group is reported once. `(Red, ())` and `(((   ))), Red` gave two
+  identical TAG_EMPTY issues (`emptyTagFound`) at the same index, one for the
+  missing tag and one for the empty group; only the empty group is reported.
+  A missing tag in a group that has other content, such as `(Red, )`, is
+  still reported.
 
 ### Deprecated
 

@@ -615,6 +615,38 @@ export const tokenizerTests = [
         ],
       },
       {
+        testname: 'empty-group-reported-once',
+        explanation: '"(x, ())" has an empty group, which is one defect and is reported once',
+        string: '(x, ())',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [generateIssue('emptyTagFound', { index: '5', string: '(x, ())', msg: 'Empty group, e.g. "(  )".' })],
+      },
+      {
+        testname: 'empty-nested-group-with-blanks-reported-once',
+        explanation: '"(((   ))), x" has an empty innermost group, which is reported once',
+        string: '(((   ))), x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', { index: '6', string: '(((   ))), x', msg: 'Empty group, e.g. "(  )".' }),
+        ],
+      },
+      {
+        testname: 'missing-tag-before-close-group',
+        explanation: '"(x, )" has a comma with no tag before the closing parenthesis',
+        string: '(x, )',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', {
+            index: '4',
+            string: '(x, )',
+            msg: 'Empty tag found likely between commas, before ")" or after "(".',
+          }),
+        ],
+      },
+      {
         testname: 'missing-comma-before-open-column',
         explanation: '"x, y, {(z)" should have a comma before open brace',
         string: 'x, y, {(z)',
