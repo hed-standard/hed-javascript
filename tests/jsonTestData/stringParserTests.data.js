@@ -1156,6 +1156,27 @@ export const parseTestData = [
         warnings: [],
       },
       {
+        testname: 'duration-negative-below-double-range',
+        explanation:
+          '"(Duration/-1e-400 s, (Event))" has a negative value: it is too small for a double but is still below zero.',
+        schemaVersion: '8.4.0',
+        stringIn: '(Duration/-1e-400 s, (Event))',
+        stringLong: null,
+        stringShort: null,
+        placeholdersAllowed: false,
+        definitionsAllowed: false,
+        fullValidation: false,
+        errors: [
+          generateIssue('temporalTagValueLimit', {
+            tag: 'Duration/-1e-400 s',
+            value: '-1e-400',
+            relation: 'less than the least',
+            limit: 0,
+          }),
+        ],
+        warnings: [],
+      },
+      {
         testname: 'duration-zero',
         explanation: '"(Duration/0 s, (Event))" is valid: zero is allowed.',
         schemaVersion: '8.4.0',

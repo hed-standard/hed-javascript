@@ -60,8 +60,9 @@ const VALUE_LIMIT_ISSUES = { TEMPORAL_TAG_ERROR: 'temporalTagValueLimit' }
 
 /**
  * A number as a value is written: an optional sign, digits with an optional decimal point, an optional exponent.
+ * The decimal point and the digits after it are optional together, so a long run of digits is matched in one way.
  */
-const PLAIN_NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/
+const PLAIN_NUMBER = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/
 
 export class ReservedChecker {
   /**
@@ -163,11 +164,15 @@ export class ReservedChecker {
     const minValue = row.minValue ?? null
     const maxValue = row.maxValue ?? null
     const number = Number(value)
+    // A nonzero value too small for a double (Ex: -1e-400) becomes 0 or -0, which is not less than a limit of 0;
+    // its sign then decides how it compares with 0.
+    const underflowed = number === 0 && /[1-9]/.test(value.split(/[eE]/)[0])
+    const negative = value.startsWith('-')
     const issue = VALUE_LIMIT_ISSUES[row.ERROR_CODE]
-    if (minValue !== null && number < minValue) {
+    if (minValue !== null && (underflowed && minValue === 0 ? negative : number < minValue)) {
       IssueError.generateAndThrow(issue, { tag: originalTag, value, relation: 'less than the least', limit: minValue })
     }
-    if (maxValue !== null && number > maxValue) {
+    if (maxValue !== null && (underflowed && maxValue === 0 ? !negative : number > maxValue)) {
       IssueError.generateAndThrow(issue, {
         tag: originalTag,
         value,

@@ -219,6 +219,12 @@ testSpecs`.
   missing tag and one for the empty group; only the empty group is reported.
   A missing tag in a group that has other content, such as `(Red, )`, is
   still reported.
+- A namespace prefix with no tag after it is TAG_EMPTY (`emptyTagFound`;
+  specification 3.2.7.3, Appendix B TAG_EMPTY d). `ts:` and `Red, ts:` were
+  valid, because a prefix at the end of the string was dropped; a prefix
+  alone in a group, `(ts:)`, is reported again instead of being taken for an
+  empty group. The message names the prefix. The hed-tests submodule is
+  moved to `7389c7e`.
 
 ### Deprecated
 
@@ -246,6 +252,10 @@ testSpecs`.
 
 ### Fixed
 
+- A value too small for a double is compared with a `Duration` or `Delay`
+  limit by its sign: `Duration/-1e-400 s` was valid because the number became
+  `-0`. A long run of digits in such a value no longer slows validation: the
+  number pattern took time quadratic in the number of digits.
 - A string that ends inside a group whose `(` is directly before its last tag
   (`(Green`, `Red, (Green`) is PARENTHESES_MISMATCH (`unclosedParenthesis`).
   The tokenizer raised an issue name that does not exist, so the string was
