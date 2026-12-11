@@ -340,7 +340,8 @@ export class HedStringTokenizer {
         `This likely occurred near the end of "${this.hedString}".`,
       )
     } else {
-      if (this.state.currentToken.trim().length > 0) {
+      // A namespace prefix with no tag after it (Ex: "Red, ts:") leaves currentToken empty; pushTag reports it.
+      if (this.state.currentToken.trim().length > 0 || this.state.librarySchema) {
         this.pushTag(this.hedString.length)
       }
       this.unwindGroupStack()
@@ -505,7 +506,16 @@ export class HedStringTokenizer {
         'A "{" appears before the previous "{" has been closed.',
       ) // After open curly brace Ex: "{ )"
     } else {
-      if (this.state.lastDelimiter === CHARACTERS.OPENING_GROUP || this.state.lastDelimiter === CHARACTERS.COMMA) {
+      // An empty group, e.g. "(  )", is one defect: closeGroup reports it, so the missing tag is not reported too.
+      // Emptiness is read from the string itself: a prefix with no tag (Ex: "(ts:)") leaves currentToken empty
+      // but is not an empty group, so it reaches pushTag and is reported there.
+      const emptyGroup =
+        this.state.lastDelimiter === CHARACTERS.OPENING_GROUP &&
+        this.hedString.slice(this.state.lastDelimiterIndex + 1, i).trim().length === 0
+      if (
+        !emptyGroup &&
+        (this.state.lastDelimiter === CHARACTERS.OPENING_GROUP || this.state.lastDelimiter === CHARACTERS.COMMA)
+      ) {
         // Should be a tag here
         this.pushTag(i)
       }
@@ -593,7 +603,16 @@ export class HedStringTokenizer {
   pushTag(i) {
     const bounds = getTrimmedBounds(this.state.currentToken)
     if (bounds === null) {
-      this.pushIssue('emptyTagFound', i, 'Empty tag found likely between commas, before ")" or after "(".') // The tag is empty
+      if (this.state.librarySchema) {
+        // TAG_EMPTY d: a namespace prefix is not followed by a tag (Ex: "ts:" or "(ts:)").
+        this.pushIssue(
+          'emptyTagFound',
+          i,
+          `The namespace prefix "${this.state.librarySchema}:" is not followed by a tag.`,
+        )
+      } else {
+        this.pushIssue('emptyTagFound', i, 'Empty tag found likely between commas, before ")" or after "(".') // The tag is empty
+      }
       return
     }
     // A slash with only blanks after it ends the tag (Ex: "x/ ,"); the end of the string is checked by finalizeTokenizer.

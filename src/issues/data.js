@@ -284,6 +284,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`Tag "${'tag'}" in HED event string "${'string'}" cannot be converted to the default units of its unit class (its unit has no conversionFactor), so it cannot be placed on the timeline.`,
   },
+  temporalTagValueLimit: {
+    hedCode: 'TEMPORAL_TAG_ERROR',
+    level: 'error',
+    message: issueMessageTemplate`The value ${'value'} of tag "${'tag'}" is ${'relation'} value this tag may have, ${'limit'}.`,
+  },
   duplicateTemporal: {
     hedCode: 'TEMPORAL_TAG_ERROR',
     level: 'error',

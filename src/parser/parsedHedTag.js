@@ -217,6 +217,8 @@ export default class ParsedHedTag extends ParsedHedSubstring {
     } else if (problem) {
       IssueError.generateAndThrow('invalidValue', { tag: this.originalTag, msg: problem.msg })
     }
+    // A reserved tag may limit its value: Delay and Duration are not negative (TEMPORAL_TAG_ERROR p).
+    reserved.checkValueLimits(this.schemaTag.name, actualValueString, this.originalTag)
   }
 
   /**

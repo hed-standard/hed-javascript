@@ -615,6 +615,80 @@ export const tokenizerTests = [
         ],
       },
       {
+        testname: 'empty-group-reported-once',
+        explanation: '"(x, ())" has an empty group, which is one defect and is reported once',
+        string: '(x, ())',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [generateIssue('emptyTagFound', { index: '5', string: '(x, ())', msg: 'Empty group, e.g. "(  )".' })],
+      },
+      {
+        testname: 'empty-nested-group-with-blanks-reported-once',
+        explanation: '"(((   ))), x" has an empty innermost group, which is reported once',
+        string: '(((   ))), x',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', { index: '6', string: '(((   ))), x', msg: 'Empty group, e.g. "(  )".' }),
+        ],
+      },
+      {
+        testname: 'prefix-without-a-tag-in-a-group',
+        explanation: '"(x, (ts:))" has a prefix with no tag: the group is not empty, so the missing tag is reported',
+        string: '(x, (ts:))',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', {
+            index: '8',
+            string: '(x, (ts:))',
+            msg: 'The namespace prefix "ts:" is not followed by a tag.',
+          }),
+        ],
+      },
+      {
+        testname: 'prefix-without-a-tag-at-the-end',
+        explanation: '"x, ts:" ends with a prefix that has no tag after it',
+        string: 'x, ts:',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', {
+            index: '6',
+            string: 'x, ts:',
+            msg: 'The namespace prefix "ts:" is not followed by a tag.',
+          }),
+        ],
+      },
+      {
+        testname: 'prefix-without-a-tag-alone',
+        explanation: '"ts:" is a prefix with no tag after it',
+        string: 'ts:',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', {
+            index: '3',
+            string: 'ts:',
+            msg: 'The namespace prefix "ts:" is not followed by a tag.',
+          }),
+        ],
+      },
+      {
+        testname: 'missing-tag-before-close-group',
+        explanation: '"(x, )" has a comma with no tag before the closing parenthesis',
+        string: '(x, )',
+        tagSpecs: [],
+        groupSpec: null,
+        errors: [
+          generateIssue('emptyTagFound', {
+            index: '4',
+            string: '(x, )',
+            msg: 'Empty tag found likely between commas, before ")" or after "(".',
+          }),
+        ],
+      },
+      {
         testname: 'missing-comma-before-open-column',
         explanation: '"x, y, {(z)" should have a comma before open brace',
         string: 'x, y, {(z)',
