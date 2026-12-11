@@ -153,3 +153,98 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
     })
   })
 })
+
+// The fixture testvalueinherit 1.0.0 has Grp-parent (tagGroup), Top-parent (topLevelTagGroup), Uniq-parent (unique) and
+// Ext-parent (extensionAllowed), each with a child that takes a value (Grp-valued/#, ...); Top-parent also has
+// Top-child. A tag that takes a value inherits tagGroup, topLevelTagGroup and unique like any other descendant.
+describe('Inherited attributes of tags that take a value', () => {
+  let valueSchemas
+
+  beforeAll(async () => {
+    const path = 'tests/schemaData/HED_testvalueinherit_1.0.0.xml'
+    const specs = new SchemasSpec().addSchemaSpec(new SchemaSpec('', '1.0.0', 'testvalueinherit', path))
+    valueSchemas = await buildSchemas(specs)
+  })
+
+  it.each([
+    ['grp-valued', 'tagGroup'],
+    ['top-valued', 'topLevelTagGroup'],
+    ['uniq-valued', 'unique'],
+  ])('%s has %s', (key, attribute) => {
+    assert.isTrue(valueSchemas.getSchema('').entries.tags.getEntry(key).booleanAttributeNames.has(attribute))
+  })
+
+  // Ext-valued may inherit extensionAllowed (specification 3.2.5), but what follows it is always its value.
+  it('reads what follows a tag with a "#" child as its value, not as an extension', () => {
+    const [parsedString, errorIssues] = parseHedString('Ext-valued/abc', valueSchemas, false, false, true)
+    assert.isEmpty(errorIssues)
+    const [tag] = parsedString.tags
+    assert.isDefined(tag.takesValueTag)
+    assert.strictEqual(tag.value, 'abc')
+  })
+
+  it.each([
+    ['Grp-valued/abc', ['TAG_GROUP_ERROR']],
+    ['(Grp-valued/abc)', []],
+    ['Top-valued/abc', ['TAG_GROUP_ERROR']],
+    ['((Top-valued/abc))', ['TAG_GROUP_ERROR']],
+    ['(Top-child, Top-valued/abc)', ['TAG_GROUP_ERROR']],
+    ['(Top-valued/abc)', []],
+    ['Uniq-valued/a, Uniq-valued/b', ['TAG_NOT_UNIQUE']],
+    ['Uniq-parent, Uniq-valued/a', ['TAG_NOT_UNIQUE']],
+    ['Uniq-valued/a, Red', []],
+    ['Ext-valued/abc', []],
+  ])('string "%s" gives %j', (hedString, expected) => {
+    const [, errorIssues] = parseHedString(hedString, valueSchemas, false, false, true)
+    assert.deepEqual(
+      errorIssues.filter((issue) => issue.level === 'error').map((issue) => issue.hedCode),
+      expected,
+    )
+  })
+})
+
+// The schema makes isPartOf, relatedTag and suggestedTag inherited (they have no annotationProperty). No validation
+// uses them, but each tag's value attributes include its ancestors' values after its own, closest first, as in
+// hed-python; a "#" child inherits them too.
+describe('Inherited isPartOf, relatedTag and suggestedTag attributes', () => {
+  let tags
+
+  beforeAll(async () => {
+    tags = (await buildSchemasFromVersion('8.5.0')).getSchema('').entries.tags
+  })
+
+  const cases = [
+    ['event', 'Event', ['Task-property']],
+    ['experiment-control', 'a child without its own value', ['Task-property']],
+    ['sensory-event', 'own values first', ['Task-event-role', 'Sensory-presentation', 'Task-property']],
+    ['luminance-contrast-#', 'a "#" child', ['Percentage', 'Ratio']],
+  ]
+  it.each(cases)('suggestedTag of %s (%s) is %j', (key, label, expected) => {
+    assert.deepEqual(tags.getEntry(key).valueAttributeNames.get('suggestedTag'), expected)
+  })
+
+  // The fixture testrelations 1.0.0 sets all three attributes on each tag of the chain Rel-top (Red, Blue), Rel-middle
+  // (Green, Red) and Rel-bottom (Blue, Yellow), which has a "#" child.
+  describe('own values first, then the closest ancestor first, without repeats', () => {
+    let relationTags
+
+    beforeAll(async () => {
+      const path = 'tests/schemaData/HED_testrelations_1.0.0.xml'
+      const specs = new SchemasSpec().addSchemaSpec(new SchemaSpec('', '1.0.0', 'testrelations', path))
+      relationTags = (await buildSchemas(specs)).getSchema('').entries.tags
+    })
+
+    const chain = [
+      ['rel-top', ['Red', 'Blue']],
+      ['rel-middle', ['Green', 'Red', 'Blue']],
+      ['rel-bottom', ['Blue', 'Yellow', 'Green', 'Red']],
+      ['rel-bottom-#', ['Blue', 'Yellow', 'Green', 'Red']],
+    ]
+    const cases = ['isPartOf', 'relatedTag', 'suggestedTag'].flatMap((attribute) =>
+      chain.map(([key, expected]) => [attribute, key, expected]),
+    )
+    it.each(cases)('%s of %s is %j', (attribute, key, expected) => {
+      assert.deepEqual(relationTags.getEntry(key).valueAttributeNames.get(attribute), expected)
+    })
+  })
+})

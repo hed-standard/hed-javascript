@@ -1,0 +1,91 @@
+<?xml version="1.0" ?>
+<HED version="1.0.0" library="testvalueinherit" withStandard="8.5.0" unmerged="True">
+   <prologue>Test fixture: Grp-parent (tagGroup), Top-parent (topLevelTagGroup), Uniq-parent (unique) and Ext-parent (extensionAllowed), each with a child that takes a value (Grp-valued and so on); Top-parent also has the child Top-child. The value children inherit tagGroup, topLevelTagGroup and unique, but not extensionAllowed. It loads.</prologue>
+   <schema>
+      <node>
+         <name>Grp-parent</name>
+         <description>A tag with tagGroup.</description>
+         <attribute>
+            <name>tagGroup</name>
+         </attribute>
+         <node>
+            <name>Grp-valued</name>
+            <description>A child of Grp-parent that takes a value.</description>
+            <node>
+               <name>#</name>
+               <description>The value of Grp-valued.</description>
+               <attribute>
+                  <name>takesValue</name>
+               </attribute>
+            </node>
+         </node>
+      </node>
+      <node>
+         <name>Top-parent</name>
+         <description>A tag with topLevelTagGroup.</description>
+         <attribute>
+            <name>topLevelTagGroup</name>
+         </attribute>
+         <node>
+            <name>Top-child</name>
+            <description>A child of Top-parent.</description>
+         </node>
+         <node>
+            <name>Top-valued</name>
+            <description>A child of Top-parent that takes a value.</description>
+            <node>
+               <name>#</name>
+               <description>The value of Top-valued.</description>
+               <attribute>
+                  <name>takesValue</name>
+               </attribute>
+            </node>
+         </node>
+      </node>
+      <node>
+         <name>Uniq-parent</name>
+         <description>A tag with unique.</description>
+         <attribute>
+            <name>unique</name>
+         </attribute>
+         <node>
+            <name>Uniq-valued</name>
+            <description>A child of Uniq-parent that takes a value.</description>
+            <node>
+               <name>#</name>
+               <description>The value of Uniq-valued.</description>
+               <attribute>
+                  <name>takesValue</name>
+               </attribute>
+            </node>
+         </node>
+      </node>
+      <node>
+         <name>Ext-parent</name>
+         <description>A tag with extensionAllowed.</description>
+         <attribute>
+            <name>extensionAllowed</name>
+         </attribute>
+         <node>
+            <name>Ext-valued</name>
+            <description>A child of Ext-parent that takes a value.</description>
+            <node>
+               <name>#</name>
+               <description>The value of Ext-valued.</description>
+               <attribute>
+                  <name>takesValue</name>
+               </attribute>
+            </node>
+         </node>
+      </node>
+   </schema>
+   <unitClassDefinitions/>
+   <unitModifierDefinitions/>
+   <valueClassDefinitions/>
+   <schemaAttributeDefinitions/>
+   <propertyDefinitions/>
+   <epilogue>A test fixture of inherited attributes on tags that take a value.</epilogue>
+   <schemaSources/>
+   <schemaPrefixes/>
+   <externalAnnotations/>
+</HED>

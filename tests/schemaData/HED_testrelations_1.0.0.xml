@@ -1,0 +1,79 @@
+<?xml version="1.0" ?>
+<HED version="1.0.0" library="testrelations" withStandard="8.5.0" unmerged="True">
+   <prologue>Test fixture: the chain Rel-top, Rel-middle, Rel-bottom and its placeholder, where each of the three tags sets isPartOf, relatedTag and suggestedTag to values that overlap with its ancestors' values (Red Blue, then Green Red, then Blue Yellow). It loads.</prologue>
+   <schema>
+      <node>
+         <name>Rel-top</name>
+         <description>A tag at the top of the chain.</description>
+         <attribute>
+            <name>isPartOf</name>
+            <value>Red</value>
+            <value>Blue</value>
+         </attribute>
+         <attribute>
+            <name>relatedTag</name>
+            <value>Red</value>
+            <value>Blue</value>
+         </attribute>
+         <attribute>
+            <name>suggestedTag</name>
+            <value>Red</value>
+            <value>Blue</value>
+         </attribute>
+         <node>
+            <name>Rel-middle</name>
+            <description>A child of Rel-top.</description>
+            <attribute>
+               <name>isPartOf</name>
+               <value>Green</value>
+               <value>Red</value>
+            </attribute>
+            <attribute>
+               <name>relatedTag</name>
+               <value>Green</value>
+               <value>Red</value>
+            </attribute>
+            <attribute>
+               <name>suggestedTag</name>
+               <value>Green</value>
+               <value>Red</value>
+            </attribute>
+            <node>
+               <name>Rel-bottom</name>
+               <description>A child of Rel-middle, with a placeholder child.</description>
+               <attribute>
+                  <name>isPartOf</name>
+                  <value>Blue</value>
+                  <value>Yellow</value>
+               </attribute>
+               <attribute>
+                  <name>relatedTag</name>
+                  <value>Blue</value>
+                  <value>Yellow</value>
+               </attribute>
+               <attribute>
+                  <name>suggestedTag</name>
+                  <value>Blue</value>
+                  <value>Yellow</value>
+               </attribute>
+               <node>
+                  <name>#</name>
+                  <description>The value of Rel-bottom.</description>
+                  <attribute>
+                     <name>takesValue</name>
+                  </attribute>
+               </node>
+            </node>
+         </node>
+      </node>
+   </schema>
+   <unitClassDefinitions/>
+   <unitModifierDefinitions/>
+   <valueClassDefinitions/>
+   <schemaAttributeDefinitions/>
+   <propertyDefinitions/>
+   <epilogue>A test fixture of the inherited tag-relation attributes.</epilogue>
+   <schemaSources/>
+   <schemaPrefixes/>
+   <externalAnnotations/>
+</HED>
