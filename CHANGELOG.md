@@ -252,6 +252,10 @@ testSpecs`.
 
 ### Fixed
 
+- The bundled `lang_1.2.0`, `score_2.2.0` and `mouse_1.0.0` library schemas
+  are the current hed-schemas `schemas_xml_unmerged/` files. The old copies
+  repeated rows of their standard partner's Sources, Prefixes and External
+  annotations sections (specification Appendix B, SCHEMA_LIBRARY_INVALID h).
 - A value too small for a double is compared with a `Duration` or `Delay`
   limit by its sign: `Duration/-1e-400 s` was valid because the number became
   `-0`. A long run of digits in such a value no longer slows validation: the
