@@ -252,6 +252,13 @@ testSpecs`.
 
 ### Fixed
 
+- A tag's value attributes include the `isPartOf`, `relatedTag` and
+  `suggestedTag` values of its ancestors, which the schema makes inherited
+  (no `annotationProperty`). `Event/Experiment-control` has
+  `suggestedTag` `Task-property` from `Event`, and `Sensory-event` has its own
+  two values followed by `Task-property`; a `#` child inherits them too. The
+  values are the tag's own first, then each ancestor's from the closest,
+  without repeats, as in hed-python. No validation uses these attributes.
 - The bundled `lang_1.2.0`, `score_2.2.0` and `mouse_1.0.0` library schemas
   are the current hed-schemas `schemas_xml_unmerged/` files. The old copies
   repeated rows of their standard partner's Sources, Prefixes and External

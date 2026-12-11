@@ -153,3 +153,24 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
     })
   })
 })
+
+// The schema makes isPartOf, relatedTag and suggestedTag inherited (they have no annotationProperty). No validation
+// uses them, but each tag's value attributes include its ancestors' values after its own, closest first, as in
+// hed-python; a "#" child inherits them too.
+describe('Inherited isPartOf, relatedTag and suggestedTag attributes', () => {
+  let tags
+
+  beforeAll(async () => {
+    tags = (await buildSchemasFromVersion('8.5.0')).getSchema('').entries.tags
+  })
+
+  const cases = [
+    ['event', 'Event', ['Task-property']],
+    ['experiment-control', 'a child without its own value', ['Task-property']],
+    ['sensory-event', 'own values first', ['Task-event-role', 'Sensory-presentation', 'Task-property']],
+    ['luminance-contrast-#', 'a "#" child', ['Percentage', 'Ratio']],
+  ]
+  it.each(cases)('suggestedTag of %s (%s) is %j', (key, label, expected) => {
+    assert.deepEqual(tags.getEntry(key).valueAttributeNames.get('suggestedTag'), expected)
+  })
+})
