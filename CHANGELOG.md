@@ -259,6 +259,10 @@ testSpecs`.
   two values followed by `Task-property`; a `#` child inherits them too. The
   values are the tag's own first, then each ancestor's from the closest,
   without repeats, as in hed-python. No validation uses these attributes.
+- A tag with a `#` child no longer inherits `extensionAllowed`: `Age` (a child
+  of `Agent-trait`) had it, while hed-python gives it neither to such a tag nor
+  to its `#`. No result changes, since what follows such a tag is always its
+  value.
 - The bundled `lang_1.2.0`, `score_2.2.0` and `mouse_1.0.0` library schemas
   are the current hed-schemas `schemas_xml_unmerged/` files. The old copies
   repeated rows of their standard partner's Sources, Prefixes and External

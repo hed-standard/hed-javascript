@@ -174,7 +174,20 @@ describe('Inherited attributes of tags that take a value', () => {
     assert.isTrue(valueSchemas.getSchema('').entries.tags.getEntry(key).booleanAttributeNames.has(attribute))
   })
 
-  // Ext-valued may inherit extensionAllowed (specification 3.2.5), but what follows it is always its value.
+  // A tag with a "#" child cannot be extended (specification 3.2.4), so it does not inherit extensionAllowed.
+  it('does not give extensionAllowed to a tag with a "#" child or to the "#"', () => {
+    const tags = valueSchemas.getSchema('').entries.tags
+    assert.isTrue(tags.getEntry('ext-parent').booleanAttributeNames.has('extensionAllowed'))
+    assert.isFalse(tags.getEntry('ext-valued').booleanAttributeNames.has('extensionAllowed'))
+    assert.isFalse(tags.getEntry('ext-valued').valueTag.booleanAttributeNames.has('extensionAllowed'))
+  })
+
+  it('does not give extensionAllowed to Age in 8.5.0, though Agent-trait has it', async () => {
+    const tags = (await buildSchemasFromVersion('8.5.0')).getSchema('').entries.tags
+    assert.isTrue(tags.getEntry('agent-trait').booleanAttributeNames.has('extensionAllowed'))
+    assert.isFalse(tags.getEntry('age').booleanAttributeNames.has('extensionAllowed'))
+  })
+
   it('reads what follows a tag with a "#" child as its value, not as an extension', () => {
     const [parsedString, errorIssues] = parseHedString('Ext-valued/abc', valueSchemas, false, false, true)
     assert.isEmpty(errorIssues)
