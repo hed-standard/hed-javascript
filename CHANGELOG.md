@@ -11,6 +11,12 @@
 - `BidsFileAccessor.SUFFIXES` and `BidsFileAccessor.SPECIAL_DIRS` are declared
   in `types/index.d.ts` as `static readonly ...: readonly string[]`, as in
   hed-typescript.
+- The warning ONSETS_UNORDERED (`onsetsUnordered`): a timeline table in which
+  the onset of a row is earlier than an onset above it is reported once, at
+  the first such row. Rows whose onset is not a number (`n/a`, empty, or other
+  text) are skipped, and onsets within 1e-9 are equal (specification
+  3.2.10.4, Appendix B ONSETS_UNORDERED a). Five BIDS unit tests whose tables
+  are out of order on purpose now expect the warning.
 
 ### Changed
 

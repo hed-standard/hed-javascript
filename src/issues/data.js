@@ -578,6 +578,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`Value ${'value'} in column "${'column'}", which has HED annotations, begins or ends with whitespace; values are used exactly as written.`,
   },
+  onsetsUnordered: {
+    hedCode: 'ONSETS_UNORDERED',
+    level: 'warning',
+    message: issueMessageTemplate`The onset ${'onset'} on line ${'tsvLine'} is earlier than an onset above it, so the rows of the timeline table are not in time order.`,
+  },
   sidecarKeyMissing: {
     hedCode: 'SIDECAR_KEY_MISSING',
     level: 'warning',

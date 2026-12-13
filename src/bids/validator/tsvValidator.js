@@ -106,6 +106,9 @@ export class BidsHedTsvValidator extends BidsValidator {
       return
     }
 
+    // Rows out of time order are valid but give one warning for the table (3.2.10.4).
+    this._checkOnsetOrder()
+
     // Validate the BIDS sidecar if it exists and return if there are errors
     if (this.tsvFile.mergedSidecar) {
       const issues = this.tsvFile.mergedSidecar.validate(this.hedSchemas)
@@ -146,6 +149,40 @@ export class BidsHedTsvValidator extends BidsValidator {
     if (this.errors.length === 0 && this.tsvFile.mergedSidecar?.hasHedData) {
       this._checkMissingHedWarning()
       this._checkMissingValueWarnings()
+    }
+  }
+
+  /**
+   * Report once for the table if the rows of a timeline table are not in time order.
+   *
+   * A row is out of order when its onset is earlier, by more than ONSET_TOLERANCE, than an onset above it. Rows
+   * whose onset is not a number (`n/a`, empty, or other text) have no time and are skipped (specification 3.2.10.4,
+   * Appendix B ONSETS_UNORDERED a).
+   *
+   * @private
+   */
+  _checkOnsetOrder() {
+    const onsets = this.tsvFile.parsedTsv.get('onset')
+    if (onsets === undefined) {
+      return
+    }
+    let latest = -Infinity
+    for (const [index, cell] of onsets.entries()) {
+      const onset = onsetValue(cell)
+      if (!Number.isFinite(onset)) {
+        continue
+      }
+      if (onset < latest - ONSET_TOLERANCE) {
+        this.warnings.push(
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: cell, tsvLine: index + 2 }),
+            this.tsvFile.file,
+            { tsvLine: index + 2 },
+          ),
+        )
+        return
+      }
+      latest = Math.max(latest, onset)
     }
   }
 

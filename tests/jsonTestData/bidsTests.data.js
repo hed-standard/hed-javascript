@@ -624,6 +624,11 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [
           BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-multiple-rows.tsv' },
+            { tsvLine: '4' },
+          ),
+          BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[(Blue,Green,Red)]',
               string: '(Red, Blue, Green),(Blue, Red, Green)',
@@ -635,6 +640,11 @@ export const bidsTestData = [
           ),
         ],
         comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-multiple-rows.tsv' },
+            { tsvLine: '4' },
+          ),
           BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[(Blue,Green,Red)]',
@@ -667,6 +677,11 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [
           BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-multiple-onset.tsv' },
+            { tsvLine: '4' },
+          ),
+          BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[(Def/mycolor,Onset)]',
               string: '(Onset, Def/MyColor),(Def/MyColor, Onset)',
@@ -678,6 +693,11 @@ export const bidsTestData = [
           ),
         ],
         comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-multiple-onset.tsv' },
+            { tsvLine: '4' },
+          ),
           BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[(Def/mycolor,Onset)]',
@@ -724,12 +744,22 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [
           BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '1.0000000001', tsvLine: '4' }),
+            { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
+            { tsvLine: '4' },
+          ),
+          BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
             { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
             { tsvLine: '2,4' },
           ),
         ],
         comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '1.0000000001', tsvLine: '4' }),
+            { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
+            { tsvLine: '4' },
+          ),
           BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', { tags: '[Red]', string: 'Red,Red' }),
             { path: 'invalid-duplicate-onsets-within-tolerance.tsv' },
@@ -901,6 +931,11 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [
           BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-tags-on-data-rows-1-and-3.tsv' },
+            { tsvLine: '4' },
+          ),
+          BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[Blue],[Red]',
               string: 'Red, Blue,Blue, Red',
@@ -910,6 +945,11 @@ export const bidsTestData = [
           ),
         ],
         comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'invalid-duplicate-tags-on-data-rows-1-and-3.tsv' },
+            { tsvLine: '4' },
+          ),
           BidsHedIssue.fromHedIssue(
             generateIssue('duplicateTag', {
               tags: '[Blue],[Red]',
@@ -928,8 +968,20 @@ export const bidsTestData = [
         sidecar: {},
         eventsString: 'onset\tduration\tHED\n' + '19\t0\tRed\n' + '20\t0\tBlue\n' + '19\t0\tGreen\n',
         sidecarErrors: [],
-        tsvErrors: [],
-        comboErrors: [],
+        tsvErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'valid-same-onset-rows-1-and-3-no-duplicate-tags.tsv' },
+            { tsvLine: '4' },
+          ),
+        ],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('onsetsUnordered', { onset: '19', tsvLine: '4' }),
+            { path: 'valid-same-onset-rows-1-and-3-no-duplicate-tags.tsv' },
+            { tsvLine: '4' },
+          ),
+        ],
       },
       {
         testname: 'verify-tsv-line-number-on-row-three',
