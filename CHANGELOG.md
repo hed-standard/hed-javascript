@@ -573,6 +573,11 @@ testSpecs`.
   together. Rows whose onsets are equal as numbers are now joined, within
   1e-9 as in hed-python, and an `n/a` row is never joined (specification
   3.2.10.4; #1001).
+- A row with an empty `onset` cell was read as time 0 when its `Onset`,
+  `Offset`, `Inset` or `Delay` group was checked, since `Number('')` is 0. An
+  empty or blank onset now means the row has no time, as `n/a` does, and these
+  tags there are TEMPORAL_TAG_ERROR (`temporalTagInNonTemporalContext`;
+  specification 3.2.10.4, Appendix B TEMPORAL_TAG_ERROR o).
 
 ### Dependencies
 

@@ -5,6 +5,24 @@
 
 import { BidsHedIssue } from '../bids/types/issues'
 import { generateIssue, IssueError } from '../issues/issues'
+import { stripNameWhitespace } from '../utils/string'
+
+/**
+ * The number in an onset cell, or NaN if the cell is not a number (`n/a`, empty, or invalid).
+ *
+ * @param {string|number|undefined} onset The onset cell as written.
+ * @returns {number} The onset as a number, or NaN.
+ */
+export const onsetValue = function (onset) {
+  if (typeof onset === 'number') {
+    return onset
+  }
+  if (typeof onset !== 'string') {
+    return NaN
+  }
+  const text = stripNameWhitespace(onset)
+  return text === '' ? NaN : Number(text)
+}
 
 export class Event {
   /**
@@ -73,7 +91,7 @@ export class Event {
     if (group.requiresDefTag.length === 0 && !group.reservedTags.has('Delay')) {
       return [null, []]
     }
-    let onset = Number(element.onset)
+    let onset = onsetValue(element.onset)
     if (!Number.isFinite(onset)) {
       return [
         null,

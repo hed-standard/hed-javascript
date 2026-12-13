@@ -3,7 +3,7 @@
  */
 import { BidsHedIssue } from '../types/issues'
 import { isMissingTsvValue } from '../tsvParser'
-import { isPaddedName, stripNameWhitespace } from '../../utils/string'
+import { isPaddedName } from '../../utils/string'
 import { BidsTsvElement, BidsTsvRow } from '../types/tsv'
 import { BidsValidator } from './validator'
 import { parseHedString, parseStandaloneString } from '../../parser/parser'
@@ -12,7 +12,7 @@ import ParsedHedGroup from '../../parser/parsedHedGroup'
 import { generateIssue } from '../../issues/issues'
 import { ReservedChecker } from '../../parser/reservedChecker'
 import { getTagListString, replaceColumnReferences } from '../../parser/parseUtils'
-import { EventManager } from '../../parser/eventManager'
+import { EventManager, onsetValue } from '../../parser/eventManager'
 
 /**
  * Two onsets that differ by no more than this many seconds are the same time when rows are joined into event
@@ -20,23 +20,6 @@ import { EventManager } from '../../parser/eventManager'
  * @type {number}
  */
 const ONSET_TOLERANCE = 1e-9
-
-/**
- * The number in an onset cell, or NaN if the cell is not a number (`n/a`, empty, or invalid).
- *
- * @param {string|number|undefined} onset The onset cell as written.
- * @returns {number} The onset as a number, or NaN.
- */
-const onsetValue = function (onset) {
-  if (typeof onset === 'number') {
-    return onset
-  }
-  if (typeof onset !== 'string') {
-    return NaN
-  }
-  const text = stripNameWhitespace(onset)
-  return text === '' ? NaN : Number(text)
-}
 
 /**
  * A piece of an event marker: the part of a row's annotation that is validated at one time.
