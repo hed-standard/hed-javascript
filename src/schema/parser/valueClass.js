@@ -8,6 +8,10 @@ import { characterSets } from '../characterSets'
  * A parser for value classes.
  */
 export default class ValueClassParser extends SchemaDefinitionEntryParser {
+  static get caseInsensitiveNames() {
+    return true
+  }
+
   _getDefinitions(schemaXml) {
     return getDefinitionElements(schemaXml.HED, 'valueClass')
   }

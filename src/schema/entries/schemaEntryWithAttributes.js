@@ -13,6 +13,13 @@ export default class SchemaEntryWithAttributes extends SchemaEntry {
   static IGNORED_ATTRIBUTES = new Set(['inLibrary', 'hedId'])
 
   /**
+   * Value attributes whose values are names of case-insensitive schema elements (unit classes and value classes,
+   * HED specification 3.1.5), so they are compared without regard to case.
+   * @type {Set<string>}
+   */
+  static CASE_INSENSITIVE_VALUE_ATTRIBUTES = new Set(['unitClass', 'valueClass'])
+
+  /**
    * The set of boolean attributes this schema entry has.
    * @type {Set<SchemaAttribute>}
    */
@@ -84,8 +91,16 @@ export default class SchemaEntryWithAttributes extends SchemaEntry {
     if (ours.length !== theirs.size) {
       return false
     }
+    // The values of unitClass and valueClass are unit class and value class names, which are case-insensitive (HED
+    // specification 3.1.5).
+    const foldCase = (name, values) =>
+      SchemaEntryWithAttributes.CASE_INSENSITIVE_VALUE_ATTRIBUTES.has(name)
+        ? values.map((value) => String(value).toLowerCase())
+        : values
     return ours.every(
-      ([name, values]) => theirs.has(name) && SchemaEntryWithAttributes.sameValues(theirs.get(name), values),
+      ([name, values]) =>
+        theirs.has(name) &&
+        SchemaEntryWithAttributes.sameValues(foldCase(name, theirs.get(name)), foldCase(name, values)),
     )
   }
 

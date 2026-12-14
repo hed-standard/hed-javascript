@@ -44,7 +44,9 @@ export default class SchemaEntry {
   /**
    * Determine if this schema entry is equivalent to another schema entry.
    *
-   * Schema entries are equivalent if they have the same name and description. Subclasses compare more.
+   * Schema entries are equivalent if they have the same name and description. Subclasses compare more. Names are
+   * compared without regard to case, except for units and unit modifiers (HED specification 3.1.5): names that differ
+   * only in capitalization are one name.
    *
    * @param {*} other A schema entry to compare with this one.
    * @returns {boolean} Whether the other entry is equivalent to this schema entry.
@@ -53,7 +55,20 @@ export default class SchemaEntry {
     if (!(other instanceof SchemaEntry)) {
       return false
     }
-    return this.name === other.name && this.description === other.description
+    const sameName = this.constructor.caseSensitiveName
+      ? this.name === other.name
+      : this.name.toLowerCase() === other.name.toLowerCase()
+    return sameName && this.description === other.description
+  }
+
+  /**
+   * Whether the names of this kind of entry are case-sensitive (HED specification 3.1.5).
+   *
+   * @returns {boolean} True for units and unit modifiers; false for tags, unit classes, value classes, schema
+   *     attributes and schema properties.
+   */
+  static get caseSensitiveName() {
+    return false
   }
 
   /**

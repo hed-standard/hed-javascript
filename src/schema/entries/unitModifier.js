@@ -18,4 +18,13 @@ export default class SchemaUnitModifier extends SchemaEntryWithAttributes {
     }
     return super.equivalent(other)
   }
+
+  /**
+   * Unit and unit modifier names are case-sensitive (HED specification 3.1.5).
+   *
+   * @returns {boolean} True.
+   */
+  static get caseSensitiveName() {
+    return true
+  }
 }

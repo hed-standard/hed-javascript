@@ -12,6 +12,10 @@ import { IssueError } from '../../issues/issues'
  * schemas is built once with the units of all of them, and every unit is built against the merged unit modifiers.
  */
 export default class UnitClassParser extends SchemaDefinitionEntryParser {
+  static get caseInsensitiveNames() {
+    return true
+  }
+
   /**
    * The unit modifiers.
    * @type {SchemaEntryManager<SchemaUnitModifier>}
@@ -19,7 +23,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
   unitModifiers
 
   /**
-   * The units of each unit class, keyed by unit class name and then by unit name.
+   * The units of each unit class, keyed by lower-cased unit class name and then by unit name.
    * @type {Map<string, Map<string, SchemaUnit>>}
    */
   unitClassesUnits
@@ -60,7 +64,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
       description,
       booleanAttributes,
       valueAttributes,
-      this.unitClassesUnits.get(name) ?? new Map(),
+      this.unitClassesUnits.get(name.toLowerCase()) ?? new Map(),
     )
   }
 
@@ -90,15 +94,17 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
     const classesOfUnitsHere = new Map()
     // A unit class declared twice in one schema is a compliance error of that schema, which loads anyway (specification
     // 3.1.2.4); as in _parseAttributeElements, only its first declaration is kept, units included.
+    // Unit class names are case-insensitive (specification 3.1.5), so the units are kept by lower-cased class name.
     const unitClassesHere = new Set()
     for (const element of this._getDefinitions(schemaXml)) {
       const elementName = getElementName(element)
-      if (unitClassesHere.has(elementName)) {
+      const classKey = elementName.toLowerCase()
+      if (unitClassesHere.has(classKey)) {
         continue
       }
-      unitClassesHere.add(elementName)
-      const unitClassUnits = this.unitClassesUnits.get(elementName) ?? new Map()
-      this.unitClassesUnits.set(elementName, unitClassUnits)
+      unitClassesHere.add(classKey)
+      const unitClassUnits = this.unitClassesUnits.get(classKey) ?? new Map()
+      this.unitClassesUnits.set(classKey, unitClassUnits)
       const [unitBooleanAttributeDefinitions, unitValueAttributeDefinitions, unitDescriptions] =
         this._parseAttributeElements(element.unit ?? [], getElementName)
       this._addInLibrary(schemaXml, unitValueAttributeDefinitions, (name) => unitClassUnits.has(name))
@@ -135,7 +141,9 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
    */
   _checkUnitClass(unitName, unitClassName) {
     const earlierClasses = this.unitClassesOfUnit.get(unitName)
-    if (earlierClasses !== undefined && !earlierClasses.has(unitClassName)) {
+    // Unit class names are case-insensitive (specification 3.1.5).
+    const sameClass = (name) => name.toLowerCase() === unitClassName.toLowerCase()
+    if (earlierClasses !== undefined && ![...earlierClasses].some(sameClass)) {
       IssueError.generateAndThrow('lazyPartneredSchemasShareUnitInDifferentUnitClasses', {
         unit: unitName,
         unitClass: [...earlierClasses].join('", "'),

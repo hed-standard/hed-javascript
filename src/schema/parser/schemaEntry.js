@@ -50,6 +50,24 @@ export class SchemaEntryParser {
   entryTypeMap
 
   /**
+   * The keys of entryTypeMap by lower-cased name, when names of this entry type are case-insensitive.
+   * @type {Map<string, string>}
+   */
+  _storedNames
+
+  /**
+   * Whether the names of this entry type are case-insensitive (HED specification 3.1.5).
+   *
+   * Unit class, value class, schema attribute and schema property names are; unit modifier names are not, and tags
+   * are handled by their own parser.
+   *
+   * @returns {boolean}
+   */
+  static get caseInsensitiveNames() {
+    return false
+  }
+
+  /**
    * Constructor.
    *
    * @param {HedSchemaXMLCollection} xmlCollection A collection of XML data for a given prefix.
@@ -57,6 +75,37 @@ export class SchemaEntryParser {
   constructor(xmlCollection) {
     this.xmlCollection = xmlCollection
     this.entryTypeMap = new Map()
+    this._storedNames = new Map()
+  }
+
+  /**
+   * The name under which an entry of this name is or would be stored.
+   *
+   * For a case-insensitive entry type, a name that differs from a stored one only in capitalization is the same name
+   * (HED specification 3.1.5), and the stored spelling, that of the first schema that declares the element, is kept
+   * (HED specification 3.1.2.4).
+   *
+   * @param {string} name The name as written.
+   * @returns {string} The key of entryTypeMap for that name.
+   * @protected
+   */
+  _storedName(name) {
+    if (!this.constructor.caseInsensitiveNames) {
+      return name
+    }
+    return this._storedNames.get(name.toLowerCase()) ?? name
+  }
+
+  /**
+   * The key used to detect a name listed twice in one schema.
+   *
+   * @param {string} name The name as written.
+   * @param {boolean} foldCase Whether names of this kind are case-insensitive.
+   * @returns {string} The key.
+   * @protected
+   */
+  static _duplicateKey(name, foldCase) {
+    return foldCase ? name.toLowerCase() : name
   }
 
   /**
@@ -71,25 +120,30 @@ export class SchemaEntryParser {
       this._parseSchema(schema)
     }
     this._addCustomEntries()
-    return new SchemaEntryManager(this.entryTypeMap)
+    return new SchemaEntryManager(this.entryTypeMap, this.constructor.caseInsensitiveNames)
   }
 
   /**
    * Add a new entry while checking for duplicates.
    *
-   * An existing declaration of the same name is kept if the new one is equivalent to it.
+   * An existing declaration of the same name is kept if the new one is equivalent to it. For a case-insensitive entry
+   * type, a name differing only in capitalization is the same name, and the existing spelling is kept.
    *
    * @param {string} newEntryName The entry name.
    * @param {T} newEntry The new entry object to add.
    * @throws {IssueError} If an entry of that name exists and is not equivalent.
    */
   addEntry(newEntryName, newEntry) {
-    if (this.entryTypeMap.has(newEntryName)) {
-      if (!newEntry.equivalent(this.entryTypeMap.get(newEntryName))) {
+    const storedName = this._storedName(newEntryName)
+    if (this.entryTypeMap.has(storedName)) {
+      if (!newEntry.equivalent(this.entryTypeMap.get(storedName))) {
         IssueError.generateAndThrow('lazyPartneredSchemasShareEntry', { entryName: newEntryName })
       }
     } else {
       this.entryTypeMap.set(newEntryName, newEntry)
+      if (this.constructor.caseInsensitiveNames) {
+        this._storedNames.set(newEntryName.toLowerCase(), newEntryName)
+      }
     }
   }
 
@@ -154,7 +208,7 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
    * @protected
    */
   _parseDefinitions(definitionElements) {
-    return this._parseAttributeElements(definitionElements, getElementName)
+    return this._parseAttributeElements(definitionElements, getElementName, this.constructor.caseInsensitiveNames)
   }
 
   /**
@@ -162,22 +216,26 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
    *
    * @param {Iterable<Object>} elements The XML elements.
    * @param {function(Object): string} namer A function giving the name of an element.
+   * @param {boolean} foldCase Whether the names are case-insensitive (HED specification 3.1.5).
    * @returns {[Map<string, Set<SchemaAttribute>>, Map<string, Map<SchemaAttribute, string[]>>, Map<string, string|undefined>]}
    *     The boolean attributes, value attributes, and descriptions of the elements, keyed by name.
    * @protected
    */
-  _parseAttributeElements(elements, namer) {
+  _parseAttributeElements(elements, namer, foldCase = false) {
     const booleanAttributeDefinitions = new Map()
     const valueAttributeDefinitions = new Map()
     const descriptions = new Map()
+    const namesHere = new Set()
 
     for (const element of elements) {
       const elementName = namer(element)
       // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
       // 3.1.2.4); the first declaration is kept, so only one declaration per schema reaches the merge comparison.
-      if (booleanAttributeDefinitions.has(elementName)) {
+      const duplicateKey = SchemaEntryParser._duplicateKey(elementName, foldCase)
+      if (namesHere.has(duplicateKey)) {
         continue
       }
+      namesHere.add(duplicateKey)
       const [booleanAttributes, valueAttributes] = this._parseAttributeElement(element)
 
       booleanAttributeDefinitions.set(elementName, booleanAttributes)
@@ -262,11 +320,11 @@ export class SchemaDefinitionEntryParser extends SchemaEntryWithAttributesParser
   _parseSchema(schemaXml) {
     const definitions = this._getDefinitions(schemaXml)
     const [booleanAttributeDefinitions, valueAttributeDefinitions, descriptions] = this._parseDefinitions(definitions)
-    this._addInLibrary(schemaXml, valueAttributeDefinitions, (name) => this.entryTypeMap.has(name))
+    this._addInLibrary(schemaXml, valueAttributeDefinitions, (name) => this.entryTypeMap.has(this._storedName(name)))
     for (const [name, valueAttributes] of valueAttributeDefinitions) {
       const booleanAttributes = booleanAttributeDefinitions.get(name) ?? new Set()
       const description = descriptions.get(name)
-      const existing = this.entryTypeMap.get(name)
+      const existing = this.entryTypeMap.get(this._storedName(name))
       if (schemaXml.HED.$?.unmerged === true && existing !== undefined && !existing.hasAttribute('inLibrary')) {
         // An unmerged partnered library MUST NOT use a name of its standard partner (specification 7.4.1), except a
         // unit class it names only to add units; such a library cannot be loaded (specification 3.1.2.4).
