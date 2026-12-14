@@ -91,6 +91,6 @@ jobs:
           exit 1
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@9819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6  note all hashes must be the same
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6  note all hashes must be the same
         with:
           category: '/language:${{matrix.language}}'
