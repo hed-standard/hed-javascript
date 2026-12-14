@@ -265,17 +265,26 @@ testSpecs`.
   e); before, the extra sections were not read. The key is `source`,
   `prefix`, or `prefix` and `id`. Identical rows load, `inLibrary` is not
   compared, and only rows a library contributes are compared: every row of
-  an unmerged file and the rows with `inLibrary` in a merged file.
+  an unmerged file and the rows with `inLibrary`, in any capitalization, in a
+  merged file. A key repeated within one schema is a compliance error of that
+  schema, which loads: its first row is kept and compared with the other
+  libraries.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`
   and `{TakesValue}` now resolve. `getEntry` and `hasEntry` of those entry
   managers accept any capitalization, and their keys keep the defined
-  spelling. A name written with other capitalization in two libraries of a
-  merge group is one element, which keeps the spelling of the first schema
-  listed (specification 3.1.2.4); before, a unit shared by such unit classes
-  failed to load with `lazyPartneredSchemasShareUnitInDifferentUnitClasses`.
-  Unit and unit modifier names stay case-sensitive.
+  spelling. The attribute accessors of schema entries (`hasAttribute`,
+  `hasBooleanAttribute`, `getSingleAttributeValue`, `getAttributeValues`,
+  `getAttributeValue`) accept any capitalization, so an attribute defined as
+  `SiUnit` still marks an SI unit; `booleanAttributeNames` and
+  `valueAttributeNames` keep the defined spelling. A tag or name written with
+  other capitalization in two libraries of a merge group is one element,
+  which keeps the spelling of the first schema listed (specification
+  3.1.2.4), whether the libraries are loaded merged or unmerged; before, a
+  unit shared by such unit classes failed to load with
+  `lazyPartneredSchemasShareUnitInDifferentUnitClasses`. Unit and unit
+  modifier names stay case-sensitive.
 - A tag's value attributes include the `isPartOf`, `relatedTag` and
   `suggestedTag` values of its ancestors, which the schema makes inherited
   (no `annotationProperty`). `Event/Experiment-control` has

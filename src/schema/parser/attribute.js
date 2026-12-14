@@ -65,7 +65,10 @@ export default class AttributeParser extends SchemaEntryParser {
         // library cannot be loaded (specification 3.1.2.4).
         IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: attributeName })
       }
-      if (!unmerged && !(definition.property ?? []).some((element) => getElementName(element) === 'inLibrary')) {
+      if (
+        !unmerged &&
+        !(definition.property ?? []).some((element) => getElementName(element).toLowerCase() === 'inlibrary')
+      ) {
         this.standardNames.add(attributeName.toLowerCase())
       }
       const attributeDescription = getElementDescription(definition)
@@ -77,11 +80,13 @@ export default class AttributeParser extends SchemaEntryParser {
           return this.properties.getEntry(propertyName) ?? new SchemaProperty(propertyName, undefined)
         })
       const isRecursive = this._determineAttributeRecursion(attributeName, properties)
-      this.addEntry(
-        attributeName,
-        new SchemaAttribute(attributeName, attributeDescription, new Set(properties), isRecursive),
-      )
+      const entryName = this._preferredName(attributeName)
+      this.addEntry(entryName, new SchemaAttribute(entryName, attributeDescription, new Set(properties), isRecursive))
     }
+  }
+
+  _definitionNames(schemaXml) {
+    return getDefinitionElements(schemaXml.HED, 'schemaAttribute').map(getElementName)
   }
 
   /**
@@ -97,12 +102,15 @@ export default class AttributeParser extends SchemaEntryParser {
    * @private
    */
   _determineAttributeRecursion(attributeName, properties) {
-    const propertyNames = properties.map((property) => property.name)
-    if (this.properties.hasEntry('annotationProperty')) {
-      return !propertyNames.includes('annotationProperty')
+    // The properties are compared as entries, so a property defined or written with other capitalization is the same
+    // property (HED specification 3.1.5).
+    const annotationProperty = this.properties.getEntry('annotationProperty')
+    if (annotationProperty !== undefined) {
+      return !properties.includes(annotationProperty)
     }
-    if (this.properties.hasEntry('isInheritedProperty')) {
-      return propertyNames.includes('isInheritedProperty') || this._isInheritedByVersion(attributeName)
+    const isInheritedProperty = this.properties.getEntry('isInheritedProperty')
+    if (isInheritedProperty !== undefined) {
+      return properties.includes(isInheritedProperty) || this._isInheritedByVersion(attributeName)
     }
     return false
   }
@@ -119,10 +127,10 @@ export default class AttributeParser extends SchemaEntryParser {
     if (!version) {
       return false
     }
-    if (attributeName === 'extensionAllowed') {
+    if (attributeName.toLowerCase() === 'extensionallowed') {
       return semver.lt(version, '8.2.0')
     }
-    if (attributeName === 'inLibrary') {
+    if (attributeName.toLowerCase() === 'inlibrary') {
       return semver.lt(version, '8.3.0')
     }
     return false

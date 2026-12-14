@@ -6,6 +6,7 @@ import { buildSchemas } from '../../src/schema/init'
 import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
 import { parseHedString } from '../../src/parser/parser'
 import parseSchemaXML from '../../src/utils/xml'
+import checkExtraRowConflicts from '../../src/schema/extraRows'
 
 // A partnered library schema distributed in unmerged form (header unmerged="True") is merged with its standard
 // partner while it is parsed (src/schema/init.js). Loading the unmerged file must give the same schema as loading
@@ -319,6 +320,55 @@ describe('Unmerged partnered library schemas', () => {
       ])
       const [, errors] = parseHedString('Shared-item, Clash-one', schemas, false, false, true)
       assert.isEmpty(errors)
+    })
+
+    describe('extra-section rows compared directly', () => {
+      // A library schema with the given Sources rows, each [name, link, marker], where marker is the spelling of an
+      // inLibrary attribute on the row or undefined.
+      const library = (name, unmerged, rows) =>
+        parseSchemaXML(
+          `<HED version="1.0.0" library="${name}" withStandard="8.5.0"${unmerged ? ' unmerged="True"' : ''}>` +
+            '<schema></schema><unitClassDefinitions/><unitModifierDefinitions/><valueClassDefinitions/>' +
+            '<schemaAttributeDefinitions/><propertyDefinitions/><schemaSources>' +
+            rows
+              .map(
+                ([source, link, marker]) =>
+                  `<schemaSource><name>${source}</name><link>${link}</link>` +
+                  (marker ? `<attribute><name>${marker}</name><value>${name}</value></attribute>` : '') +
+                  '</schemaSource>',
+              )
+              .join('') +
+            '</schemaSources></HED>',
+        )
+      const conflictCode = (schemaXmls) => {
+        try {
+          checkExtraRowConflicts(schemaXmls)
+          return undefined
+        } catch (error) {
+          return error.issue?.internalCode
+        }
+      }
+
+      it('recognizes the inLibrary mark of a merged row in any capitalization', () => {
+        for (const marker of ['inLibrary', 'InLibrary', 'INLIBRARY']) {
+          const first = library('a', false, [['S', 'https://example.org/a', marker]])
+          const second = library('b', false, [['S', 'https://example.org/b', marker]])
+          assert.strictEqual(conflictCode([first, second]), 'lazyPartneredSchemasConflictingRow', marker)
+        }
+      })
+
+      it('keeps the first row of a key repeated within one schema and loads', () => {
+        const repeated = library('a', true, [
+          ['S', 'https://example.org/one'],
+          ['S', 'https://example.org/two'],
+        ])
+        assert.isUndefined(conflictCode([repeated]))
+        assert.isUndefined(conflictCode([repeated, library('b', true, [['S', 'https://example.org/one']])]))
+        assert.strictEqual(
+          conflictCode([repeated, library('b', true, [['S', 'https://example.org/two']])]),
+          'lazyPartneredSchemasConflictingRow',
+        )
+      })
     })
   })
 })

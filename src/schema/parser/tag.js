@@ -52,6 +52,14 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
     this.valueClasses = valueClasses
   }
 
+  static get keepsFirstListedSpelling() {
+    return true
+  }
+
+  _definitionNames(schemaXml) {
+    return [...this.getShortTags(this.getAllTags(schemaXml)).values()]
+  }
+
   /**
    * Parse the schema's tags.
    *
@@ -418,6 +426,9 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
       const valueClasses = tagValueClassDefinitions.get(name) ?? []
       const parentTagName = parentMap.get(key)
       const isValueTag = name.endsWith('-#')
+      // A tag written with different capitalization in two schemas takes the spelling of the first listed one
+      // (specification 3.1.2.4).
+      const entryName = this._preferredName(name)
       let parentTag
       if (parentTagName !== undefined) {
         parentTag = isValueTag
@@ -438,7 +449,7 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
         this.schemaTags.set(
           key,
           new SchemaValueTag(
-            name,
+            entryName,
             description,
             parentTag,
             booleanAttributes,
@@ -450,7 +461,15 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
       } else {
         this.schemaTags.set(
           key,
-          new SchemaTag(name, description, parentTag, booleanAttributes, valueAttributes, unitClasses, valueClasses),
+          new SchemaTag(
+            entryName,
+            description,
+            parentTag,
+            booleanAttributes,
+            valueAttributes,
+            unitClasses,
+            valueClasses,
+          ),
         )
       }
     }

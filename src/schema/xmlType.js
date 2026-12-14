@@ -34,18 +34,29 @@ export class HedSchemaXMLCollection {
   standardVersion
 
   /**
+   * The XML data of the schemas in the order of the version specification, after the standard partner when the
+   * loader added it. A name written with different capitalization in two schemas takes the spelling of the first of
+   * them in this order (HED specification 3.1.2.4), whatever the parse order.
+   * @type {Object[]}
+   */
+  listedSchemas
+
+  /**
    * Constructor.
    *
    * @param {Object} baseSchema The XML data of the base schema.
    * @param {string} [standardVersion] The standard schema version of the group.
    * @param {Object[]} [mergedSchemas] The XML data of the other merged schemas.
    * @param {Object[]} [unmergedSchemas] The XML data of the unmerged schemas.
+   * @param {Object[]} [listedSchemas] The XML data of the schemas in the order of the version specification;
+   *     defaults to the parse order.
    */
-  constructor(baseSchema, standardVersion, mergedSchemas, unmergedSchemas) {
+  constructor(baseSchema, standardVersion, mergedSchemas, unmergedSchemas, listedSchemas) {
     this.baseSchema = baseSchema
     this.standardVersion = standardVersion ?? ''
     this.mergedSchemas = mergedSchemas ?? []
     this.unmergedSchemas = unmergedSchemas ?? []
+    this.listedSchemas = listedSchemas ?? [...this]
   }
 
   /**
