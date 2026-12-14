@@ -7,6 +7,7 @@ import partition from 'lodash/partition'
 import zip from 'lodash/zip'
 
 import { HedSchema, HedSchemas } from './containers'
+import checkExtraRowConflicts from './extraRows'
 import SchemaParser from './parser/schemaParser'
 import { SchemaSpec, SchemasSpec } from './specs'
 import { HedSchemaXMLCollection } from './xmlType'
@@ -146,6 +147,7 @@ export default class AbstractHedSchemaLoader {
       unmergedLibrarySchemas,
     )
 
+    checkExtraRowConflicts(schemaXmls)
     const schemaEntries = new SchemaParser(schemaXmls).parse()
     // The group is named after the listed standard schema, else its first library, merged or unmerged: an unmerged
     // library is parsed into its loaded partner but keeps its own name and version, as its merged file would.

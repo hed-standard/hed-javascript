@@ -258,6 +258,14 @@ testSpecs`.
 
 ### Fixed
 
+- Two partnered library schemas in one merge group that give a row of an
+  extra section (Sources, Prefixes or External annotations) the same key but
+  different contents now fail to load with `lazyPartneredSchemasConflictingRow`
+  (SCHEMA_LOAD_FAILED; specification 3.1.2.4, Appendix B SCHEMA_LOAD_FAILED
+  e); before, the extra sections were not read. The key is `source`,
+  `prefix`, or `prefix` and `id`. Identical rows load, `inLibrary` is not
+  compared, and only rows a library contributes are compared: every row of
+  an unmerged file and the rows with `inLibrary` in a merged file.
 - A tag's value attributes include the `isPartOf`, `relatedTag` and
   `suggestedTag` values of its ancestors, which the schema makes inherited
   (no `annotationProperty`). `Event/Experiment-control` has

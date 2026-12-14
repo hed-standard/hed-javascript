@@ -276,6 +276,42 @@ describe('Unmerged partnered library schemas', () => {
       }
     })
 
+    // Rows of the extra sections (HED specification 3.1.2.4, Appendix B SCHEMA_LOAD_FAILED e). The fixtures are
+    // copies of the unmerged hed-tests schemas testaux 1.2.0 and testclash 22.0.0 to 25.0.0.
+    const extraRowsPath = (library, version) => `tests/schemaData/HED_${library}_${version}_unmerged.xml`
+
+    it('keeps extra-section rows that two libraries share with the same contents', async () => {
+      await build([
+        ['testaux', '1.2.0', extraRowsPath('testaux', '1.2.0')],
+        ['testclash', '22.0.0', extraRowsPath('testclash', '22.0.0')],
+      ])
+    })
+
+    for (const [version, section, field] of [
+      ['23.0.0', 'Sources', 'link'],
+      ['24.0.0', 'Prefixes', 'namespace'],
+      ['25.0.0', 'External annotations', 'iri'],
+    ]) {
+      it(`rejects a ${section} row that two libraries give different contents (testclash ${version})`, async () => {
+        const testaux = ['testaux', '1.2.0', extraRowsPath('testaux', '1.2.0')]
+        const testclash = ['testclash', version, extraRowsPath('testclash', version)]
+        for (const order of [
+          [testaux, testclash],
+          [testclash, testaux],
+        ]) {
+          try {
+            await build(order)
+            assert.fail(`the conflicting ${section} row was accepted`)
+          } catch (error) {
+            assert.strictEqual(error.issue?.internalCode, 'lazyPartneredSchemasConflictingRow', error.message)
+            assert.strictEqual(error.issue?.hedCode, 'SCHEMA_LOAD_FAILED', error.message)
+            assert.include(error.message, `${section} row`)
+            assert.include(error.message, field)
+          }
+        }
+      })
+    }
+
     it('merges a shared element that differs only in hedId', async () => {
       const schemas = await build([
         ['testconflict', '2.0.0', mergedPath('testconflict', '2.0.0')],

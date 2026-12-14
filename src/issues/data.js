@@ -517,6 +517,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`Lazy partnered schemas are incompatible because they share the entry "${'entryName'}". These schemas require different prefixes.`,
   },
+  lazyPartneredSchemasConflictingRow: {
+    hedCode: 'SCHEMA_LOAD_FAILED',
+    level: 'error',
+    message: issueMessageTemplate`Lazy partnered schemas are incompatible because the ${'section'} row "${'key'}" of library "${'library'}" has the same key as the row of library "${'otherLibrary'}" but different ${'fields'}. These schemas require different prefixes.`,
+  },
   lazyPartneredSchemasShareUnitInDifferentUnitClasses: {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
