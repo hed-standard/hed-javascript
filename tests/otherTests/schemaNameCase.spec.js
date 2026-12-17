@@ -333,6 +333,51 @@ describe('Schema names stored in one spelling at load', () => {
     assert.includeMembers(related, ['Move-face', 'Move-head'])
     assert.sameMembers(related, await relatedOf(testauxMergedPath))
   })
+
+  it('does not repeat a value that two attribute elements give', async () => {
+    // A single-valued attribute written twice with one value is still read as one value.
+    const unmergedText = fs.readFileSync(
+      'spec_tests/hed-tests/json_test_data/test_schemas/testaux/hedxml_unmerged/HED_testaux_1.0.0.xml',
+      'utf8',
+    )
+    const factor = '<name>conversionFactor</name>\n               <value>1.0</value>\n            </attribute>'
+    const units = '<value>auxunit</value>\n         </attribute>'
+    assert.include(unmergedText, factor)
+    assert.include(unmergedText, units)
+    const repeated = unmergedText
+      .replace(factor, `${factor}<attribute><name>ConversionFactor</name><value>1.0</value></attribute>`)
+      .replace(units, `${units}<attribute><name>defaultUnits</name><value>auxunit</value></attribute>`)
+    const schemas = await build([['testaux', '1.0.0', writeSchema('HED_testaux_1.0.0_repeated.xml', repeated)]])
+    const unitClass = schemas.getSchema('').entries.unitClasses.getEntry('auxUnits')
+    assert.deepStrictEqual(unitClass.getAttributeValues('defaultUnits'), ['auxunit'])
+    assert.strictEqual(unitClass.defaultUnit.name, 'auxunit')
+    assert.strictEqual(unitClass.units.get('auxunit').conversionFactor('auxunit'), 1)
+  })
+
+  it('does not repeat an inherited tag reference that a tag gives in other case', async () => {
+    // Two libraries declare one parent with relatedTag Event; one child writes it EVENT, the other Event. The
+    // children are the same declaration, so the libraries load together.
+    const library = (name, related) => `<?xml version="1.0" ?>
+<HED version="1.0.0" library="${name}" withStandard="8.5.0" unmerged="True">
+<prologue>Probe.</prologue>
+<schema>
+<node><name>Pr-parent</name><description>P.</description><attribute><name>relatedTag</name><value>Event</value></attribute>
+<node><name>Pr-child</name><description>C.</description><attribute><name>relatedTag</name><value>${related}</value></attribute></node>
+</node>
+</schema>
+<unitClassDefinitions/><unitModifierDefinitions/><valueClassDefinitions/><schemaAttributeDefinitions/><propertyDefinitions/>
+<epilogue>Probe.</epilogue>
+</HED>`
+    const pra = ['pra', '1.0.0', writeSchema('HED_pra_1.0.0.xml', library('pra', 'EVENT'))]
+    const prb = ['prb', '1.0.0', writeSchema('HED_prb_1.0.0.xml', library('prb', 'Event'))]
+    for (const entries of [[pra], [pra, prb], [prb, pra]]) {
+      const schemas = await build(entries)
+      const label = JSON.stringify(entries.map(([name]) => name))
+      const related = schemas.getSchema('').entries.tags.getEntry('pr-child').getAttributeValues('relatedTag')
+      assert.lengthOf(related, 1, label)
+      assert.strictEqual(related[0].toLowerCase(), 'event', label)
+    }
+  })
 })
 
 describe('Merge groups with merged and unmerged members', () => {

@@ -290,6 +290,12 @@ testSpecs`.
 - A standard schema file that writes a reserved tag in other case (`DELAY`)
   is loaded with the spelling of `reserved_tags.json`, so the checks of
   reserved tags find it.
+- A value that an element gives in two attribute elements of one name is kept
+  once, so a single-valued attribute such as `conversionFactor` or
+  `defaultUnits` written twice no longer gives an internal error when read.
+- An inherited tag, unit class or value class name that a tag already gives
+  in other case is not added again, so two libraries whose tags differ only
+  in that way load together.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`

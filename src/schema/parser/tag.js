@@ -5,6 +5,7 @@ import { getElementName } from '../xmlType'
 import { SchemaEntryParser, SchemaEntryWithAttributesParser } from './schemaEntry'
 import { RESERVED_TAG_NAMES } from '../knownNames'
 
+import SchemaEntryWithAttributes from '../entries/schemaEntryWithAttributes'
 import SchemaTag from '../entries/tag'
 import SchemaValueTag from '../entries/valueTag'
 
@@ -436,7 +437,12 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
         const parentKey = parentMap.get(key)
         const inherited = parentKey === undefined ? new Map() : valuesOf(parentKey)
         for (const attribute of attributes) {
-          const combined = [...new Set([...(own.get(attribute) ?? []), ...(inherited.get(attribute) ?? [])])]
+          // An inherited value already among the tag's own is not repeated, in any case for a name of an element.
+          const combined = SchemaEntryWithAttributes.appendValues(
+            attribute,
+            [...new Set(own.get(attribute) ?? [])],
+            inherited.get(attribute) ?? [],
+          )
           if (combined.length > 0) {
             values.set(attribute, combined)
           }
