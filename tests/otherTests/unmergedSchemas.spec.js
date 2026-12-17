@@ -316,10 +316,10 @@ describe('Unmerged partnered library schemas', () => {
     // Merged files of testaux 1.0.0 whose copy of the standard schema partner differs from 8.5.0: pmdesc in the
     // description of the tag Sensory-event, pmunit in that of the unit class accelerationUnits, pmattr in those of the
     // schema attribute takesValue and the property boolRange and in the conversionFactor of the unit second (1 for
-    // 1.0); pmsame is unchanged.
+    // 1.0), pmhash in a "#" child of the tag Event, without inLibrary; pmsame is unchanged.
     // Loading does not check compliance, and listing the partner has no effect, so each loads the same way alone,
     // with 8.5.0 listed in either order, and with another merged library.
-    for (const name of ['pmdesc', 'pmunit', 'pmattr']) {
+    for (const name of ['pmdesc', 'pmunit', 'pmattr', 'pmhash']) {
       it(`loads a merged file whose partner copy differs (${name}) with and without the partner listed`, async () => {
         const changed = [name, '1.0.0', `tests/schemaData/HED_${name}_1.0.0.xml`]
         const standard = ['', '8.5.0', '']

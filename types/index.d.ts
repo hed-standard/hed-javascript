@@ -587,7 +587,7 @@ export class SchemaEntryManager<T extends SchemaEntry> {
   /** The definitions managed by this entry manager */
   protected _definitions: Map<string, T>
 
-  constructor(definitions: Map<string, T>)
+  constructor(definitions: Map<string, T>, caseInsensitive?: boolean)
 
   /** A copy of the managed definition map */
   get definitions(): Map<string, T>

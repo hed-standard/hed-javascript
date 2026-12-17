@@ -509,7 +509,13 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
           continue
         }
         if (this.entryTypeMap.has(parentTagName) && !this.entryTypeMap.has(key)) {
-          // A "#" child added to a tag that an earlier schema declared without one.
+          // A "#" child that a merged library file's copy of the partner adds to a partner tag an earlier schema
+          // declared without one is part of that copy: the first copy is kept and they are not compared, as in
+          // addEntry. A "#" child that a library adds as its own is rejected.
+          const marked = [...valueAttributes.keys()].some((attribute) => attribute.name === 'inLibrary')
+          if (!marked && SchemaEntryParser._isPartnerEntry(this.entryTypeMap.get(parentTagName))) {
+            continue
+          }
           IssueError.generateAndThrow('lazyPartneredSchemasShareTag', { tag: name.replace('-#', '/#') })
         }
         this.schemaTags.set(

@@ -296,6 +296,12 @@ testSpecs`.
 - An inherited tag, unit class or value class name that a tag already gives
   in other case is not added again, so two libraries whose tags differ only
   in that way load together.
+- A "#" child that a merged library file's copy of its standard partner adds
+  to a partner tag, without `inLibrary`, is part of that copy: the first copy
+  is kept, so the file loads with its partner listed as it does alone. A "#"
+  child that a library adds as its own is still rejected.
+- The TypeScript declaration of the `SchemaEntryManager` constructor takes the
+  optional `caseInsensitive` argument.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`
