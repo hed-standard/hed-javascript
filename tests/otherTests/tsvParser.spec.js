@@ -452,6 +452,16 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
       assert.isEmpty(file.validate(hedSchemas))
     })
 
+    it('skips an onset missing from a sparse Map column as a row without a time', () => {
+      const onset = ['2.0']
+      onset[2] = '1.0'
+      const map = new Map([
+        ['onset', onset],
+        ['HED', ['Red', 'Blue', 'Green']],
+      ])
+      assert.deepEqual(describeIssues(validate(map, {})), [['ONSETS_UNORDERED', 'onsetsUnordered']])
+    })
+
     it('validates a name with an inner blank as before', () => {
       assert.isEmpty(validate('onset\tduration\ttrial type\n1.0\t0\tgo\n', { 'trial type': sidecar.trial }))
     })
