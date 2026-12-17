@@ -302,6 +302,10 @@ testSpecs`.
   child that a library adds as its own is still rejected.
 - The TypeScript declaration of the `SchemaEntryManager` constructor takes the
   optional `caseInsensitive` argument.
+- An onset is a number only when, with the spaces around it removed, it is a
+  `numericClass` value: the numbers of the BIDS number format. `0x10` and
+  `0b10` were read as 16 and 2 seconds; like `Infinity`, they now have no
+  time. A tab around an onset is no longer removed.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`
