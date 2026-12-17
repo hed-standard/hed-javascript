@@ -258,17 +258,30 @@ testSpecs`.
 
 ### Fixed
 
-- Two partnered library schemas in one merge group that give a row of an
-  extra section (Sources, Prefixes or External annotations) the same key but
-  different contents now fail to load with `lazyPartneredSchemasConflictingRow`
-  (SCHEMA_LOAD_FAILED; specification 3.1.2.4, Appendix B SCHEMA_LOAD_FAILED
-  e); before, the extra sections were not read. The key is `source`,
-  `prefix`, or `prefix` and `id`. Identical rows load, `inLibrary` is not
-  compared, and only rows a library contributes are compared: every row of
-  an unmerged file and the rows with `inLibrary`, in any capitalization, in a
-  merged file. A key repeated within one schema is a compliance error of that
-  schema, which loads: its first row is kept and compared with the other
-  libraries.
+- Rows of the extra sections (Sources, Prefixes and External annotations)
+  with the same key must have the same contents, in two partnered library
+  schemas of one merge group and in a library schema and its standard schema
+  partner, also when the library is loaded alone; other contents fail to
+  load with `lazyPartneredSchemasConflictingRow` (SCHEMA_LOAD_FAILED). The
+  key is `source`, `prefix`, or `prefix` and `id`, compared without
+  regard to case. Identical rows are kept once, as the partner's row when the
+  key is the partner's; `inLibrary` and the case of the key are not
+  compared. The rows a library contributes are every row of an unmerged file
+  and the rows with `inLibrary`, in any capitalization, in a merged file. A
+  key repeated within one schema is a compliance error of that schema, which
+  loads: each of its rows is compared with the partner and the other
+  libraries. Before, the extra sections were not read.
+- The library name in a version specification is compared without regard to
+  case: `Lang_1.1.0` loads `lang_1.1.0`, and `['lang_1.1.0', 'LANG_1.0.0']`
+  lists one library twice (`multipleVersionsOfSameLibrarySchema`). A schema
+  fetched from hed-schemas is read from its lowercase path.
+- A merged library file whose copy of an element of its standard schema
+  partner differs from the partner loads with the partner listed, in either
+  order, as it loads alone; the first copy is kept and the two are not
+  compared. Before, it failed with `lazyPartneredSchemasShareTag` or
+  `lazyPartneredSchemasShareEntry`.
+- `inLibrary` names every library that contributes a shared element, in
+  lowercase; before, only the first library was kept, as written.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`

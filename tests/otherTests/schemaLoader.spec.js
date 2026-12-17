@@ -93,6 +93,38 @@ describe('HedSchemaLoader', () => {
     expect(error.issue.parameters).toEqual({ schema: 'library "lang"', prefix: '' })
   })
 
+  it('compares library names in a version specification without regard to case', async () => {
+    // The library name in a version specification is case-insensitive: Lang_1.1.0 and lang_1.1.0 name one schema.
+    expect(new SchemaSpec('', '1.1.0', 'Lang').localName).toBe('HED_lang_1.1.0')
+    expect(new SchemaSpec('', '1.1.0', 'Lang').equivalent(new SchemaSpec('', '1.1.0', 'lang'))).toBe(true)
+    const schemas = await new HedSchemaLoader().buildSchemasFromVersion('LANG_1.1.0')
+    expect(schemas.baseSchema.entries.tags.hasEntry('language-item')).toBe(true)
+    for (const versions of [
+      ['lang_1.1.0', 'Lang_1.0.0'],
+      ['lang_1.1.0', 'LANG_1.1.0'],
+    ]) {
+      const error = (() => {
+        try {
+          SchemasSpec.parseVersionSpecs(versions)
+          return undefined
+        } catch (caught) {
+          return caught
+        }
+      })()
+      expect(error).toBeInstanceOf(IssueError)
+      expect(error.issue.internalCode).toBe('multipleVersionsOfSameLibrarySchema')
+    }
+  })
+
+  it('fetches a library named in other case from its lowercase path', async () => {
+    const xml = await config.getBundledSchema('HED8.4.0')
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, text: async () => xml })
+    await new HedSchemaLoader().loadSchema(new SchemaSpec('', '1.1.0', 'NotBundled'))
+    expect(fetchSpy.mock.calls[0][0]).toBe(
+      'https://raw.githubusercontent.com/hed-standard/hed-schemas/refs/heads/main/library_schemas/notbundled/hedxml/HED_notbundled_1.1.0.xml',
+    )
+  })
+
   it('reports a null specification as invalidSchemaSpecification', async () => {
     const error = await new HedSchemaLoader().loadSchema(null).catch((caught) => caught)
     expect(error).toBeInstanceOf(IssueError)

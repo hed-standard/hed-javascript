@@ -85,6 +85,17 @@ export class SchemaEntryParser {
   }
 
   /**
+   * The names of this entry type that the validator knows, in the spelling it uses (see {@link module:schema/knownNames}).
+   *
+   * A known name takes this spelling whatever case the schemas write it in, before the first-listed spelling applies.
+   *
+   * @returns {string[]}
+   */
+  static get codeSpellings() {
+    return []
+  }
+
+  /**
    * Constructor.
    *
    * @param {HedSchemaXMLCollection} xmlCollection A collection of XML data for a given prefix.
@@ -121,12 +132,32 @@ export class SchemaEntryParser {
     if (!this.constructor.keepsFirstListedSpelling) {
       return
     }
+    for (const name of this.constructor.codeSpellings) {
+      this._preferSpelling(name)
+    }
+    // The elements of the standard schema partner have the partner's spelling, not that of a merged library file's
+    // copy of it.
+    if (this.xmlCollection.standardSchema !== undefined) {
+      for (const name of this._definitionNames(this.xmlCollection.standardSchema)) {
+        this._preferSpelling(name)
+      }
+    }
     for (const schemaXml of this.xmlCollection.listedSchemas ?? this.xmlCollection) {
       for (const name of this._definitionNames(schemaXml)) {
-        if (!this._preferredSpellings.has(name.toLowerCase())) {
-          this._preferredSpellings.set(name.toLowerCase(), name)
-        }
+        this._preferSpelling(name)
       }
+    }
+  }
+
+  /**
+   * Record a spelling for a name unless one is already recorded.
+   *
+   * @param {string} name The name as written.
+   * @protected
+   */
+  _preferSpelling(name) {
+    if (!this._preferredSpellings.has(name.toLowerCase())) {
+      this._preferredSpellings.set(name.toLowerCase(), name)
     }
   }
 
@@ -201,13 +232,55 @@ export class SchemaEntryParser {
   addEntry(newEntryName, newEntry) {
     const storedName = this._storedName(newEntryName)
     if (this.entryTypeMap.has(storedName)) {
-      if (!newEntry.equivalent(this.entryTypeMap.get(storedName))) {
+      const existingEntry = this.entryTypeMap.get(storedName)
+      if (SchemaEntryParser._isPartnerEntry(newEntry) && SchemaEntryParser._isPartnerEntry(existingEntry)) {
+        // Both are the standard schema partner's element, one of them a merged library file's copy of it: the first
+        // is kept and they are not compared, since loading does not check that the copy is unchanged.
+        return
+      }
+      if (!newEntry.equivalent(existingEntry)) {
         IssueError.generateAndThrow('lazyPartneredSchemasShareEntry', { entryName: newEntryName })
       }
+      SchemaEntryParser._addContributors(existingEntry, newEntry)
     } else {
       this.entryTypeMap.set(newEntryName, newEntry)
       if (this.constructor.caseInsensitiveNames) {
         this._storedNames.set(newEntryName.toLowerCase(), newEntryName)
+      }
+    }
+  }
+
+  /**
+   * Whether an entry is an element of the standard schema partner: one without the inLibrary attribute.
+   *
+   * @param {Object} entry A schema entry.
+   * @returns {boolean} Whether the entry has attributes and inLibrary is not among them.
+   * @private
+   */
+  static _isPartnerEntry(entry) {
+    return typeof entry.hasAttribute === 'function' && !entry.hasAttribute('inLibrary')
+  }
+
+  /**
+   * Add the libraries that declare an element again to the inLibrary values of the entry kept for it.
+   *
+   * An element that several library schemas of a group declare equivalently is kept once; its inLibrary attribute
+   * names every library that contributes it.
+   *
+   * @param {Object} existingEntry The entry kept.
+   * @param {Object} newEntry An equivalent declaration of the same element.
+   * @protected
+   */
+  static _addContributors(existingEntry, newEntry) {
+    const kept = existingEntry.getAttributeValues?.('inLibrary')
+    const added = newEntry.getAttributeValues?.('inLibrary')
+    if (kept === undefined || added === undefined) {
+      return
+    }
+    for (const library of added) {
+      if (!kept.includes(library)) {
+        // The value array is shared by the entry's attribute maps, so it is extended in place.
+        kept.push(library)
       }
     }
   }
@@ -336,8 +409,12 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
         booleanAttributes.add(attribute)
         continue
       }
-      const values = tagAttribute.value.map((value) => value._)
-      valueAttributes.set(attribute, values)
+      // The values of inLibrary are library names, which are recorded in lowercase.
+      const values = tagAttribute.value.map((value) =>
+        attribute.name === 'inLibrary' ? String(value._).toLowerCase() : value._,
+      )
+      // An element may hold several <attribute> elements of one name, in any case; their values are combined.
+      valueAttributes.set(attribute, [...(valueAttributes.get(attribute) ?? []), ...values])
     }
 
     return [booleanAttributes, valueAttributes]
@@ -363,7 +440,7 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
     }
     for (const [name, valueAttributes] of valueAttributeDefinitions) {
       if (!isDeclared(name) && !valueAttributes.has(inLibrary)) {
-        valueAttributes.set(inLibrary, [library])
+        valueAttributes.set(inLibrary, [library.toLowerCase()])
       }
     }
   }

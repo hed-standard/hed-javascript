@@ -81,14 +81,14 @@ const inLibraryEntries = (schema) => {
   for (const manager of entryManagers) {
     for (const [name, entry] of schema.entries[manager]) {
       if (entry.hasAttribute?.('inLibrary')) {
-        found.push(`${manager}:${name}=${entry.getSingleAttributeValue('inLibrary')}`)
+        found.push(`${manager}:${name}=${entry.getAttributeValues('inLibrary').join(',')}`)
       }
     }
   }
   for (const [className, unitClass] of schema.entries.unitClasses) {
     for (const [name, unit] of unitClass.units) {
       if (unit.hasAttribute('inLibrary')) {
-        found.push(`units of ${className}:${name}=${unit.getSingleAttributeValue('inLibrary')}`)
+        found.push(`units of ${className}:${name}=${unit.getAttributeValues('inLibrary').join(',')}`)
       }
     }
   }
@@ -313,6 +313,56 @@ describe('Unmerged partnered library schemas', () => {
       })
     }
 
+    // Merged files of testaux 1.0.0 whose copy of the standard schema partner differs from 8.5.0: pmdesc in the
+    // description of the tag Sensory-event, pmunit in that of the unit class accelerationUnits; pmsame is unchanged.
+    // Loading does not check compliance, and listing the partner has no effect, so each loads the same way alone,
+    // with 8.5.0 listed in either order, and with another merged library.
+    for (const name of ['pmdesc', 'pmunit']) {
+      it(`loads a merged file whose partner copy differs (${name}) with and without the partner listed`, async () => {
+        const changed = [name, '1.0.0', `tests/schemaData/HED_${name}_1.0.0.xml`]
+        const standard = ['', '8.5.0', '']
+        const same = ['pmsame', '1.0.0', 'tests/schemaData/HED_pmsame_1.0.0.xml']
+        for (const specs of [[changed], [standard, changed], [changed, standard], [same, changed], [changed, same]]) {
+          const label = specs.map(([library, version]) => library || version).join(', ')
+          const schemas = await build(specs).catch((error) => assert.fail(`${label}: ${error.message}`))
+          const [, errors] = parseHedString('Sensory-event, Acceleration/3 m-per-s^2', schemas, false, false, true)
+          assert.isEmpty(errors, label)
+        }
+      })
+    }
+
+    it('records every library that contributes a shared element in inLibrary, in the order listed', async () => {
+      const testconflict = ['testconflict', '2.0.0', mergedPath('testconflict', '2.0.0')]
+      const testclash = ['testclash', '21.0.0', mergedPath('testclash', '21.0.0')]
+      for (const [order, expected] of [
+        [
+          [testconflict, testclash],
+          ['testconflict', 'testclash'],
+        ],
+        [
+          [testclash, testconflict],
+          ['testclash', 'testconflict'],
+        ],
+      ]) {
+        const schema = (await build(order)).baseSchema
+        assert.deepEqual(schema.entries.tags.getEntry('shared-item').getAttributeValues('inLibrary'), expected)
+      }
+    })
+
+    it('records inLibrary in lowercase', async () => {
+      // pmcase is a merged file whose inLibrary values are written PmCase.
+      const schema = (await build([['pmcase', '1.0.0', 'tests/schemaData/HED_pmcase_1.0.0.xml']])).baseSchema
+      const values = new Set()
+      for (const manager of entryManagers) {
+        for (const [, entry] of schema.entries[manager]) {
+          for (const value of entry.getAttributeValues?.('inLibrary') ?? []) {
+            values.add(value)
+          }
+        }
+      }
+      assert.deepEqual([...values], ['pmcase'])
+    })
+
     it('merges a shared element that differs only in hedId', async () => {
       const schemas = await build([
         ['testconflict', '2.0.0', mergedPath('testconflict', '2.0.0')],
@@ -357,17 +407,80 @@ describe('Unmerged partnered library schemas', () => {
         }
       })
 
-      it('keeps the first row of a key repeated within one schema and loads', () => {
+      // The standard schema partner 8.5.0 with its Sources row Original, or another link for it.
+      const partner = (link = 'https://www.hedtags.org') =>
+        parseSchemaXML(
+          '<HED version="8.5.0"><schema></schema><unitClassDefinitions/><unitModifierDefinitions/>' +
+            '<valueClassDefinitions/><schemaAttributeDefinitions/><propertyDefinitions/><schemaSources>' +
+            `<schemaSource><name>Original</name><link>${link}</link></schemaSource>` +
+            '</schemaSources></HED>',
+        )
+      // A merged library file with the partner's row Original and its own rows.
+      const merged = (name, ownRows, partnerFirst = true) => {
+        const partnerRow = ['Original', 'https://www.hedtags.org']
+        const own = ownRows.map(([source, link]) => [source, link, 'inLibrary'])
+        return library(name, false, partnerFirst ? [partnerRow, ...own] : [...own, partnerRow])
+      }
+
+      it('loads library rows that repeat a partner row with the same contents, in either form', () => {
+        for (const key of ['Original', 'ORIGINAL']) {
+          const unmerged = (name) => library(name, true, [[key, 'https://www.hedtags.org']])
+          const same = [[key, 'https://www.hedtags.org']]
+          assert.isUndefined(conflictCode([partner(), unmerged('a')]), `${key}: unmerged alone`)
+          assert.isUndefined(conflictCode([partner(), unmerged('a'), unmerged('b')]), `${key}: unmerged`)
+          assert.isUndefined(conflictCode([merged('a', same)]), `${key}: merged alone`)
+          assert.isUndefined(conflictCode([merged('a', same, false)]), `${key}: merged, library row first`)
+          assert.isUndefined(conflictCode([merged('a', same), merged('b', same)]), `${key}: merged`)
+          assert.isUndefined(conflictCode([merged('a', same), unmerged('b')]), `${key}: merged and unmerged`)
+        }
+      })
+
+      it('rejects library rows that repeat a partner key with other contents, alone or in a group', () => {
+        for (const key of ['Original', 'ORIGINAL']) {
+          const unmerged = (name) => library(name, true, [[key, `https://example.org/${name}`]])
+          const own = (name) => [[key, `https://example.org/${name}`]]
+          for (const [label, schemas] of [
+            ['unmerged alone', [partner(), unmerged('a')]],
+            ['unmerged', [partner(), unmerged('a'), unmerged('b')]],
+            ['merged alone', [merged('a', own('a'))]],
+            ['merged, library row first', [merged('a', own('a'), false)]],
+            ['merged', [merged('a', own('a')), merged('b', own('b'))]],
+            ['merged and unmerged', [merged('a', own('a')), unmerged('b')]],
+          ]) {
+            assert.strictEqual(conflictCode(schemas), 'lazyPartneredSchemasConflictingRow', `${key}: ${label}`)
+          }
+        }
+      })
+
+      it('compares keys without regard to case and does not report their case as a difference', () => {
+        const first = library('a', true, [['Shared', 'https://example.org/one']])
+        assert.isUndefined(conflictCode([first, library('b', true, [['SHARED', 'https://example.org/one']])]))
+        assert.strictEqual(
+          conflictCode([first, library('b', true, [['SHARED', 'https://example.org/two']])]),
+          'lazyPartneredSchemasConflictingRow',
+        )
+        try {
+          checkExtraRowConflicts([first, library('b', true, [['SHARED', 'https://example.org/two']])])
+        } catch (error) {
+          assert.include(error.message, 'different link')
+          assert.notInclude(error.message, 'different link, name')
+          assert.notInclude(error.message, 'different name')
+        }
+      })
+
+      it('compares every row of a key repeated within one schema with the other schemas, not with each other', () => {
         const repeated = library('a', true, [
           ['S', 'https://example.org/one'],
           ['S', 'https://example.org/two'],
         ])
         assert.isUndefined(conflictCode([repeated]))
-        assert.isUndefined(conflictCode([repeated, library('b', true, [['S', 'https://example.org/one']])]))
-        assert.strictEqual(
-          conflictCode([repeated, library('b', true, [['S', 'https://example.org/two']])]),
-          'lazyPartneredSchemasConflictingRow',
-        )
+        for (const link of ['https://example.org/one', 'https://example.org/two']) {
+          assert.strictEqual(
+            conflictCode([repeated, library('b', true, [['S', link]])]),
+            'lazyPartneredSchemasConflictingRow',
+            link,
+          )
+        }
       })
     })
   })

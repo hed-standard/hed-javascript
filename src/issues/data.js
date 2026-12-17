@@ -520,7 +520,7 @@ const issueData = {
   lazyPartneredSchemasConflictingRow: {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
-    message: issueMessageTemplate`Lazy partnered schemas are incompatible because the ${'section'} row "${'key'}" of library "${'library'}" has the same key as the row of library "${'otherLibrary'}" but different ${'fields'}. These schemas require different prefixes.`,
+    message: issueMessageTemplate`The ${'section'} row "${'key'}" of library "${'library'}" has the same key as the row of ${'other'} but different ${'fields'}. Rows of an extra section with the same key, compared without regard to case, must have the same contents.`,
   },
   lazyPartneredSchemasShareUnitInDifferentUnitClasses: {
     hedCode: 'SCHEMA_LOAD_FAILED',

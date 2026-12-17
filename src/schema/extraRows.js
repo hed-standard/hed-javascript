@@ -50,20 +50,91 @@ function hasInLibrary(row) {
 }
 
 /**
- * Check that two library schemas of a merge group do not give a row of an extra section different contents.
+ * The comparison key of a row: its key fields, compared without regard to case.
  *
- * A row is identified by its key; rows with the same key and the same contents are kept once, and the inLibrary mark
- * is not compared. Rows with the same key and other contents fail the load (HED specification 3.1.2.4, Appendix B
- * SCHEMA_LOAD_FAILED e). Only the rows a library contributes are compared: every row of an unmerged file, and the
- * rows with the inLibrary attribute of a merged file. A partner's rows are not compared. A key repeated within one
- * schema is a compliance error of that schema, which loads anyway (HED specification 3.1.2.4); only its first row
- * is compared with the other schemas.
+ * @param {Map<string, string>} fields The fields of the row.
+ * @param {string[]} keyFields The fields that make up the key of a row of its section.
+ * @returns {string} The comparison key.
+ */
+function rowKey(fields, keyFields) {
+  return JSON.stringify(keyFields.map((field) => (fields.get(field) ?? '').toLowerCase()))
+}
+
+/**
+ * The fields in which two rows with the same key differ. Key fields are compared without regard to case.
+ *
+ * @param {Map<string, string>} fields The fields of one row.
+ * @param {Map<string, string>} otherFields The fields of the other row.
+ * @param {string[]} keyFields The fields that make up the key of a row of their section.
+ * @returns {string[]} The names of the differing fields, sorted.
+ */
+function differentFields(fields, otherFields, keyFields) {
+  const fold = (field, value) => (keyFields.includes(field) ? value.toLowerCase() : value)
+  const allFields = new Set([...fields.keys(), ...otherFields.keys()])
+  return [...allFields]
+    .filter((field) => fold(field, fields.get(field) ?? '') !== fold(field, otherFields.get(field) ?? ''))
+    .toSorted()
+}
+
+/**
+ * Collect the rows of the standard schema partner of a merge group, by section and comparison key.
+ *
+ * The partner's rows are those of a listed or loaded standard schema; without one, the rows without the inLibrary
+ * attribute of the first merged library file, which holds a copy of its partner.
  *
  * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the merge group.
- * @throws {IssueError} If two libraries have a row with the same key and different contents.
+ * @returns {Map<string, Map<string, Map<string, string>>>} The fields of the partner's rows, by section name and key.
+ */
+function partnerRows(schemaXmls) {
+  const schemas = [...schemaXmls]
+  const partner =
+    schemas.find((schemaXml) => schemaXml.HED.$?.library === undefined) ??
+    schemas.find((schemaXml) => schemaXml.HED.$?.unmerged !== true && schemaXml.HED.$?.withStandard !== undefined)
+  const rows = new Map(extraSections.map(({ name }) => [name, new Map()]))
+  if (partner === undefined) {
+    return rows
+  }
+  const isStandard = partner.HED.$?.library === undefined
+  for (const { section, row: rowName, name, keyFields } of extraSections) {
+    for (const row of partner.HED[section]?.[rowName] ?? []) {
+      if (isStandard || !hasInLibrary(row)) {
+        const fields = rowFields(row)
+        const key = rowKey(fields, keyFields)
+        if (!rows.get(name).has(key)) {
+          rows.get(name).set(key, fields)
+        }
+      }
+    }
+  }
+  return rows
+}
+
+/**
+ * Check that rows of an extra section with the same key have the same contents.
+ *
+ * A row is identified by its key, compared without regard to case. Rows with the same key must have the same
+ * contents, in two library schemas of a merge group and in a library schema and its standard schema partner, also
+ * when the library is loaded alone; other contents fail the load (SCHEMA_LOAD_FAILED). Rows with the same contents
+ * are kept once, as the partner's row when the key is the partner's. The inLibrary mark is not compared, and neither
+ * is the case of a key. The rows a library contributes are every row of an unmerged file and the rows with the
+ * inLibrary attribute of a merged file. A key a library repeats within its own file is a compliance error of that
+ * file, which loads anyway: each of its rows is compared with the partner and the other libraries, never with each
+ * other.
+ *
+ * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the merge group.
+ * @throws {IssueError} If two rows with the same key have different contents.
  */
 export default function checkExtraRowConflicts(schemaXmls) {
-  const seen = new Map(extraSections.map(({ name }) => [name, new Map()]))
+  const partner = partnerRows(schemaXmls)
+  // Section name -> key -> [{ source, fields }]: the partner's row, then the rows of earlier libraries.
+  const seen = new Map(
+    extraSections.map(({ name }) => [
+      name,
+      new Map(
+        [...partner.get(name)].map(([key, fields]) => [key, [{ source: 'the standard schema partner', fields }]]),
+      ),
+    ]),
+  )
   for (const schemaXml of schemaXmls) {
     const library = schemaXml.HED.$?.library
     if (library === undefined) {
@@ -71,37 +142,30 @@ export default function checkExtraRowConflicts(schemaXmls) {
     }
     const unmerged = schemaXml.HED.$?.unmerged === true
     for (const { section, row: rowName, name, keyFields } of extraSections) {
-      const rows = schemaXml.HED[section]?.[rowName] ?? []
       const earlierRows = seen.get(name)
-      const keysHere = new Set()
-      for (const row of rows) {
+      const own = []
+      for (const row of schemaXml.HED[section]?.[rowName] ?? []) {
         if (!unmerged && !hasInLibrary(row)) {
           continue
         }
         const fields = rowFields(row)
-        const key = JSON.stringify(keyFields.map((field) => fields.get(field) ?? ''))
-        if (keysHere.has(key)) {
-          continue
+        const key = rowKey(fields, keyFields)
+        for (const earlier of earlierRows.get(key) ?? []) {
+          const differences = differentFields(fields, earlier.fields, keyFields)
+          if (differences.length > 0) {
+            IssueError.generateAndThrow('lazyPartneredSchemasConflictingRow', {
+              section: name,
+              key: keyFields.map((field) => fields.get(field) ?? '').join(' '),
+              library,
+              other: earlier.source,
+              fields: differences.join(', '),
+            })
+          }
         }
-        keysHere.add(key)
-        const earlier = earlierRows.get(key)
-        if (earlier === undefined) {
-          earlierRows.set(key, { library, fields })
-          continue
-        }
-        const allFields = new Set([...fields.keys(), ...earlier.fields.keys()])
-        const differences = [...allFields].filter(
-          (field) => (fields.get(field) ?? '') !== (earlier.fields.get(field) ?? ''),
-        )
-        if (differences.length > 0) {
-          IssueError.generateAndThrow('lazyPartneredSchemasConflictingRow', {
-            section: name,
-            key: keyFields.map((field) => fields.get(field) ?? '').join(' '),
-            library,
-            otherLibrary: earlier.library,
-            fields: differences.toSorted().join(', '),
-          })
-        }
+        own.push([key, fields])
+      }
+      for (const [key, fields] of own) {
+        earlierRows.set(key, [...(earlierRows.get(key) ?? []), { source: `library "${library}"`, fields }])
       }
     }
   }

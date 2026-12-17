@@ -1,6 +1,7 @@
 import { getDefinitionElements, SchemaDefinitionEntryParser } from './schemaEntry'
 import SchemaUnitClass from '../entries/unitClass'
 import SchemaUnit from '../entries/unit'
+import { UNIT_CLASS_NAMES } from '../knownNames'
 import { getElementName } from '../xmlType'
 
 import { IssueError } from '../../issues/issues'
@@ -14,6 +15,10 @@ import { IssueError } from '../../issues/issues'
 export default class UnitClassParser extends SchemaDefinitionEntryParser {
   static get caseInsensitiveNames() {
     return true
+  }
+
+  static get codeSpellings() {
+    return UNIT_CLASS_NAMES
   }
 
   /**

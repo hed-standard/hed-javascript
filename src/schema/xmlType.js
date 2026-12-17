@@ -42,6 +42,13 @@ export class HedSchemaXMLCollection {
   listedSchemas
 
   /**
+   * The XML data of the standard schema partner, which gives the spelling of the standard tags: the listed or loaded
+   * standard schema, else the bundled partner of a merged library file, else undefined.
+   * @type {Object|undefined}
+   */
+  standardSchema
+
+  /**
    * Constructor.
    *
    * @param {Object} baseSchema The XML data of the base schema.
@@ -50,13 +57,16 @@ export class HedSchemaXMLCollection {
    * @param {Object[]} [unmergedSchemas] The XML data of the unmerged schemas.
    * @param {Object[]} [listedSchemas] The XML data of the schemas in the order of the version specification;
    *     defaults to the parse order.
+   * @param {Object} [standardSchema] The XML data of the standard schema partner; defaults to the base schema when it
+   *     is a standard schema.
    */
-  constructor(baseSchema, standardVersion, mergedSchemas, unmergedSchemas, listedSchemas) {
+  constructor(baseSchema, standardVersion, mergedSchemas, unmergedSchemas, listedSchemas, standardSchema) {
     this.baseSchema = baseSchema
     this.standardVersion = standardVersion ?? ''
     this.mergedSchemas = mergedSchemas ?? []
     this.unmergedSchemas = unmergedSchemas ?? []
     this.listedSchemas = listedSchemas ?? [...this]
+    this.standardSchema = standardSchema ?? (baseSchema?.HED?.$?.library === undefined ? baseSchema : undefined)
   }
 
   /**
