@@ -268,6 +268,21 @@ describe('Schema names stored in one spelling at load', () => {
     assert.deepStrictEqual(errorCodes('(Delay/3 s)', schemas), ['TEMPORAL_TAG_ERROR'])
   })
 
+  it('gives a reserved tag respelled in a standard file the reserved spelling', async () => {
+    const standardText = fs.readFileSync('spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml', 'utf8')
+    const shouted = standardText
+      .replace('<name>Delay</name>', '<name>DELAY</name>')
+      .replace('<name>Definition</name>', '<name>DEFINITION</name>')
+    assert.include(shouted, '<name>DELAY</name>')
+    assert.include(shouted, '<name>DEFINITION</name>')
+    const schemas = await build([['', '8.5.0', writeSchema('HED8.5.0_reserved_case.xml', shouted)]])
+    const tags = schemas.getSchema('').entries.tags
+    assert.strictEqual(tags.getEntry('delay').name, 'Delay')
+    assert.strictEqual(tags.getEntry('definition').name, 'Definition')
+    assert.deepStrictEqual(errorCodes('(Delay/3 s)', schemas), ['TEMPORAL_TAG_ERROR'])
+    assert.deepStrictEqual(errorCodes('(Definition/MyDef, (Definition/Other))', schemas), ['DEFINITION_INVALID'])
+  })
+
   it('gives the standard elements of a merged copy and of a standard file the standard spelling', async () => {
     const standardText = fs.readFileSync('spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml', 'utf8')
     for (const [name, manager] of [

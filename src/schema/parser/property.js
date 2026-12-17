@@ -9,6 +9,13 @@ import { getElementDescription, getElementName } from '../xmlType'
  * A parser for schema properties.
  */
 export default class PropertyParser extends SchemaEntryParser {
+  /**
+   * The lower-cased names of the properties declared by a standard or merged file, which are the standard schema
+   * partner's.
+   * @type {Set<string>}
+   */
+  standardNames = new Set()
+
   static get caseInsensitiveNames() {
     return true
   }
@@ -24,6 +31,7 @@ export default class PropertyParser extends SchemaEntryParser {
    * @protected
    */
   _parseSchema(schemaXml) {
+    const unmerged = schemaXml.HED.$?.unmerged === true
     const namesHere = new Set()
     for (const definition of getDefinitionElements(schemaXml.HED, 'property')) {
       const propertyName = getElementName(definition)
@@ -33,6 +41,14 @@ export default class PropertyParser extends SchemaEntryParser {
         continue
       }
       namesHere.add(propertyName.toLowerCase())
+      if (!unmerged) {
+        if (this.standardNames.has(propertyName.toLowerCase())) {
+          // Another copy of a property of the standard schema partner, in a merged library file: the first is kept and
+          // they are not compared, since loading does not check that the copy is unchanged.
+          continue
+        }
+        this.standardNames.add(propertyName.toLowerCase())
+      }
       const propertyDescription = getElementDescription(definition)
       const entryName = this._preferredName(propertyName)
       this.addEntry(entryName, new SchemaProperty(entryName, propertyDescription))

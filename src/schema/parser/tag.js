@@ -64,23 +64,23 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
   /**
    * Collect the spelling of each tag name.
    *
-   * The tags of the standard schema take the spelling of the standard partner's own file:
-   * a merged library file's copy of the standard is not a source of spellings. Without the partner, the reserved tags
-   * take the spelling of reserved_tags.json, which is that of every standard schema. A tag that libraries contribute
-   * takes the spelling of the first listed schema that declares it.
+   * The reserved tags take the spelling of reserved_tags.json, which is that of every standard schema, even when a
+   * supplied standard schema file writes one in other case: the checks of reserved tags compare exact names. The
+   * other tags of the standard schema take the spelling of the standard partner's own file: a merged library file's
+   * copy of the standard is not a source of spellings. A tag that libraries contribute takes the spelling of the
+   * first listed schema that declares it.
    *
    * @protected
    */
   _collectPreferredSpellings() {
+    for (const name of RESERVED_TAG_NAMES) {
+      this._preferSpelling(name)
+      this._preferSpelling(name + '-#')
+    }
     const standard = this.xmlCollection.standardSchema
     if (standard !== undefined) {
       for (const name of this._definitionNames(standard)) {
         this._preferSpelling(name)
-      }
-    } else {
-      for (const name of RESERVED_TAG_NAMES) {
-        this._preferSpelling(name)
-        this._preferSpelling(name + '-#')
       }
     }
     const listed = this.xmlCollection.listedSchemas ?? [...this.xmlCollection]

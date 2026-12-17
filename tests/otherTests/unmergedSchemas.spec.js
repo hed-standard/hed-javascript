@@ -314,10 +314,12 @@ describe('Unmerged partnered library schemas', () => {
     }
 
     // Merged files of testaux 1.0.0 whose copy of the standard schema partner differs from 8.5.0: pmdesc in the
-    // description of the tag Sensory-event, pmunit in that of the unit class accelerationUnits; pmsame is unchanged.
+    // description of the tag Sensory-event, pmunit in that of the unit class accelerationUnits, pmattr in those of the
+    // schema attribute takesValue and the property boolRange and in the conversionFactor of the unit second (1 for
+    // 1.0); pmsame is unchanged.
     // Loading does not check compliance, and listing the partner has no effect, so each loads the same way alone,
     // with 8.5.0 listed in either order, and with another merged library.
-    for (const name of ['pmdesc', 'pmunit']) {
+    for (const name of ['pmdesc', 'pmunit', 'pmattr']) {
       it(`loads a merged file whose partner copy differs (${name}) with and without the partner listed`, async () => {
         const changed = [name, '1.0.0', `tests/schemaData/HED_${name}_1.0.0.xml`]
         const standard = ['', '8.5.0', '']
@@ -346,6 +348,44 @@ describe('Unmerged partnered library schemas', () => {
       ]) {
         const schema = (await build(order)).baseSchema
         assert.deepEqual(schema.entries.tags.getEntry('shared-item').getAttributeValues('inLibrary'), expected)
+      }
+    })
+
+    it('records the contributors in the order listed when merged and unmerged files are mixed', async () => {
+      // Merged files are parsed before unmerged ones, whatever the listing order.
+      const testconflict = ['testconflict', '2.0.0', unmergedPath('testconflict', '2.0.0')]
+      const testclash = ['testclash', '21.0.0', mergedPath('testclash', '21.0.0')]
+      for (const order of [
+        [testconflict, testclash],
+        [testclash, testconflict],
+      ]) {
+        const schema = (await build(order)).baseSchema
+        assert.deepEqual(
+          schema.entries.tags.getEntry('shared-item').getAttributeValues('inLibrary'),
+          order.map(([library]) => library),
+        )
+      }
+    })
+
+    it('records every unmerged library that declares a shared unit class or unit in inLibrary', async () => {
+      // testclash 15.0.0 declares testaux's unit class auxUnits and its units again, and adds smallauxunit.
+      for (const unmerged of [false, true]) {
+        const path = unmerged ? unmergedPath : mergedPath
+        const schema = (
+          await build([
+            ['testaux', '1.0.0', path('testaux', '1.0.0')],
+            ['testclash', '15.0.0', path('testclash', '15.0.0')],
+          ])
+        ).baseSchema
+        const unitClass = schema.entries.unitClasses.getEntry('auxUnits')
+        const label = unmerged ? 'unmerged' : 'merged'
+        assert.deepEqual(unitClass.getAttributeValues('inLibrary'), ['testaux', 'testclash'], label)
+        assert.deepEqual(
+          unitClass.units.get('auxunit').getAttributeValues('inLibrary'),
+          ['testaux', 'testclash'],
+          label,
+        )
+        assert.deepEqual(unitClass.units.get('smallauxunit').getAttributeValues('inLibrary'), ['testclash'], label)
       }
     })
 

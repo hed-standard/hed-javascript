@@ -281,7 +281,15 @@ testSpecs`.
   compared. Before, it failed with `lazyPartneredSchemasShareTag` or
   `lazyPartneredSchemasShareEntry`.
 - `inLibrary` names every library that contributes a shared element, in
-  lowercase; before, only the first library was kept, as written.
+  lowercase and in the order of the version specification; before, only the
+  first library was kept, as written. Two unmerged libraries that declare the
+  same unit class or unit are both named.
+- A merged library file whose copy of a schema attribute, schema property or
+  unit of its standard schema partner differs from the partner loads with the
+  partner listed, as it does for tags and unit classes.
+- A standard schema file that writes a reserved tag in other case (`DELAY`)
+  is loaded with the spelling of `reserved_tags.json`, so the checks of
+  reserved tags find it.
 - Unit class, value class, schema attribute and schema property names are
   compared without regard to case, where they are defined and where they are
   used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`
