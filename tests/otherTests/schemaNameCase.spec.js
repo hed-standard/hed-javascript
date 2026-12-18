@@ -476,7 +476,17 @@ describe('Merge invariants', () => {
   // Two libraries that declare the same things load together exactly when one of them loads alone, in either listing
   // order and in either file form, and the merged result holds every declared tag at its declared path.
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-merge-invariants-'))
-  const standardText = fs.readFileSync('src/data/schemas/HED8.5.0.xml', 'utf8')
+  // A small standard schema, listed in every build: HED 8.5.0 with its tags cut down to Event, the only standard tag
+  // the probes use. Every other section is kept. Parsing the 8.5.0 tags took most of the time of each build.
+  const standardText = fs
+    .readFileSync('src/data/schemas/HED8.5.0.xml', 'utf8')
+    .replace(
+      /<schema>[\s\S]*<\/schema>/,
+      '<schema><node><name>Event</name><description>Event.</description></node></schema>',
+    )
+  const standardPath = path.join(directory, 'standard', 'HED8.5.0.xml')
+  fs.mkdirSync(path.dirname(standardPath), { recursive: true })
+  fs.writeFileSync(standardPath, standardText)
   afterAll(() => {
     fs.rmSync(directory, { recursive: true, force: true })
   })
@@ -567,7 +577,7 @@ describe('Merge invariants', () => {
     (declaration.sources ? `<schemaSources>${declaration.sources('')}</schemaSources>` : '') +
     '</HED>\n'
 
-  // The merged form: a copy of the bundled 8.5.0 with the library's declarations, marked, added to each section.
+  // The merged form: a copy of the small standard with the library's declarations, marked, added to each section.
   const mergedText = (library, declaration) => {
     let text = standardText.replace(/<HED [^>]*>/, `<HED version="1.0.0" library="${library}" withStandard="8.5.0">`)
     const add = (closing, content) => {
@@ -583,7 +593,7 @@ describe('Merge invariants', () => {
 
   const tryBuild = async (entries) => {
     try {
-      return { schemas: await build(entries) }
+      return { schemas: await build([['', '8.5.0', standardPath], ...entries]) }
     } catch (error) {
       return { code: error.issue?.internalCode ?? String(error) }
     }
