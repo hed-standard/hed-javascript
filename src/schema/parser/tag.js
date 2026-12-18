@@ -483,6 +483,8 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
     parentMap,
   ) {
     this.schemaTags = new Map()
+    // The tags not kept: a "#" that is skipped and every tag below it.
+    const discarded = new Set()
 
     for (const [name, valueAttributes] of valueAttributeDefinitions) {
       const key = lc(name)
@@ -492,6 +494,12 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
       const valueClasses = tagValueClassDefinitions.get(name) ?? []
       const parentTagName = parentMap.get(key)
       const isValueTag = name.endsWith('-#')
+      if (parentTagName !== undefined && discarded.has(parentTagName)) {
+        // A descendant of a "#" that is not kept is not kept either: a "#" has no children, a compliance error
+        // of the schema, which loads anyway, and the descendant must not become a top-level tag.
+        discarded.add(key)
+        continue
+      }
       // A tag written with different capitalization in two schemas takes the spelling of the first listed one
       // (specification 3.1.2.4).
       const entryName = this._preferredName(name)
@@ -504,8 +512,9 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
 
       if (isValueTag) {
         if (parentTag === undefined) {
-          // A "#" at the top level is a compliance error of the schema, which loads anyway (specification 3.1.2.4):
-          // it has no tag to take a value for, so it is skipped.
+          // A "#" at the top level is a compliance error of the schema, which loads anyway: it has no tag to take a
+          // value for, so it is skipped.
+          discarded.add(key)
           continue
         }
         if (this.entryTypeMap.has(parentTagName) && !this.entryTypeMap.has(key)) {
@@ -514,6 +523,7 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
           // addEntry. A "#" child that a library adds as its own is rejected.
           const marked = [...valueAttributes.keys()].some((attribute) => attribute.name === 'inLibrary')
           if (!marked && SchemaEntryParser._isPartnerEntry(this.entryTypeMap.get(parentTagName))) {
+            discarded.add(key)
             continue
           }
           IssueError.generateAndThrow('lazyPartneredSchemasShareTag', { tag: name.replace('-#', '/#') })

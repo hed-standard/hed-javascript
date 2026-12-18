@@ -134,8 +134,10 @@ export default class AbstractHedSchemaLoader {
 
     const standardSchema = standardSchemas?.[0]
 
-    // The base is the listed standard schema, else the first merged library (a merged file contains its partner).
-    let baseSchemaXml = standardSchema ?? mergedLibrarySchemas.shift()
+    // The base is the first merged library file, wherever it and the standard schema are listed: a merged file
+    // contains its own copy of the partner, which is used even when the standard schema is listed too. Without a
+    // merged file, the base is the listed standard schema, else the partner loaded below.
+    let baseSchemaXml = mergedLibrarySchemas.shift() ?? standardSchema
     // The schemas in the order of the version specification, which decides the spelling of a name written with
     // different capitalization (specification 3.1.2.4); a partner the loader adds comes first.
     let listedSchemaXmls = xmlData

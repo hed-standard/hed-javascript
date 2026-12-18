@@ -10,7 +10,8 @@
  */
 export class HedSchemaXMLCollection {
   /**
-   * The XML data of the base schema: the standard schema when one is listed, else the first merged library.
+   * The XML data of the base schema: the first merged library, even when a standard schema is listed, else the listed
+   * or loaded standard schema.
    * @type {Object}
    */
   baseSchema
