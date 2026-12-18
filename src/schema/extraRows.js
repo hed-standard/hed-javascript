@@ -79,8 +79,9 @@ function differentFields(fields, otherFields, keyFields) {
 /**
  * Collect the rows of the standard schema partner of a merge group, by section and comparison key.
  *
- * The partner's rows are those of a listed or loaded standard schema; without one, the rows without the inLibrary
- * attribute of the first merged library file, which holds a copy of its partner.
+ * The partner's rows are those of the base of the group: the rows without the inLibrary attribute of the first
+ * merged library file, which holds a copy of its partner, else those of the listed or loaded standard schema. A
+ * listed standard schema is not among the schemas when a merged library file is the base.
  *
  * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the merge group.
  * @returns {Map<string, Map<string, Map<string, string>>>} The fields of the partner's rows, by section name and key.

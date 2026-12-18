@@ -300,6 +300,13 @@ testSpecs`.
   to a partner tag, without `inLibrary`, is part of that copy: the first copy
   is kept, so the file loads with its partner listed as it does alone. A "#"
   child that a library adds as its own is still rejected.
+- A merged library file's own copy of its standard partner is used whether or
+  not the standard schema is also listed, in either order, as in hed-python.
+  The listed standard schema was used instead, so a file whose copy differs
+  from it loaded differently when the standard was listed: with a copy that
+  gives `Event` a "#" child, `Event/5` was TAG_EXTENSION_INVALID. When the
+  first copy is kept and a later copy's "#" child is discarded, the tags
+  below that "#" are discarded with it instead of becoming top-level tags.
 - The TypeScript declaration of the `SchemaEntryManager` constructor takes the
   optional `caseInsensitive` argument.
 - An onset is a number only when, with the spaces around it removed, it is a

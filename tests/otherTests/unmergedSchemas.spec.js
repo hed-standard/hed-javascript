@@ -317,8 +317,9 @@ describe('Unmerged partnered library schemas', () => {
     // description of the tag Sensory-event, pmunit in that of the unit class accelerationUnits, pmattr in those of the
     // schema attribute takesValue and the property boolRange and in the conversionFactor of the unit second (1 for
     // 1.0), pmhash in a "#" child of the tag Event, without inLibrary; pmsame is unchanged.
-    // Loading does not check compliance, and listing the partner has no effect, so each loads the same way alone,
-    // with 8.5.0 listed in either order, and with another merged library.
+    // Loading does not check compliance. A merged file's own copy of the partner is used whether or not 8.5.0 is listed,
+    // so each loads the same way alone and with 8.5.0 listed in either order; with another merged library listed first,
+    // the copy of that library is used.
     for (const name of ['pmdesc', 'pmunit', 'pmattr', 'pmhash']) {
       it(`loads a merged file whose partner copy differs (${name}) with and without the partner listed`, async () => {
         const changed = [name, '1.0.0', `tests/schemaData/HED_${name}_1.0.0.xml`]
@@ -332,6 +333,34 @@ describe('Unmerged partnered library schemas', () => {
         }
       })
     }
+
+    it("uses a merged file's copy of the partner whether or not the standard schema is listed", async () => {
+      const changed = ['pmhash', '1.0.0', 'tests/schemaData/HED_pmhash_1.0.0.xml']
+      const standard = ['', '8.5.0', '']
+      for (const specs of [[changed], [standard, changed], [changed, standard]]) {
+        const label = specs.map(([library, version]) => library || version).join(', ')
+        const schemas = await build(specs)
+        const [, errors] = parseHedString('Event/5', schemas, false, false, true)
+        assert.isEmpty(errors, label)
+      }
+    })
+
+    // pmhashchild is pmhash with a child under the "#" its partner copy adds to Event. A "#" has no children, a
+    // compliance error of the schema, which loads anyway. The copy's "#" and its child are kept when the file is the
+    // base, with or without 8.5.0 listed. When a merged library listed earlier is the base, its Event is kept: the
+    // copy's "#" is discarded, and its child with it, so the child does not become a top-level tag.
+    it('discards the children of a partner copy "#" that is not kept', async () => {
+      const changed = ['pmhashchild', '1.0.0', 'tests/schemaData/HED_pmhashchild_1.0.0.xml']
+      const standard = ['', '8.5.0', '']
+      const same = ['pmsame', '1.0.0', 'tests/schemaData/HED_pmsame_1.0.0.xml']
+      for (const specs of [[changed], [standard, changed], [changed, standard]]) {
+        const label = specs.map(([library, version]) => library || version).join(', ')
+        const schemas = await build(specs)
+        assert.strictEqual(schemas.baseSchema.entries.tags.getEntry('hash-child')?.parent?.name, 'Event-#', label)
+      }
+      const schemas = await build([same, changed])
+      assert.isUndefined(schemas.baseSchema.entries.tags.getEntry('hash-child'))
+    })
 
     it('records every library that contributes a shared element in inLibrary, in the order listed', async () => {
       const testconflict = ['testconflict', '2.0.0', mergedPath('testconflict', '2.0.0')]
