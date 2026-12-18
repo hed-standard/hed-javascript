@@ -7,7 +7,7 @@
          <description>A tag that takes a value with units of the auxUnits unit class.</description>
          <attribute>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </attribute>
          <node>
             <name>#</name>
@@ -21,7 +21,7 @@
             </attribute>
             <attribute>
                <name>inLibrary</name>
-               <value>pmhash</value>
+               <value>pmhashchild</value>
             </attribute>
          </node>
       </node>
@@ -30,7 +30,7 @@
          <description>A tag that takes a value of the auxClass value class.</description>
          <attribute>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </attribute>
          <node>
             <name>#</name>
@@ -44,7 +44,7 @@
             </attribute>
             <attribute>
                <name>inLibrary</name>
-               <value>pmhash</value>
+               <value>pmhashchild</value>
             </attribute>
          </node>
       </node>
@@ -12913,7 +12913,7 @@
          </attribute>
          <attribute>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </attribute>
          <unit>
             <name>auxunit</name>
@@ -12924,7 +12924,7 @@
             </attribute>
             <attribute>
                <name>inLibrary</name>
-               <value>pmhash</value>
+               <value>pmhashchild</value>
             </attribute>
          </unit>
          <unit>
@@ -12936,7 +12936,7 @@
             </attribute>
             <attribute>
                <name>inLibrary</name>
-               <value>pmhash</value>
+               <value>pmhashchild</value>
             </attribute>
          </unit>
       </unitClassDefinition>
@@ -13554,7 +13554,7 @@
          </attribute>
          <attribute>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </attribute>
       </unitModifierDefinition>
    </unitModifierDefinitions>
@@ -13646,7 +13646,7 @@
          </attribute>
          <attribute>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </attribute>
       </valueClassDefinition>
    </valueClassDefinitions>
@@ -14037,7 +14037,7 @@
          </property>
          <property>
             <name>inLibrary</name>
-            <value>pmhash</value>
+            <value>pmhashchild</value>
          </property>
       </schemaAttributeDefinition>
    </schemaAttributeDefinitions>
