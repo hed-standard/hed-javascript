@@ -347,7 +347,7 @@ describe('HED schemas', () => {
         const schemas = await buildSchemasFromVersion(versionString)
 
         assert.isNotNull(schemas, 'Schemas should not be null')
-        // The listed standard schema is the base of the merge group; the library's tags are merged into it.
+        // The listed standard schema is the base of the namespace group; the library's tags are merged into it.
         assert.strictEqual(schemas.baseSchema.library, '')
         assert.strictEqual(schemas.baseSchema.version, '8.4.0')
         assert.strictEqual(schemas.baseSchema.withStandard, '8.4.0')
@@ -576,7 +576,7 @@ describe('HED schemas', () => {
       assert.deepStrictEqual(issueCodes(groupErrors), ['TAG_EXPRESSION_REPEATED'])
     })
 
-    it('entries whose namespaces differ only in case are one merge group', async () => {
+    it('entries whose namespaces differ only in case are one namespace group', async () => {
       const schemas = await buildSchemasFromVersion('ts:8.4.0, TS:lang_1.1.0')
       assert.deepStrictEqual(Array.from(schemas.schemas.keys()), ['ts'])
       const [, errors] = parseStandaloneString('TS:Red, ts:Arabic', schemas)

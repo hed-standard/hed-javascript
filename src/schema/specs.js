@@ -219,12 +219,12 @@ export class SchemasSpec {
   /**
    * Add a schema to this specification.
    *
-   * A schema name (a library name, or the standard schema) may appear only once in a merge group, whatever the
+   * A schema name (a library name, or the standard schema) may appear only once in a namespace group, whatever the
    * versions (specification 3.1.2.4). A specification with a local path is not checked here: its name is known only
    * once its file is read, and the loader checks it then.
    *
    * Namespace names are case-insensitive (specification 3.1.1), so the schema is filed under its prefix in lower
-   * case: `ts:8.5.0` and `TS:lang_1.2.0` are one merge group.
+   * case: `ts:8.5.0` and `TS:lang_1.2.0` are one namespace group.
    *
    * @param {SchemaSpec} schemaSpec A schema specification.
    * @returns {SchemasSpec} This object.

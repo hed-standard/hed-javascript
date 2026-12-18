@@ -90,7 +90,7 @@ export default class SchemaTag extends SchemaEntryWithAttributes {
   /**
    * Set the tag's value-taking child tag.
    *
-   * A value tag registers itself here from its constructor. When several schemas of a merge group declare the same
+   * A value tag registers itself here from its constructor. When several schemas of a namespace group declare the same
    * tag, the first registered value tag is kept and a later equivalent one is ignored; a different one is an error.
    *
    * @param {SchemaValueTag} newValueTag The new value-taking child tag.

@@ -126,7 +126,7 @@ export default class AttributeParser extends SchemaEntryParser {
   }
 
   /**
-   * Whether the standard schema version of the merge group makes an attribute inherited without saying so.
+   * Whether the standard schema version of the namespace group makes an attribute inherited without saying so.
    *
    * @param {string} attributeName The name of the attribute being parsed.
    * @returns {boolean} Whether the attribute is inherited by the version rule.

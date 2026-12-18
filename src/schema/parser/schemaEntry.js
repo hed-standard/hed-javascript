@@ -1,6 +1,6 @@
 /** This module holds the abstract parsers for populating a schema from XML.
  *
- * The schemas of a merge group are merged while they are parsed: each entry-type parser runs over every schema of
+ * The schemas of a namespace group are merged while they are parsed: each entry-type parser runs over every schema of
  * the group's {@link HedSchemaXMLCollection} and writes into one map. An element declared by more than one schema is
  * kept once; a later declaration is accepted only if it is equivalent to the first (specification 3.1.2.4).
  *
@@ -32,7 +32,7 @@ export function getDefinitionElements(rootElement, category) {
 }
 
 /**
- * A parser for a specific {@link SchemaEntry} subtype, run over every schema of a merge group.
+ * A parser for a specific {@link SchemaEntry} subtype, run over every schema of a namespace group.
  *
  * @template T
  * @abstract
@@ -111,7 +111,7 @@ export class SchemaEntryParser {
   /**
    * The name under which a new entry of this name is built.
    *
-   * For a case-insensitive entry type, a name written with different capitalization in two schemas of a merge group
+   * For a case-insensitive entry type, a name written with different capitalization in two schemas of a namespace group
    * takes the spelling of the first schema in the version specification that declares it (HED specification
    * 3.1.2.4). The schemas are parsed in another order (the base schema, then the merged and then the unmerged
    * libraries), so the spellings are collected from the listed order before parsing.

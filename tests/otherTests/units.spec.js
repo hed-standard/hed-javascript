@@ -75,7 +75,7 @@ describe('Unit expansion and conversion', () => {
     })
   })
 
-  describe('Units of a merge group', () => {
+  describe('Units of a namespace group', () => {
     let mergedSchemas
 
     beforeAll(async () => {

@@ -3,7 +3,7 @@
  */
 
 /**
- * The parsed XML of every schema in one merge group (namespace), in parse order.
+ * The parsed XML of every schema in one namespace group, in parse order.
  *
  * The schemas are merged while they are parsed: every entry-type parser runs over the whole collection and writes
  * into one map, so the merged schema is built once and never copied.

@@ -31,12 +31,12 @@ const minimalSchema = (nodes, attributeNames = ['rooted']) => `<?xml version="1.
 </HED>`
 
 /**
- * Parse an XML string as a one-schema merge group.
+ * Parse an XML string as a one-schema namespace group.
  */
 const parseSchema = (xml) => new SchemaParser(new HedSchemaXMLCollection(parseSchemaXML(xml), '8.4.0')).parse()
 
 /**
- * Parse an XML string as a one-schema merge group and return the thrown issue's code, or null.
+ * Parse an XML string as a one-schema namespace group and return the thrown issue's code, or null.
  */
 const parseError = (xml) => {
   try {

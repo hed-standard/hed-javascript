@@ -31,7 +31,7 @@ const partneredLibraries = [
 const entryManagers = ['properties', 'attributes', 'valueClasses', 'unitClasses', 'unitModifiers', 'tags']
 
 /**
- * Build the schemas of one merge group from [library, version, path] triples ('' library for a standard schema).
+ * Build the schemas of one namespace group from [library, version, path] triples ('' library for a standard schema).
  */
 const build = (specs) => {
   const schemasSpec = new SchemasSpec()
@@ -121,7 +121,7 @@ describe('Unmerged partnered library schemas', () => {
     })
   })
 
-  describe('in a merge group', () => {
+  describe('in a namespace group', () => {
     it('with its standard partner listed gives the same schema', async () => {
       const merged = (await build([['testminimal', '2.1.0', mergedPath('testminimal', '2.1.0')]])).baseSchema
       const listed = (
@@ -249,7 +249,7 @@ describe('Unmerged partnered library schemas', () => {
     })
   })
 
-  // Element compatibility in a merge group (specification 3.1.2.4), with the hed-tests test schemas testclash 20.0.0
+  // Element compatibility in a namespace group, with the hed-tests test schemas testclash 20.0.0
   // and 21.0.0.
   describe('element compatibility', () => {
     it('rejects a unit that two libraries list in different unit classes', async () => {

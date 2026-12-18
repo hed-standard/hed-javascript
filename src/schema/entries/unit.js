@@ -68,7 +68,7 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
    * @param {Set<SchemaAttribute>} booleanAttributes This unit's boolean attributes.
    * @param {Map<SchemaAttribute, string[]>} valueAttributes This unit's key-value attributes.
    * @param {SchemaEntryManager<SchemaUnitModifier>} unitModifiers The collection of unit modifiers (of every schema
-   *     in the merge group, since units are built after the unit modifiers have been merged).
+   *     in the namespace group, since units are built after the unit modifiers have been merged).
    */
   constructor(name, description, booleanAttributes, valueAttributes, unitModifiers) {
     super(name, description, booleanAttributes, valueAttributes)

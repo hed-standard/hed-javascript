@@ -19,7 +19,7 @@ import SchemaUnit from '../../src/schema/entries/unit'
 
 // Tag, unit class, value class, schema attribute and schema property names are case-insensitive, both where the name
 // is defined and where it is used; unit and unit modifier names are case-sensitive (HED specification 3.1.5). A
-// case-insensitive name written with different capitalization in two schemas of a merge group names one element, and
+// case-insensitive name written with different capitalization in two schemas of a namespace group names one element, and
 // the merged result uses the spelling of the first schema in the version specification that declares it (HED
 // specification 3.1.2.4).
 //
@@ -90,7 +90,7 @@ describe('Case-insensitive schema names', () => {
     })
   })
 
-  describe('in a merge group', () => {
+  describe('in a namespace group', () => {
     const testaux = ['testaux', '1.0.0', testauxPath]
     const testclash = ['testclash', '26.0.0', testclashPath]
 
@@ -380,7 +380,7 @@ describe('Schema names stored in one spelling at load', () => {
   })
 })
 
-describe('Merge groups with merged and unmerged members', () => {
+describe('Namespace groups with merged and unmerged members', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-merge-case-'))
   const writeSchema = (name, text) => {
     const filePath = path.join(directory, name)

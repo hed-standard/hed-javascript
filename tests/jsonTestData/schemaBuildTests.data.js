@@ -49,7 +49,7 @@ export const schemaSpecTestData = [
     tests: [
       {
         testname: 'two-versions-of-one-library',
-        explanation: 'Version  ["testlib_2.0.0", "testlib_3.0.0"] lists one library twice in a merge group',
+        explanation: 'Version  ["testlib_2.0.0", "testlib_3.0.0"] lists one library twice in a namespace group',
         schemaVersion: { Name: 'TwoVersions', HEDVersion: ['testlib_2.0.0', 'testlib_3.0.0'] },
         schemaError: new IssueError(
           generateIssue('multipleVersionsOfSameLibrarySchema', { schema: 'library "testlib"', prefix: '' }),
@@ -57,7 +57,7 @@ export const schemaSpecTestData = [
       },
       {
         testname: 'two-versions-of-one-library-with-conflicting-tags',
-        explanation: 'Version  ["testlib_2.0.0", "testlib_2.1.0"] lists one library twice in a merge group',
+        explanation: 'Version  ["testlib_2.0.0", "testlib_2.1.0"] lists one library twice in a namespace group',
         schemaVersion: { Name: 'Lazy', HEDVersion: ['testlib_2.0.0', 'testlib_2.1.0'] },
         schemaError: new IssueError(
           generateIssue('multipleVersionsOfSameLibrarySchema', { schema: 'library "testlib"', prefix: '' }),
@@ -65,7 +65,8 @@ export const schemaSpecTestData = [
       },
       {
         testname: 'two-versions-of-one-library-with-standard',
-        explanation: 'Version  ["testlib_2.0.0", "testlib_3.0.0", "8.3.0"] lists one library twice in a merge group',
+        explanation:
+          'Version  ["testlib_2.0.0", "testlib_3.0.0", "8.3.0"] lists one library twice in a namespace group',
         schemaVersion: { Name: 'Lazy', HEDVersion: ['testlib_2.0.0', 'testlib_3.0.0', '8.3.0'] },
         schemaError: new IssueError(
           generateIssue('multipleVersionsOfSameLibrarySchema', { schema: 'library "testlib"', prefix: '' }),

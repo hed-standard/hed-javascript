@@ -137,7 +137,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
   /**
    * Check that a unit an earlier schema of the group declared is in the same unit class here.
    *
-   * The unit class is the parent of a unit, and an element shared by two schemas of a merge group must have the same
+   * The unit class is the parent of a unit, and an element shared by two schemas of a namespace group must have the same
    * ancestor path in each (specification 3.1.2.4). A unit listed in two unit classes of one schema is a compliance
    * error of that schema, which loads anyway, so only the earlier schemas are compared.
    *
