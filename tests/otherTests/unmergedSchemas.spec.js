@@ -508,6 +508,12 @@ describe('Unmerged partnered library schemas', () => {
         }
       })
 
+      it('reads schemas given as a single-use iterable in both passes', () => {
+        const first = library('a', true, [['Shared', 'https://example.org/one']])
+        const second = library('b', true, [['SHARED', 'https://example.org/two']])
+        assert.strictEqual(conflictCode([first, second].values()), 'lazyPartneredSchemasConflictingRow')
+      })
+
       it('compares every row of a key repeated within one schema with the other schemas, not with each other', () => {
         const repeated = library('a', true, [
           ['S', 'https://example.org/one'],

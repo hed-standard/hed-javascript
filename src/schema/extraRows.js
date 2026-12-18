@@ -125,7 +125,9 @@ function partnerRows(schemaXmls) {
  * @throws {IssueError} If two rows with the same key have different contents.
  */
 export default function checkExtraRowConflicts(schemaXmls) {
-  const partner = partnerRows(schemaXmls)
+  // Both passes read the schemas, so a single-use iterable is read into an array once.
+  const schemas = [...schemaXmls]
+  const partner = partnerRows(schemas)
   // Section name -> key -> [{ source, fields }]: the partner's row, then the rows of earlier libraries.
   const seen = new Map(
     extraSections.map(({ name }) => [
@@ -135,7 +137,7 @@ export default function checkExtraRowConflicts(schemaXmls) {
       ),
     ]),
   )
-  for (const schemaXml of schemaXmls) {
+  for (const schemaXml of schemas) {
     const library = schemaXml.HED.$?.library
     if (library === undefined) {
       continue
