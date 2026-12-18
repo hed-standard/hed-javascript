@@ -44,6 +44,19 @@ const escapeRegExp = (character) => character.replace(/[\\^$.*+?()[\]{}|/]/g, '\
 const own = (object, key) => (Object.hasOwn(object, key) ? object[key] : undefined)
 
 /**
+ * Look up a value class by name without regard to case: value class names are case-insensitive (HED specification
+ * 3.1.5).
+ *
+ * @param {Object} object An object keyed by value class name.
+ * @param {string} className The value class name.
+ * @returns {*} The value, or undefined.
+ */
+const ownClass = (object, className) => {
+  const key = Object.keys(object).find((name) => name.toLowerCase() === className.toLowerCase())
+  return key === undefined ? undefined : object[key]
+}
+
+/**
  * A read-only view of character_sets.json: named sets, aliases, defaults, whole-value rules and exclusions.
  */
 export class CharacterSets {
@@ -214,7 +227,7 @@ export class CharacterSets {
    */
   defaultsFor(className, standardVersion) {
     let chosen = []
-    for (const entry of own(this.valueClassDefaults, className) ?? []) {
+    for (const entry of ownClass(this.valueClassDefaults, className) ?? []) {
       if (!standardVersion || !semver.lt(standardVersion, entry.from)) {
         chosen = entry.sets
       }
@@ -229,7 +242,7 @@ export class CharacterSets {
    * @returns {RegExp|null} The expression, or null.
    */
   wordRule(className) {
-    const entry = own(this.valueClassWords, className)
+    const entry = ownClass(this.valueClassWords, className)
     return entry === undefined ? null : new RegExp(entry.regex, 'u')
   }
 

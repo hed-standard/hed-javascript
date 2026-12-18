@@ -3,11 +3,20 @@ import semver from 'semver'
 import { getDefinitionElements, SchemaDefinitionEntryParser } from './schemaEntry'
 import SchemaValueClass from '../entries/valueClass'
 import { characterSets } from '../characterSets'
+import { VALUE_CLASS_NAMES } from '../knownNames'
 
 /**
  * A parser for value classes.
  */
 export default class ValueClassParser extends SchemaDefinitionEntryParser {
+  static get caseInsensitiveNames() {
+    return true
+  }
+
+  static get codeSpellings() {
+    return VALUE_CLASS_NAMES
+  }
+
   _getDefinitions(schemaXml) {
     return getDefinitionElements(schemaXml.HED, 'valueClass')
   }

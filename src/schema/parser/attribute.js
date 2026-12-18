@@ -1,6 +1,7 @@
 import semver from 'semver'
 
 import { getDefinitionElements, SchemaEntryParser } from './schemaEntry'
+import { ATTRIBUTE_NAMES } from '../knownNames'
 import SchemaAttribute from '../entries/attribute'
 import SchemaProperty from '../entries/property'
 import { getElementDescription, getElementName } from '../xmlType'
@@ -11,6 +12,14 @@ import { IssueError } from '../../issues/issues'
  * A parser for schema attributes.
  */
 export default class AttributeParser extends SchemaEntryParser {
+  static get caseInsensitiveNames() {
+    return true
+  }
+
+  static get codeSpellings() {
+    return ATTRIBUTE_NAMES
+  }
+
   /**
    * The schema properties.
    * @type {SchemaEntryManager<SchemaProperty>}
@@ -18,7 +27,8 @@ export default class AttributeParser extends SchemaEntryParser {
   properties
 
   /**
-   * The names of the standard schema's attributes: those declared without inLibrary by a standard or merged file.
+   * The lower-cased names of the standard schema's attributes: those declared without inLibrary by a standard or
+   * merged file.
    * @type {Set<string>}
    */
   standardNames = new Set()
@@ -50,18 +60,26 @@ export default class AttributeParser extends SchemaEntryParser {
     for (const definition of getDefinitionElements(schemaXml.HED, 'schemaAttribute')) {
       const attributeName = getElementName(definition)
       // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
-      // 3.1.2.4); the first declaration is kept.
-      if (namesHere.has(attributeName)) {
+      // 3.1.2.4); the first declaration is kept. Schema attribute names are case-insensitive (specification 3.1.5).
+      if (namesHere.has(attributeName.toLowerCase())) {
         continue
       }
-      namesHere.add(attributeName)
-      if (unmerged && this.standardNames.has(attributeName)) {
+      namesHere.add(attributeName.toLowerCase())
+      if (unmerged && this.standardNames.has(attributeName.toLowerCase())) {
         // An unmerged partnered library MUST NOT use a name of its standard partner (specification 7.4.1); such a
         // library cannot be loaded (specification 3.1.2.4).
         IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: attributeName })
       }
-      if (!unmerged && !(definition.property ?? []).some((element) => getElementName(element) === 'inLibrary')) {
-        this.standardNames.add(attributeName)
+      if (
+        !unmerged &&
+        !(definition.property ?? []).some((element) => getElementName(element).toLowerCase() === 'inlibrary')
+      ) {
+        if (this.standardNames.has(attributeName.toLowerCase())) {
+          // Another copy of an attribute of the standard schema partner, in a merged library file: the first is kept
+          // and they are not compared, since loading does not check that the copy is unchanged.
+          continue
+        }
+        this.standardNames.add(attributeName.toLowerCase())
       }
       const attributeDescription = getElementDescription(definition)
       const propertyElements = definition.property ?? []
@@ -72,11 +90,13 @@ export default class AttributeParser extends SchemaEntryParser {
           return this.properties.getEntry(propertyName) ?? new SchemaProperty(propertyName, undefined)
         })
       const isRecursive = this._determineAttributeRecursion(attributeName, properties)
-      this.addEntry(
-        attributeName,
-        new SchemaAttribute(attributeName, attributeDescription, new Set(properties), isRecursive),
-      )
+      const entryName = this._preferredName(attributeName)
+      this.addEntry(entryName, new SchemaAttribute(entryName, attributeDescription, new Set(properties), isRecursive))
     }
+  }
+
+  _definitionNames(schemaXml) {
+    return getDefinitionElements(schemaXml.HED, 'schemaAttribute').map(getElementName)
   }
 
   /**
@@ -92,12 +112,15 @@ export default class AttributeParser extends SchemaEntryParser {
    * @private
    */
   _determineAttributeRecursion(attributeName, properties) {
-    const propertyNames = properties.map((property) => property.name)
-    if (this.properties.hasEntry('annotationProperty')) {
-      return !propertyNames.includes('annotationProperty')
+    // The properties are compared as entries, so a property defined or written with other capitalization is the same
+    // property (HED specification 3.1.5).
+    const annotationProperty = this.properties.getEntry('annotationProperty')
+    if (annotationProperty !== undefined) {
+      return !properties.includes(annotationProperty)
     }
-    if (this.properties.hasEntry('isInheritedProperty')) {
-      return propertyNames.includes('isInheritedProperty') || this._isInheritedByVersion(attributeName)
+    const isInheritedProperty = this.properties.getEntry('isInheritedProperty')
+    if (isInheritedProperty !== undefined) {
+      return properties.includes(isInheritedProperty) || this._isInheritedByVersion(attributeName)
     }
     return false
   }
@@ -114,10 +137,10 @@ export default class AttributeParser extends SchemaEntryParser {
     if (!version) {
       return false
     }
-    if (attributeName === 'extensionAllowed') {
+    if (attributeName.toLowerCase() === 'extensionallowed') {
       return semver.lt(version, '8.2.0')
     }
-    if (attributeName === 'inLibrary') {
+    if (attributeName.toLowerCase() === 'inlibrary') {
       return semver.lt(version, '8.3.0')
     }
     return false

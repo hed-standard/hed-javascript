@@ -517,6 +517,11 @@ const issueData = {
     level: 'error',
     message: issueMessageTemplate`Lazy partnered schemas are incompatible because they share the entry "${'entryName'}". These schemas require different prefixes.`,
   },
+  lazyPartneredSchemasConflictingRow: {
+    hedCode: 'SCHEMA_LOAD_FAILED',
+    level: 'error',
+    message: issueMessageTemplate`The ${'section'} row "${'key'}" of library "${'library'}" has the same key as the row of ${'other'} but different ${'fields'}. Rows of an extra section with the same key, compared without regard to case, must have the same contents.`,
+  },
   lazyPartneredSchemasShareUnitInDifferentUnitClasses: {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
@@ -577,6 +582,11 @@ const issueData = {
     hedCode: 'TABULAR_INVALID',
     level: 'error',
     message: issueMessageTemplate`Value ${'value'} in column "${'column'}", which has HED annotations, begins or ends with whitespace; values are used exactly as written.`,
+  },
+  onsetsUnordered: {
+    hedCode: 'ONSETS_UNORDERED',
+    level: 'warning',
+    message: issueMessageTemplate`The onset ${'onset'} on line ${'tsvLine'} is earlier than an onset above it, so the rows of the timeline table are not in time order.`,
   },
   sidecarKeyMissing: {
     hedCode: 'SIDECAR_KEY_MISSING',

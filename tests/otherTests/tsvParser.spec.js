@@ -452,6 +452,35 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
       assert.isEmpty(file.validate(hedSchemas))
     })
 
+    it('skips an onset missing from a sparse Map column as a row without a time', () => {
+      const onset = ['2.0']
+      onset[2] = '1.0'
+      const map = new Map([
+        ['onset', onset],
+        ['HED', ['Red', 'Blue', 'Green']],
+      ])
+      assert.deepEqual(describeIssues(validate(map, {})), [['ONSETS_UNORDERED', 'onsetsUnordered']])
+    })
+
+    it('gives no time to an onset that is not a numericClass value', () => {
+      // 0x10 and Infinity are not numericClass values, so their rows take no part in the order of the rows.
+      for (const value of ['0x10', '0b10', 'Infinity', '1_0']) {
+        const map = new Map([
+          ['onset', ['1.0', value, '2.0']],
+          ['HED', ['Red', 'Blue', 'Green']],
+        ])
+        assert.isEmpty(validate(map, {}), value)
+      }
+    })
+
+    it('reads an onset with spaces around it as a time', () => {
+      const map = new Map([
+        ['onset', ['2.0', ' 1.0 ']],
+        ['HED', ['Red', 'Blue']],
+      ])
+      assert.deepEqual(describeIssues(validate(map, {})), [['ONSETS_UNORDERED', 'onsetsUnordered']])
+    })
+
     it('validates a name with an inner blank as before', () => {
       assert.isEmpty(validate('onset\tduration\ttrial type\n1.0\t0\tgo\n', { 'trial type': sidecar.trial }))
     })

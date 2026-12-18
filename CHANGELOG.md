@@ -11,6 +11,12 @@
 - `BidsFileAccessor.SUFFIXES` and `BidsFileAccessor.SPECIAL_DIRS` are declared
   in `types/index.d.ts` as `static readonly ...: readonly string[]`, as in
   hed-typescript.
+- The warning ONSETS_UNORDERED (`onsetsUnordered`): a timeline table in which
+  the onset of a row is earlier than an onset above it is reported once, at
+  the first such row. Rows whose onset is not a number (`n/a`, empty, or other
+  text) are skipped, and onsets within 1e-9 are equal (specification
+  3.2.10.4, Appendix B ONSETS_UNORDERED a). Five BIDS unit tests whose tables
+  are out of order on purpose now expect the warning.
 
 ### Changed
 
@@ -252,6 +258,70 @@ testSpecs`.
 
 ### Fixed
 
+- Rows of the extra sections (Sources, Prefixes and External annotations)
+  with the same key must have the same contents, in two partnered library
+  schemas of one merge group and in a library schema and its standard schema
+  partner, also when the library is loaded alone; other contents fail to
+  load with `lazyPartneredSchemasConflictingRow` (SCHEMA_LOAD_FAILED). The
+  key is `source`, `prefix`, or `prefix` and `id`, compared without
+  regard to case. Identical rows are kept once, as the partner's row when the
+  key is the partner's; `inLibrary` and the case of the key are not
+  compared. The rows a library contributes are every row of an unmerged file
+  and the rows with `inLibrary`, in any capitalization, in a merged file. A
+  key repeated within one schema is a compliance error of that schema, which
+  loads: each of its rows is compared with the partner and the other
+  libraries. Before, the extra sections were not read.
+- The library name in a version specification is compared without regard to
+  case: `Lang_1.1.0` loads `lang_1.1.0`, and `['lang_1.1.0', 'LANG_1.0.0']`
+  lists one library twice (`multipleVersionsOfSameLibrarySchema`). A schema
+  fetched from hed-schemas is read from its lowercase path.
+- A merged library file whose copy of an element of its standard schema
+  partner differs from the partner loads with the partner listed, in either
+  order, as it loads alone; the first copy is kept and the two are not
+  compared. Before, it failed with `lazyPartneredSchemasShareTag` or
+  `lazyPartneredSchemasShareEntry`.
+- `inLibrary` names every library that contributes a shared element, in
+  lowercase and in the order of the version specification; before, only the
+  first library was kept, as written. Two unmerged libraries that declare the
+  same unit class or unit are both named.
+- A merged library file whose copy of a schema attribute, schema property or
+  unit of its standard schema partner differs from the partner loads with the
+  partner listed, as it does for tags and unit classes.
+- A standard schema file that writes a reserved tag in other case (`DELAY`)
+  is loaded with the spelling of `reserved_tags.json`, so the checks of
+  reserved tags find it.
+- A value that an element gives in two attribute elements of one name is kept
+  once, so a single-valued attribute such as `conversionFactor` or
+  `defaultUnits` written twice no longer gives an internal error when read.
+- An inherited tag, unit class or value class name that a tag already gives
+  in other case is not added again, so two libraries whose tags differ only
+  in that way load together.
+- A "#" child that a merged library file's copy of its standard partner adds
+  to a partner tag, without `inLibrary`, is part of that copy: the first copy
+  is kept, so the file loads with its partner listed as it does alone. A "#"
+  child that a library adds as its own is still rejected.
+- The TypeScript declaration of the `SchemaEntryManager` constructor takes the
+  optional `caseInsensitive` argument.
+- An onset is a number only when, with the spaces around it removed, it is a
+  `numericClass` value: the numbers of the BIDS number format. `0x10` and
+  `0b10` were read as 16 and 2 seconds; like `Infinity`, they now have no
+  time. A tab around an onset is no longer removed.
+- Unit class, value class, schema attribute and schema property names are
+  compared without regard to case, where they are defined and where they are
+  used (specification 3.1.5): `unitClass=TimeUnits`, `valueClass=NumericClass`
+  and `{TakesValue}` now resolve. `getEntry` and `hasEntry` of those entry
+  managers accept any capitalization, and their keys keep the defined
+  spelling. The attribute accessors of schema entries (`hasAttribute`,
+  `hasBooleanAttribute`, `getSingleAttributeValue`, `getAttributeValues`,
+  `getAttributeValue`) accept any capitalization, so an attribute defined as
+  `SiUnit` still marks an SI unit; `booleanAttributeNames` and
+  `valueAttributeNames` keep the defined spelling. A tag or name written with
+  other capitalization in two libraries of a merge group is one element,
+  which keeps the spelling of the first schema listed (specification
+  3.1.2.4), whether the libraries are loaded merged or unmerged; before, a
+  unit shared by such unit classes failed to load with
+  `lazyPartneredSchemasShareUnitInDifferentUnitClasses`. Unit and unit
+  modifier names stay case-sensitive.
 - A tag's value attributes include the `isPartOf`, `relatedTag` and
   `suggestedTag` values of its ancestors, which the schema makes inherited
   (no `annotationProperty`). `Event/Experiment-control` has
@@ -573,6 +643,11 @@ testSpecs`.
   together. Rows whose onsets are equal as numbers are now joined, within
   1e-9 as in hed-python, and an `n/a` row is never joined (specification
   3.2.10.4; #1001).
+- A row with an empty `onset` cell was read as time 0 when its `Onset`,
+  `Offset`, `Inset` or `Delay` group was checked, since `Number('')` is 0. An
+  empty or blank onset now means the row has no time, as `n/a` does, and these
+  tags there are TEMPORAL_TAG_ERROR (`temporalTagInNonTemporalContext`;
+  specification 3.2.10.4, Appendix B TEMPORAL_TAG_ERROR o).
 
 ### Dependencies
 

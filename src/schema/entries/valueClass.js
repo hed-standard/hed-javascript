@@ -55,7 +55,7 @@ export default class SchemaValueClass extends SchemaEntryWithAttributes {
     if (value === '' || (this._wordRegex !== null && !this._wordRegex.test(value))) {
       return { rule: true }
     }
-    if (this.name === 'dateTimeClass' && !isExistingGregorianDate(value.slice(0, 10))) {
+    if (this.name.toLowerCase() === 'datetimeclass' && !isExistingGregorianDate(value.slice(0, 10))) {
       // The regular expression fixes the shape; the date must also exist in the Gregorian calendar.
       return { rule: true }
     }

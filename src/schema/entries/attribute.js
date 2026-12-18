@@ -63,8 +63,9 @@ export default class SchemaAttribute extends SchemaEntry {
     if (!super.equivalent(other)) {
       return false
     }
-    const propertyNames = new Set([...this._properties].map((property) => property.name))
-    const otherPropertyNames = new Set([...other.properties].map((property) => property.name))
+    // Schema property names are case-insensitive (HED specification 3.1.5).
+    const propertyNames = new Set([...this._properties].map((property) => property.name.toLowerCase()))
+    const otherPropertyNames = new Set([...other.properties].map((property) => property.name.toLowerCase()))
     return propertyNames.symmetricDifference(otherPropertyNames).size === 0
   }
 }

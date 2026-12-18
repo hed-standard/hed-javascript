@@ -2,8 +2,10 @@ import flattenDeep from 'lodash/flattenDeep'
 import zip from 'lodash/zip'
 
 import { getElementName } from '../xmlType'
-import { SchemaEntryWithAttributesParser } from './schemaEntry'
+import { SchemaEntryParser, SchemaEntryWithAttributesParser } from './schemaEntry'
+import { RESERVED_TAG_NAMES } from '../knownNames'
 
+import SchemaEntryWithAttributes from '../entries/schemaEntryWithAttributes'
 import SchemaTag from '../entries/tag'
 import SchemaValueTag from '../entries/valueTag'
 
@@ -50,6 +52,73 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
     super(xmlCollection, attributes)
     this.unitClasses = unitClasses
     this.valueClasses = valueClasses
+  }
+
+  static get keepsFirstListedSpelling() {
+    return true
+  }
+
+  _definitionNames(schemaXml) {
+    return [...this.getShortTags(this.getAllTags(schemaXml)).values()]
+  }
+
+  /**
+   * Collect the spelling of each tag name.
+   *
+   * The reserved tags take the spelling of reserved_tags.json, which is that of every standard schema, even when a
+   * supplied standard schema file writes one in other case: the checks of reserved tags compare exact names. The
+   * other tags of the standard schema take the spelling of the standard partner's own file: a merged library file's
+   * copy of the standard is not a source of spellings. A tag that libraries contribute takes the spelling of the
+   * first listed schema that declares it.
+   *
+   * @protected
+   */
+  _collectPreferredSpellings() {
+    for (const name of RESERVED_TAG_NAMES) {
+      this._preferSpelling(name)
+      this._preferSpelling(name + '-#')
+    }
+    const standard = this.xmlCollection.standardSchema
+    if (standard !== undefined) {
+      for (const name of this._definitionNames(standard)) {
+        this._preferSpelling(name)
+      }
+    }
+    const listed = this.xmlCollection.listedSchemas ?? [...this.xmlCollection]
+    for (const schemaXml of listed) {
+      if (schemaXml !== standard) {
+        for (const name of this._libraryTagNames(schemaXml)) {
+          this._preferSpelling(name)
+        }
+      }
+    }
+    // Without the partner, the other standard tags of a merged file keep the spelling of the first listed one.
+    for (const schemaXml of listed) {
+      for (const name of this._definitionNames(schemaXml)) {
+        this._preferSpelling(name)
+      }
+    }
+  }
+
+  /**
+   * The names of the tags a library schema contributes: every tag of an unmerged file, and the tags with inLibrary
+   * of a merged one.
+   *
+   * @param {Object} schemaXml The XML for a specific schema.
+   * @returns {string[]} The shortened tag names as written.
+   * @private
+   */
+  _libraryTagNames(schemaXml) {
+    if (schemaXml.HED.$?.library === undefined) {
+      return []
+    }
+    const shortTags = this.getShortTags(this.getAllTags(schemaXml))
+    if (schemaXml.HED.$?.unmerged === true) {
+      return [...shortTags.values()]
+    }
+    const hasInLibrary = (element) =>
+      (element.attribute ?? []).some((attribute) => getElementName(attribute).toLowerCase() === 'inlibrary')
+    return [...shortTags].filter(([element]) => hasInLibrary(element)).map(([, name]) => name)
   }
 
   /**
@@ -368,7 +437,12 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
         const parentKey = parentMap.get(key)
         const inherited = parentKey === undefined ? new Map() : valuesOf(parentKey)
         for (const attribute of attributes) {
-          const combined = [...new Set([...(own.get(attribute) ?? []), ...(inherited.get(attribute) ?? [])])]
+          // An inherited value already among the tag's own is not repeated, in any case for a name of an element.
+          const combined = SchemaEntryWithAttributes.appendValues(
+            attribute,
+            [...new Set(own.get(attribute) ?? [])],
+            inherited.get(attribute) ?? [],
+          )
           if (combined.length > 0) {
             values.set(attribute, combined)
           }
@@ -418,6 +492,9 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
       const valueClasses = tagValueClassDefinitions.get(name) ?? []
       const parentTagName = parentMap.get(key)
       const isValueTag = name.endsWith('-#')
+      // A tag written with different capitalization in two schemas takes the spelling of the first listed one
+      // (specification 3.1.2.4).
+      const entryName = this._preferredName(name)
       let parentTag
       if (parentTagName !== undefined) {
         parentTag = isValueTag
@@ -432,13 +509,19 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
           continue
         }
         if (this.entryTypeMap.has(parentTagName) && !this.entryTypeMap.has(key)) {
-          // A "#" child added to a tag that an earlier schema declared without one.
+          // A "#" child that a merged library file's copy of the partner adds to a partner tag an earlier schema
+          // declared without one is part of that copy: the first copy is kept and they are not compared, as in
+          // addEntry. A "#" child that a library adds as its own is rejected.
+          const marked = [...valueAttributes.keys()].some((attribute) => attribute.name === 'inLibrary')
+          if (!marked && SchemaEntryParser._isPartnerEntry(this.entryTypeMap.get(parentTagName))) {
+            continue
+          }
           IssueError.generateAndThrow('lazyPartneredSchemasShareTag', { tag: name.replace('-#', '/#') })
         }
         this.schemaTags.set(
           key,
           new SchemaValueTag(
-            name,
+            entryName,
             description,
             parentTag,
             booleanAttributes,
@@ -450,7 +533,15 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
       } else {
         this.schemaTags.set(
           key,
-          new SchemaTag(name, description, parentTag, booleanAttributes, valueAttributes, unitClasses, valueClasses),
+          new SchemaTag(
+            entryName,
+            description,
+            parentTag,
+            booleanAttributes,
+            valueAttributes,
+            unitClasses,
+            valueClasses,
+          ),
         )
       }
     }
@@ -479,12 +570,18 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
     const lowercaseName = lc(shortTagName)
     if (this.entryTypeMap.has(lowercaseName)) {
       const existingTag = this.entryTypeMap.get(lowercaseName)
+      if (!newTag.hasAttribute('inLibrary') && !existingTag.hasAttribute('inLibrary')) {
+        // Both are the standard schema partner's tag, one of them a merged library file's copy of it: the first is
+        // kept and they are not compared, since loading does not check that the copy is unchanged.
+        return
+      }
       if (newTag.hasAttribute('inLibrary') && !existingTag.hasAttribute('inLibrary')) {
         IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardTag', { tag: newTag.name.replace('-#', '/#') })
       }
       if (!newTag.equivalent(existingTag)) {
         IssueError.generateAndThrow('lazyPartneredSchemasShareTag', { tag: newTag.name.replace('-#', '/#') })
       }
+      SchemaEntryParser._addContributors(existingTag, newTag)
     } else {
       this.entryTypeMap.set(lowercaseName, newTag)
     }

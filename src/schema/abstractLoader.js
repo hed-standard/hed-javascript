@@ -7,6 +7,7 @@ import partition from 'lodash/partition'
 import zip from 'lodash/zip'
 
 import { HedSchema, HedSchemas } from './containers'
+import checkExtraRowConflicts from './extraRows'
 import SchemaParser from './parser/schemaParser'
 import { SchemaSpec, SchemasSpec } from './specs'
 import { HedSchemaXMLCollection } from './xmlType'
@@ -93,7 +94,7 @@ export default class AbstractHedSchemaLoader {
    * @private
    */
   async buildSchemaObjects(prefix, xmlData) {
-    const names = xmlData.map((xml) => xml.HED.$.library ?? '')
+    const names = xmlData.map((xml) => (xml.HED.$.library ?? '').toLowerCase())
     const repeatedName = names.find((name, index) => names.indexOf(name) !== index)
     if (repeatedName !== undefined) {
       const schema = repeatedName ? `library "${repeatedName}"` : 'the standard schema'
@@ -135,17 +136,30 @@ export default class AbstractHedSchemaLoader {
 
     // The base is the listed standard schema, else the first merged library (a merged file contains its partner).
     let baseSchemaXml = standardSchema ?? mergedLibrarySchemas.shift()
+    // The schemas in the order of the version specification, which decides the spelling of a name written with
+    // different capitalization (specification 3.1.2.4); a partner the loader adds comes first.
+    let listedSchemaXmls = xmlData
+    // The standard tags take the spelling of the standard partner's own file, not that of a
+    // merged library file's copy of it.
+    let standardSpellingXml = standardSchema
 
     if (baseSchemaXml === undefined) {
       baseSchemaXml = await this.loadSchema(new SchemaSpec(prefix, standardVersion))
+      listedSchemaXmls = [baseSchemaXml, ...xmlData]
+      standardSpellingXml = baseSchemaXml
+    } else if (standardSpellingXml === undefined) {
+      standardSpellingXml = await this.loadBundledPartner(new SchemaSpec(prefix, standardVersion))
     }
     const schemaXmls = new HedSchemaXMLCollection(
       baseSchemaXml,
       standardVersion,
       mergedLibrarySchemas,
       unmergedLibrarySchemas,
+      listedSchemaXmls,
+      standardSpellingXml,
     )
 
+    checkExtraRowConflicts(schemaXmls)
     const schemaEntries = new SchemaParser(schemaXmls).parse()
     // The group is named after the listed standard schema, else its first library, merged or unmerged: an unmerged
     // library is parsed into its loaded partner but keeps its own name and version, as its merged file would.
@@ -186,6 +200,24 @@ export default class AbstractHedSchemaLoader {
       return this.loadBundledSchema(schemaDef)
     } else {
       return this.loadRemoteSchema(schemaDef)
+    }
+  }
+
+  /**
+   * Load the XML data of a standard schema partner if this validator bundles it; never fetches it.
+   *
+   * @param {SchemaSpec} schemaDef The standard schema version.
+   * @returns {Promise<Object|undefined>} The schema XML data, or undefined if it is not bundled or cannot be read.
+   * @private
+   */
+  async loadBundledPartner(schemaDef) {
+    if (!this.hasBundledSchema(schemaDef)) {
+      return undefined
+    }
+    try {
+      return await this.loadBundledSchema(schemaDef)
+    } catch {
+      return undefined
     }
   }
 
@@ -248,7 +280,8 @@ export default class AbstractHedSchemaLoader {
   async loadRemoteSchema(schemaDef) {
     let url
     if (schemaDef.library) {
-      url = `https://raw.githubusercontent.com/hed-standard/hed-schemas/refs/heads/main/library_schemas/${schemaDef.library}/hedxml/HED_${schemaDef.library}_${schemaDef.version}.xml`
+      const library = schemaDef.library.toLowerCase()
+      url = `https://raw.githubusercontent.com/hed-standard/hed-schemas/refs/heads/main/library_schemas/${library}/hedxml/HED_${library}_${schemaDef.version}.xml`
     } else {
       url = `https://raw.githubusercontent.com/hed-standard/hed-schemas/refs/heads/main/standard_schema/hedxml/HED${schemaDef.version}.xml`
     }
