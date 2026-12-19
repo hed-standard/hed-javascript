@@ -282,14 +282,20 @@ describe('Schema names stored in one spelling at load', () => {
     assert.deepStrictEqual(errorCodes('(Definition/MyDef, (Definition/Other))', schemas), ['DEFINITION_INVALID'])
   })
 
-  it('gives the standard elements of a merged copy and of a standard file the standard spelling', async () => {
-    const standardText = fs.readFileSync('spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml', 'utf8')
-    for (const [name, manager] of [
-      ['timeUnits', 'unitClasses'],
-      ['takesValue', 'attributes'],
-      ['numericClass', 'valueClasses'],
-      ['boolRange', 'properties'],
-    ]) {
+  // One test for each name: each builds three schema groups, and twelve builds in one test came close to or over
+  // jest's five-second limit under coverage.
+  it.each([
+    ['timeUnits', 'unitClasses'],
+    ['takesValue', 'attributes'],
+    ['numericClass', 'valueClasses'],
+    ['boolRange', 'properties'],
+  ])(
+    'gives the standard element %s of a merged copy and of a standard file the standard spelling',
+    async (name, manager) => {
+      const standardText = fs.readFileSync(
+        'spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml',
+        'utf8',
+      )
       const respelled = name[0].toUpperCase() + name.slice(1)
       const mergedPath = writeSchema(
         `HED_testaux_1.0.0_${name}.xml`,
@@ -314,8 +320,8 @@ describe('Schema names stored in one spelling at load', () => {
         assert.strictEqual(schemas.getSchema('').entries[manager].getEntry(name.toLowerCase())?.name, expected, label)
         assert.deepStrictEqual(errorCodes('Item-count/1e, Duration/3 s', schemas), ['VALUE_INVALID'], label)
       }
-    }
-  })
+    },
+  )
 
   it('combines the values of an attribute written in several attribute elements', async () => {
     const pattern =
