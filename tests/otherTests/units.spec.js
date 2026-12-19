@@ -75,7 +75,7 @@ describe('Unit expansion and conversion', () => {
     })
   })
 
-  describe('Units of a merge group', () => {
+  describe('Units of a namespace group', () => {
     let mergedSchemas
 
     beforeAll(async () => {
@@ -116,7 +116,7 @@ describe('Unit expansion and conversion', () => {
     })
   })
 
-  // Specification 3.1.6 and Appendix B ELEMENT_DEPRECATED (b): a deprecated unit or unit modifier stays valid and is
+  // ELEMENT_DEPRECATED: a deprecated unit or unit modifier stays valid and is
   // warned about. In testaux 1.1.0 the unit bigauxunit and the unit modifier auxMod are deprecated.
   describe('Deprecated units and unit modifiers', () => {
     let auxSchemas

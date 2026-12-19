@@ -20,7 +20,7 @@ export default class SchemaUnitModifier extends SchemaEntryWithAttributes {
   }
 
   /**
-   * Unit and unit modifier names are case-sensitive (HED specification 3.1.5).
+   * Unit and unit modifier names are case-sensitive.
    *
    * @returns {boolean} True.
    */

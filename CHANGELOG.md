@@ -20,6 +20,10 @@
 
 ### Changed
 
+- "Merge group" is now "namespace group", the term of the HED specification
+  for the schemas that a version specification lists in one namespace. The
+  message of `multipleVersionsOfSameLibrarySchema`, comments and test titles
+  use the new term; no code, issue name or API changes.
 - Replaced action versions with hashes for security.
 - Removed the custom `browserFilesAlias` configuration; the ESM build handling
   is simplified.
@@ -92,7 +96,7 @@ testSpecs`.
   dataset. The default export of `src/bids/index.js` is gone (the package
   exports were always named).
 - Bundled schemas load on demand; the ESM build ships one chunk per schema.
-- A schema listed twice in one merge group, whatever the version and including
+- A schema listed twice in one namespace group, whatever the version and including
   the standard schema, is reported as `multipleVersionsOfSameLibrarySchema`
   when the version string is parsed (same SCHEMA_LOAD_FAILED code), replacing
   `schemaGroupInvalid` after loading.
@@ -182,7 +186,7 @@ testSpecs`.
   `TS` and `Ts` are one namespace, both among the entries of a version
   specification and between it and the tags of an annotation. `TS:Red` matches
   a schema listed as `ts:8.4.0`, and `ts:Red, TS:Red` is TAG_EXPRESSION_REPEATED.
-  Entries whose namespaces differ only in case form one merge group, so
+  Entries whose namespaces differ only in case form one namespace group, so
   `['ts:8.5.0', 'TS:8.4.0']` fails to load (SCHEMA_LOAD_FAILED). The keys of
   `HedSchemas.schemas` and each schema's `prefix` are in lower case, and
   `HedSchemas.getSchema` ignores case; a tag's `toString()` keeps its prefix as
@@ -260,7 +264,7 @@ testSpecs`.
 
 - Rows of the extra sections (Sources, Prefixes and External annotations)
   with the same key must have the same contents, in two partnered library
-  schemas of one merge group and in a library schema and its standard schema
+  schemas of one namespace group and in a library schema and its standard schema
   partner, also when the library is loaded alone; other contents fail to
   load with `lazyPartneredSchemasConflictingRow` (SCHEMA_LOAD_FAILED). The
   key is `source`, `prefix`, or `prefix` and `id`, compared without
@@ -323,7 +327,7 @@ testSpecs`.
   `getAttributeValue`) accept any capitalization, so an attribute defined as
   `SiUnit` still marks an SI unit; `booleanAttributeNames` and
   `valueAttributeNames` keep the defined spelling. A tag or name written with
-  other capitalization in two libraries of a merge group is one element,
+  other capitalization in two libraries of a namespace group is one element,
   which keeps the spelling of the first schema listed (specification
   3.1.2.4), whether the libraries are loaded merged or unmerged; before, a
   unit shared by such unit classes failed to load with
@@ -409,7 +413,7 @@ testSpecs`.
   of the last, or instead of failing as `lazyPartneredSchemasShareEntry` when
   the two declarations differ. Several libraries in one namespace are new in
   hed-specification 4.0.0, so loading a schema that used to fail is a fix.
-- A unit that two library schemas of one merge group list in different unit
+- A unit that two library schemas of one namespace group list in different unit
   classes fails to load as `lazyPartneredSchemasShareUnitInDifferentUnitClasses`
   (`SCHEMA_LOAD_FAILED`): the unit class is the parent of a unit, and a shared
   element must have the same ancestor path in each schema (hed-specification
@@ -475,7 +479,7 @@ testSpecs`.
 - A column value or a `Def/Name/value` value is substituted for the `#`
   placeholder literally; a value containing `$` (such as `$5`, `$$` or `$&`)
   was treated as a JavaScript replacement pattern.
-- Schema merge groups follow specification 3.1.2.4, and the schemas of a group
+- Schema namespace groups follow specification 3.1.2.4, and the schemas of a group
   are merged while they are parsed, as in hed-typescript (`src/schema/parser.js`,
   `src/schema/init.js`): each entry-type parser runs over every schema of the
   namespace and writes into one map, so a unit class declared by several
@@ -484,7 +488,7 @@ testSpecs`.
   when the declarations are equivalent (same attributes, description, ancestor
   path and `#` child, ignoring `inLibrary` and `hedId`) and is an error
   otherwise, in the tags and in the auxiliary sections. A schema name (a library
-  or the standard schema) may be listed only once per merge group, whatever the
+  or the standard schema) may be listed only once per namespace group, whatever the
   versions; every library in a group must have the same standard partner; a
   listed standard schema must be that partner and becomes the base of the merged
   schema; an unpartnered library must be alone in its namespace. The

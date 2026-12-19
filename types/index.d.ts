@@ -546,7 +546,7 @@ export class ParsedHedString {
 
 // Schema types
 /**
- * An imported HED schema (a merge group under one prefix).
+ * An imported HED schema (a namespace group under one prefix).
  *
  * The schema classes below are not exported by the package at runtime; they are the shapes of the objects that
  * buildSchemasFromVersion returns.

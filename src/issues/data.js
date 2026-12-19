@@ -490,7 +490,7 @@ const issueData = {
   multipleVersionsOfSameLibrarySchema: {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
-    message: issueMessageTemplate`The supplied HED schema specification is invalid because it lists ${'schema'} more than once in the merge group with prefix "${'prefix'}".`,
+    message: issueMessageTemplate`The supplied HED schema specification is invalid because it lists ${'schema'} more than once in the namespace group with prefix "${'prefix'}".`,
   },
   nonPartneredSchemaWithAnotherSchema: {
     hedCode: 'SCHEMA_LOAD_FAILED',

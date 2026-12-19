@@ -12,7 +12,7 @@ import reservedTagsData from '../../src/data/json/reserved_tags.json'
 import { IssueError } from '../../src/issues/issues'
 import { checkFileVersion } from '../../src/utils/specFiles'
 
-// The rules of src/data/json/reserved_tags.json (the specification's reserved_tags.json, section 3.2.8).
+// The rules of src/data/json/reserved_tags.json (the specification's reserved_tags.json).
 describe('Reserved tags from the published reserved_tags.json', () => {
   const schemaVersions = ['8.0.0', '8.1.0', '8.2.0', '8.4.0']
   const schemasByVersion = new Map()
@@ -71,7 +71,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  describe('The governing row of a group (rule 3)', () => {
+  describe('The governing row of a group', () => {
     const cases = [
       ['(Onset, Def/MyColor, Delay/3 s)', []],
       ['(Offset, Def/MyColor, Delay/3 s)', []],
@@ -91,7 +91,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  describe('Anchors (rule 2) carry the row code (rule 6)', () => {
+  describe('Anchors carry the row code', () => {
     const cases = [
       ['(Duration/3 s, Def/MyColor, (Red))', ['TEMPORAL_TAG_ERROR']],
       ['(Duration/3 s, (Def-expand/MyColor, (Label/Pie)), (Red))', ['TEMPORAL_TAG_ERROR']],
@@ -121,7 +121,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     }
   })
 
-  describe('Group rules wait for column splices (rule 5)', () => {
+  describe('Group rules wait for column splices', () => {
     it('accepts groups whose splice supplies the inner group or the anchor', () => {
       for (const template of ['(Duration/3 s, {other})', '(Delay/3 s, {other})', '(Duration/3 s, ({other}))']) {
         assert.isEmpty(validateSidecar({ event_code: { HED: { face: template } }, other: { HED: { x: '(Red)' } } }))
@@ -150,7 +150,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
 
     it('defers what a splice may still change', () => {
-      // The splice may supply Onset, which then governs and requires the anchor (rule 3).
+      // The splice may supply Onset, which then governs and requires the anchor.
       const marker = {
         event_code: { HED: { face: '(Delay/3 s, Def/MyColor, {marker})' } },
         marker: { HED: { on: 'Onset', off: 'Offset' } },
@@ -182,7 +182,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  describe('A column splice in a group whose row has allowSpliceInGroup false (rule 5)', () => {
+  describe('A column splice in a group whose row has allowSpliceInGroup false', () => {
     it('rejects a splice inside an Event-context group', () => {
       const sidecar = { event_code: { HED: { face: '(Event-context, {other})' } }, other: { HED: { x: '(Red)' } } }
       assert.deepEqual(validateSidecar(sidecar), ['TAG_GROUP_ERROR'])
@@ -199,8 +199,8 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  // Specification 3.2.8.5 and Appendix B TAG_GROUP_ERROR f: an Event-context group holds no Def-expand group.
-  describe('A Def-expand group inside Event-context (TAG_GROUP_ERROR f)', () => {
+  // An Event-context group holds no Def-expand group.
+  describe('A Def-expand group inside Event-context (TAG_GROUP_ERROR)', () => {
     const cases = [
       ['(Event-context, ((Def-expand/MyColor, (Label/Pie))))', ['TAG_GROUP_ERROR']],
       [
@@ -241,8 +241,8 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  // Specification 3.2.8.5 and Appendix B TAG_GROUP_ERROR g: Event-context is timeline only.
-  describe('Event-context in a table without an onset column (TAG_GROUP_ERROR g)', () => {
+  // Event-context is timeline only.
+  describe('Event-context in a table without an onset column (TAG_GROUP_ERROR)', () => {
     it('is TAG_GROUP_ERROR without onset and valid with onset', () => {
       assert.deepEqual(validateEvents('duration\tHED\n0\tBlue, (Event-context, ((Red)))\n'), ['TAG_GROUP_ERROR'])
       assert.isEmpty(validateEvents('onset\tduration\tHED\n4.5\t0\tBlue, (Event-context, ((Red)))\n'))
@@ -262,7 +262,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  describe('The two-part value of Definition (DEFINITION_INVALID l)', () => {
+  describe('The two-part value of Definition (DEFINITION_INVALID)', () => {
     const definitions = (definition) => ({ defs: { HED: { def1: definition } } })
     it.each([
       ['(Definition/NewDef/3, (Label/#))', ['DEFINITION_INVALID']],
@@ -274,7 +274,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  describe('A Def-expand group with extra tags (DEF_EXPAND_INVALID f)', () => {
+  describe('A Def-expand group with extra tags (DEF_EXPAND_INVALID)', () => {
     it('is DEF_EXPAND_INVALID', () => {
       assert.deepEqual(validateString('(Def-expand/MyColor, (Label/Pie), Blue)'), ['DEF_EXPAND_INVALID'])
     })
@@ -323,7 +323,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
     })
   })
 
-  // Specification 3.2.8.4: the group placed at the delayed time, and the rest of its row, keep the schema prefix of
+  // The group placed at the delayed time, and the rest of its row, keep the schema prefix of
   // each tag, so tags of different schemas are not taken for a repeated expression.
   describe('A Delay group keeps the schema prefixes of its tags', () => {
     let prefixedSchemas
@@ -356,7 +356,7 @@ describe('Reserved tags from the published reserved_tags.json', () => {
   })
 })
 
-// Specification Appendix A.6.1: refuse a file whose file version major number is not 1.
+// Refuse a file whose file version major number is not 1.
 describe('File version of reserved_tags.json', () => {
   const check = (fields) => () =>
     checkFileVersion({ ...reservedTagsData, ...fields }, 'fileVersion', 'reserved_tags.json')

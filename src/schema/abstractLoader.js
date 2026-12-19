@@ -90,7 +90,7 @@ export default class AbstractHedSchemaLoader {
    * @param {string} prefix The prefix whose schema object is being created.
    * @param {Object[]} xmlData The schemas' XML data.
    * @returns {Promise<HedSchema>} The HED schema object.
-   * @throws {IssueError} If the group breaks a merge group rule or two of its schemas conflict.
+   * @throws {IssueError} If the group breaks a namespace group rule or two of its schemas conflict.
    * @private
    */
   async buildSchemaObjects(prefix, xmlData) {
@@ -139,7 +139,7 @@ export default class AbstractHedSchemaLoader {
     // merged file, the base is the listed standard schema, else the partner loaded below.
     let baseSchemaXml = mergedLibrarySchemas.shift() ?? standardSchema
     // The schemas in the order of the version specification, which decides the spelling of a name written with
-    // different capitalization (specification 3.1.2.4); a partner the loader adds comes first.
+    // different capitalization; a partner the loader adds comes first.
     let listedSchemaXmls = xmlData
     // The standard tags take the spelling of the standard partner's own file, not that of a
     // merged library file's copy of it.

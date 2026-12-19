@@ -213,7 +213,7 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
    * Keep the first tag of each name in one schema.
    *
    * Two tags of one name, or of names that differ only by case ("Item" under "Item"), are a compliance error of that
-   * schema (SCHEMA_DUPLICATE_NODE), which loads anyway (specification 3.1.2.4). Tags are in document order, parents
+   * schema (SCHEMA_DUPLICATE_NODE), which loads anyway. Tags are in document order, parents
    * first, so the first is kept and a later one, with its children, is dropped; the children of a dropped tag hang
    * under the kept tag of that name, so no tag becomes its own parent and only one declaration of a name per schema
    * reaches the merge comparison.
@@ -279,8 +279,8 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
    *
    * @param {Map<string, string>} parentMap The parent map, modified in place.
    * @param {Map<string, Map<SchemaAttribute, string[]>>} valueAttributeDefinitions The value attributes by short name.
-   *     A rooted attribute with other than one value is a compliance error of the schema, which loads anyway
-   *     (specification 3.1.2.4): the first value is used.
+   *     A rooted attribute with other than one value is a compliance error of the schema, which loads anyway:
+   *     the first value is used.
    * @private
    */
   processRootedElements(parentMap, valueAttributeDefinitions) {
@@ -500,8 +500,7 @@ export default class TagParser extends SchemaEntryWithAttributesParser {
         discarded.add(key)
         continue
       }
-      // A tag written with different capitalization in two schemas takes the spelling of the first listed one
-      // (specification 3.1.2.4).
+      // A tag written with different capitalization in two schemas takes the spelling of the first listed one.
       const entryName = this._preferredName(name)
       let parentTag
       if (parentTagName !== undefined) {

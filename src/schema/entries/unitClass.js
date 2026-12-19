@@ -86,8 +86,8 @@ export default class SchemaUnitClass extends SchemaEntryWithAttributes {
       // no blank -- there are no units
       return [null, null, value]
     }
-    // A unit is always written after its value; the deprecated unitPrefix attribute has no effect (specification
-    // 3.1.4.4), so "$ 50" has the value "$" and no unit of the class.
+    // A unit is always written after its value; the deprecated unitPrefix attribute has no effect,
+    // so "$ 50" has the value "$" and no unit of the class.
     const valueString = value.slice(0, index)
     const unitString = value.slice(index + 1)
     let actualUnit = null // The unit of this class that the unit string is a form of

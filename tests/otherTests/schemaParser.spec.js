@@ -31,12 +31,12 @@ const minimalSchema = (nodes, attributeNames = ['rooted']) => `<?xml version="1.
 </HED>`
 
 /**
- * Parse an XML string as a one-schema merge group.
+ * Parse an XML string as a one-schema namespace group.
  */
 const parseSchema = (xml) => new SchemaParser(new HedSchemaXMLCollection(parseSchemaXML(xml), '8.4.0')).parse()
 
 /**
- * Parse an XML string as a one-schema merge group and return the thrown issue's code, or null.
+ * Parse an XML string as a one-schema namespace group and return the thrown issue's code, or null.
  */
 const parseError = (xml) => {
   try {
@@ -49,7 +49,7 @@ const parseError = (xml) => {
 }
 
 describe('Schema layer (realignment phase 3)', () => {
-  // Loading assumes that a schema is compliant and loads it even if it is not (specification 3.1.2.4): an error that
+  // Loading assumes that a schema is compliant and loads it even if it is not: an error that
   // concerns one schema is left to schema validation.
   describe('single-schema errors load', () => {
     it('ignores an attribute that the schema does not define', () => {

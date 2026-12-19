@@ -3,7 +3,7 @@
  */
 
 /**
- * The parsed XML of every schema in one merge group (namespace), in parse order.
+ * The parsed XML of every schema in one namespace group, in parse order.
  *
  * The schemas are merged while they are parsed: every entry-type parser runs over the whole collection and writes
  * into one map, so the merged schema is built once and never copied.
@@ -37,7 +37,7 @@ export class HedSchemaXMLCollection {
   /**
    * The XML data of the schemas in the order of the version specification, after the standard partner when the
    * loader added it. A name written with different capitalization in two schemas takes the spelling of the first of
-   * them in this order (HED specification 3.1.2.4), whatever the parse order.
+   * them in this order, whatever the parse order.
    * @type {Object[]}
    */
   listedSchemas

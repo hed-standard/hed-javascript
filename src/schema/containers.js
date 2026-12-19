@@ -8,7 +8,7 @@ import lt from 'semver/functions/lt'
 import { IssueError } from '../issues/issues'
 
 /**
- * An imported HED schema (a merge group under one prefix).
+ * An imported HED schema (a namespace group under one prefix).
  */
 export class HedSchema {
   /**
@@ -44,7 +44,7 @@ export class HedSchema {
   /**
    * Constructor.
    *
-   * @param {Object} xmlData The schema XML data (of the schema that names the merge group).
+   * @param {Object} xmlData The schema XML data (of the schema that names the namespace group).
    * @param {SchemaEntries} entries A collection of schema entries.
    * @param {string} [prefix] This schema's prefix in the active schema set.
    */
@@ -78,8 +78,7 @@ export class HedSchemas {
    * The imported HED schemas.
    *
    * The empty string key ("") corresponds to the schema with no prefix,
-   * while other keys correspond to the respective prefixes, in lower case (namespace names are case-insensitive,
-   * specification 3.1.1).
+   * while other keys correspond to the respective prefixes, in lower case (namespace names are case-insensitive).
    *
    * @type {Map<string, HedSchema>}
    */

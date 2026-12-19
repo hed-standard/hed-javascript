@@ -198,8 +198,8 @@ class HedStringParser {
   /**
    * Whether a tag of a HED string has a "#" after one of its slashes.
    *
-   * Only such a "#" is a placeholder. A "#" in a tag name (Ex: "Red#") is reported with the tag as TAG_INVALID
-   * (specification Appendix B), and a "#" inside a curly-brace column reference is part of the column name.
+   * Only such a "#" is a placeholder. A "#" in a tag name (Ex: "Red#") is reported with the tag as TAG_INVALID,
+   * and a "#" inside a curly-brace column reference is part of the column name.
    *
    * @param {string} checkString - The HED string to check.
    * @returns {boolean} True if a "#" follows a slash of its tag.

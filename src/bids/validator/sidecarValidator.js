@@ -146,7 +146,7 @@ export class BidsHedSidecarValidator extends BidsValidator {
     const numberPlaceholders = getCharacterCount(hedString.hedString, '#')
     const sidecarKey = this.sidecar.sidecarKeys.get(sidecarKeyName)
     // A dummy entry of definitions, a dictionary or a single string, is not a value entry: the placeholders of a
-    // definition are checked with the definition (specification 3.2.8.1).
+    // definition are checked with the definition.
     if (sidecarKey.hasDefinitions) {
       return []
     }
@@ -211,14 +211,14 @@ export class BidsHedSidecarValidator extends BidsValidator {
   }
 
   /**
-   * Check each annotation with curly braces under the substitutions of specification 3.2.9.3 rule 10.
+   * Check each annotation with curly braces under the substitutions a row can make.
    *
    * An annotation is checked with every reference removed, then with each annotation of each referenced column
    * substituted, one referenced column at a time, every other reference removed. A referenced value column is
    * substituted with its template, `#` unfilled; `{HED}` is only removed, since its content is known only per row.
    * So the number of strings checked is one more than the sum of the referenced columns' annotations, not their
    * product. Only repeated expressions are checked: the reserved-tag group rules and anything else that depends on
-   * the other columns of a row are checked when the row is assembled (rule 9).
+   * the other columns of a row are checked when the row is assembled.
    *
    * @returns {BidsHedIssue[]} One issue for each annotation that has a repeated expression under some substitution.
    * @private
@@ -238,7 +238,7 @@ export class BidsHedSidecarValidator extends BidsValidator {
   }
 
   /**
-   * Check one annotation under the substitutions of rule 10 and report the first repeated expression found.
+   * Check one annotation under the substitutions a row can make and report the first repeated expression found.
    *
    * @param {string} columnName - The column whose annotation is checked.
    * @param {ParsedHedString} annotation - The annotation, with curly-brace references.
@@ -267,7 +267,7 @@ export class BidsHedSidecarValidator extends BidsValidator {
   }
 
   /**
-   * The substitutions of rule 10 for one annotation, the removal of every reference first.
+   * The substitutions a row can make in one annotation, the removal of every reference first.
    *
    * @param {ParsedHedString} annotation - The annotation, with curly-brace references.
    * @yields {Array} A description of each substitution and the substituted string.

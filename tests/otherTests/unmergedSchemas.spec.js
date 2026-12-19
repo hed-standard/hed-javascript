@@ -31,7 +31,7 @@ const partneredLibraries = [
 const entryManagers = ['properties', 'attributes', 'valueClasses', 'unitClasses', 'unitModifiers', 'tags']
 
 /**
- * Build the schemas of one merge group from [library, version, path] triples ('' library for a standard schema).
+ * Build the schemas of one namespace group from [library, version, path] triples ('' library for a standard schema).
  */
 const build = (specs) => {
   const schemasSpec = new SchemasSpec()
@@ -121,7 +121,7 @@ describe('Unmerged partnered library schemas', () => {
     })
   })
 
-  describe('in a merge group', () => {
+  describe('in a namespace group', () => {
     it('with its standard partner listed gives the same schema', async () => {
       const merged = (await build([['testminimal', '2.1.0', mergedPath('testminimal', '2.1.0')]])).baseSchema
       const listed = (
@@ -194,8 +194,8 @@ describe('Unmerged partnered library schemas', () => {
       }
     })
 
-    // A duplicate node is a compliance error of one schema (SCHEMA_DUPLICATE_NODE), which loads anyway (specification
-    // 3.1.2.4); the first tag of the name is kept and the duplicate child does not become its own parent.
+    // A duplicate node is a compliance error of one schema (SCHEMA_DUPLICATE_NODE), which loads anyway;
+    // the first tag of the name is kept and the duplicate child does not become its own parent.
     for (const [label, fixture] of [
       ['apart from case', 'duplicate_child'],
       ['exactly', 'duplicate_exact'],
@@ -218,8 +218,8 @@ describe('Unmerged partnered library schemas', () => {
       assert.isEmpty(errors)
     })
 
-    // A partnered library schema that uses a name of its standard partner cannot be loaded (specification 3.1.2.4,
-    // 7.4.1), for every kind of schema element and for schema attributes.
+    // A partnered library schema that uses a name of its standard partner cannot be loaded,
+    // for every kind of schema element and for schema attributes.
     for (const fixture of [
       'redeclares_unit_class',
       'redeclares_unit',
@@ -249,7 +249,7 @@ describe('Unmerged partnered library schemas', () => {
     })
   })
 
-  // Element compatibility in a merge group (specification 3.1.2.4), with the hed-tests test schemas testclash 20.0.0
+  // Element compatibility in a namespace group, with the hed-tests test schemas testclash 20.0.0
   // and 21.0.0.
   describe('element compatibility', () => {
     it('rejects a unit that two libraries list in different unit classes', async () => {
@@ -277,7 +277,7 @@ describe('Unmerged partnered library schemas', () => {
       }
     })
 
-    // Rows of the extra sections (HED specification 3.1.2.4, Appendix B SCHEMA_LOAD_FAILED e). The fixtures are
+    // Rows of the extra sections (SCHEMA_LOAD_FAILED). The fixtures are
     // copies of the unmerged hed-tests schemas testaux 1.2.0 and testclash 22.0.0 to 25.0.0.
     const extraRowsPath = (library, version) => `tests/schemaData/HED_${library}_${version}_unmerged.xml`
 

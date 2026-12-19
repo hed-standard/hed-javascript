@@ -8,7 +8,7 @@ import ValueClassParser from './valueClass'
 import SchemaEntries from '../entries/schemaEntries'
 
 /**
- * The parser of a merge group: builds the merged {@link SchemaEntries} from the group's XML data.
+ * The parser of a namespace group: builds the merged {@link SchemaEntries} from the group's XML data.
  */
 export default class SchemaParser {
   /**
@@ -63,7 +63,7 @@ export default class SchemaParser {
   }
 
   /**
-   * Parse the merge group.
+   * Parse the namespace group.
    *
    * @returns {SchemaEntries} The merged schema entries.
    * @throws {IssueError} If two schemas of the group declare an element incompatibly.

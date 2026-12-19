@@ -54,7 +54,7 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
     return errorCodes(tsvFile.validate(hedSchemas))
   }
 
-  // Specification 3.2.10.3 and Appendix B TAG_NOT_UNIQUE a: a tag with unique and its descendants, taken
+  // TAG_NOT_UNIQUE: a tag with unique and its descendants, taken
   // together, occur at most once in the annotation of an event.
   describe('unique counts a tag and its descendants together (TAG_NOT_UNIQUE)', () => {
     const cases = [
@@ -80,7 +80,7 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
       assert.isEmpty(validateEvents('onset\tduration\tHED\n1.0\t0\tUniq-thing\n2.0\t0\tUniq-child\n'))
     })
 
-    // Specification 3.2.8.4: a group with Delay is moved to its delayed time and takes no part in the checks of its
+    // A group with Delay is moved to its delayed time and takes no part in the checks of its
     // own row, so it is its own scope. HED strings and sidecar values, which have no time, are checked the same way.
     describe('a group moved by Delay is its own scope', () => {
       const scopeCases = [
@@ -124,7 +124,7 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
     })
   })
 
-  // Specification 3.2.7.2 and Appendix B TAG_GROUP_ERROR c: a top-level group holds at most one tag with
+  // TAG_GROUP_ERROR: a top-level group holds at most one tag with
   // topLevelTagGroup; a tag and its descendant count as two.
   describe('one topLevelTagGroup tag per top-level group (TAG_GROUP_ERROR)', () => {
     const cases = [
@@ -174,7 +174,7 @@ describe('Inherited attributes of tags that take a value', () => {
     assert.isTrue(valueSchemas.getSchema('').entries.tags.getEntry(key).booleanAttributeNames.has(attribute))
   })
 
-  // A tag with a "#" child cannot be extended (specification 3.2.4), so it does not inherit extensionAllowed.
+  // A tag with a "#" child cannot be extended, so it does not inherit extensionAllowed.
   it('does not give extensionAllowed to a tag with a "#" child or to the "#"', () => {
     const tags = valueSchemas.getSchema('').entries.tags
     assert.isTrue(tags.getEntry('ext-parent').booleanAttributeNames.has('extensionAllowed'))

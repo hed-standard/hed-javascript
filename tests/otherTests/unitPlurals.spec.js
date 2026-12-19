@@ -8,7 +8,7 @@ import { readUnitPlurals } from '../../src/schema/entries/unit'
 import unitPluralsData from '../../src/data/json/unit_plurals.json'
 import { IssueError } from '../../src/issues/issues'
 
-// Specification section 3.1.4.4: no plural is derived by a rule. A unit name that is a key of
+// No plural is derived by a rule. A unit name that is a key of
 // unit_plurals.json has that plural, a name that is not a key has none, and a unit symbol has none.
 describe('Unit plurals from unit_plurals.json', () => {
   let hedSchemas
@@ -62,7 +62,7 @@ describe('Unit plurals from unit_plurals.json', () => {
     })
   })
 
-  // Specification Appendix A.6.1: refuse a file whose file version major number is not 1.
+  // Refuse a file whose file version major number is not 1.
   describe('file version', () => {
     const withVersion = (fileVersion) => ({ ...unitPluralsData, file_version: fileVersion })
 

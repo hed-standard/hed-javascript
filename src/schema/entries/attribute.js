@@ -51,7 +51,7 @@ export default class SchemaAttribute extends SchemaEntry {
    * Determine if this schema attribute is equivalent to another schema attribute.
    *
    * Schema attributes are equivalent if they have the same name, description, and property names, including names
-   * the schema does not define (specification 3.1.2.4).
+   * the schema does not define.
    *
    * @param {*} other A schema attribute to compare with this one.
    * @returns {boolean} Whether the other attribute is equivalent to this schema attribute.
@@ -63,7 +63,7 @@ export default class SchemaAttribute extends SchemaEntry {
     if (!super.equivalent(other)) {
       return false
     }
-    // Schema property names are case-insensitive (HED specification 3.1.5).
+    // Schema property names are case-insensitive.
     const propertyNames = new Set([...this._properties].map((property) => property.name.toLowerCase()))
     const otherPropertyNames = new Set([...other.properties].map((property) => property.name.toLowerCase()))
     return propertyNames.symmetricDifference(otherPropertyNames).size === 0

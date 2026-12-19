@@ -18,7 +18,7 @@ import {
 import { IssueError } from '../../src/issues/issues'
 import { columnNameText, isPaddedName, stripNameWhitespace } from '../../src/utils/string'
 
-// A repeated column name in a tabular file is TABULAR_INVALID (specification 3.2.10, Appendix B).
+// A repeated column name in a tabular file is TABULAR_INVALID.
 describe('Repeated TSV column names', () => {
   const repeated = 'onset\tduration\ttrial\ttrial\n1.0\t0\tgo\tstop\n2.0\t0\twait\tgo\n'
 
@@ -53,7 +53,7 @@ describe('Repeated TSV column names', () => {
       ['\uFEFFa\ta\n1\t2\n', ['a']],
       ['a\ta\r\n1\t2\r\n', ['a']],
       ['a\tb\ra\ta\r', []],
-      // Padded and blank names are reported as such (TABULAR_INVALID b and c), not as repeats.
+      // Padded and blank names are reported as such (TABULAR_INVALID), not as repeats.
       ['\n  \n a \t a\n1\t2\n', []],
       ['trial\ttrial \n1\t2\n', []],
       ['a\t\t\tb\n1\t2\t3\t4\n', []],
@@ -129,7 +129,7 @@ describe('Repeated TSV column names', () => {
 })
 
 // A column name or top-level sidecar key that begins or ends with whitespace, or a blank column name, is invalid
-// (specification 3.2.10, TABULAR_INVALID b and c, SIDECAR_INVALID d). Names are compared exactly as written.
+// (TABULAR_INVALID, SIDECAR_INVALID). Names are compared exactly as written.
 describe('Padded and blank TSV column names and sidecar keys', () => {
   describe('isPaddedName and stripNameWhitespace', () => {
     it.each([
@@ -191,7 +191,7 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
       assert.deepEqual([...parseTSV(contents).entries()], [['', ['1']]])
     })
 
-    // Specification 3.2.10: the first line is the header, even when empty; an empty first line is one blank name.
+    // The first line is the header, even when empty; an empty first line is one blank name.
     it('take the header from line 1, even when it is empty or blank', () => {
       assert.deepEqual(parseTSVHeader('\n  \nonset\tHED\n1\tRed\n'), [''])
       assert.deepEqual(parseTSVHeader('  \nonset\tHED\n'), ['  '])
@@ -335,8 +335,8 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
       assert.isEmpty(validate('onset\ttrial \t\n1.0\tgo\t\n', {}))
     })
 
-    // Specification 3.2.10: a line other than the first must not be empty (reason e) and must have as many cells as
-    // the first (reason f); every offending line is reported, in line order, and the rows are not validated.
+    // A line other than the first must not be empty and must have as many cells as
+    // the first; every offending line is reported, in line order, and the rows are not validated.
     it('reports each empty line and wrong cell count by line, and does not validate the rows', () => {
       const issues = validate('trial\tHED\ngo\tInvalidTagXYZ\n\nstop\nmaybe\tRed\tx\n\n')
       assert.deepEqual(describeIssues(issues), [
@@ -375,7 +375,7 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
       assert.deepEqual([file.emptyLines, file.badCellCounts], [[], []])
     })
 
-    // Specification 3.2.10: a file counts as having a HED column when a cell of its first non-empty line is HED once
+    // A file counts as having a HED column when a cell of its first non-empty line is HED once
     // trimmed, so a broken first line does not hide it; the header is still line 1.
     describe('the HED gate with a broken first line', () => {
       it('checks a file whose empty first line is followed by a HED header', () => {
@@ -520,8 +520,8 @@ describe('Padded and blank TSV column names and sidecar keys', () => {
   })
 })
 
-// A padded value in a column with HED annotations is TABULAR_INVALID (specification 3.2.10.2, Appendix B reason d),
-// and a padded key under HED in a categorical entry is SIDECAR_INVALID (3.2.9.2, reason e).
+// A padded value in a column with HED annotations is TABULAR_INVALID,
+// and a padded key under HED in a categorical entry is SIDECAR_INVALID.
 describe('Padded values and categorical keys', () => {
   let hedSchemas
   const sidecar = {

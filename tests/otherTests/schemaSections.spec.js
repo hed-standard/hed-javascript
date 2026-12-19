@@ -8,9 +8,9 @@ import { buildSchemas } from '../../src/schema/init'
 import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
 import { IssueError } from '../../src/issues/issues'
 
-// HED specification A.3.1 lists the section elements of an XML schema file, and Appendix B SCHEMA_SECTION_MISSING
+// Every XML schema file has its section elements; SCHEMA_SECTION_MISSING
 // says only the sources, prefixes and external annotations may be missing at load. A file that is not well-formed
-// XML or lacks a required section fails to load with SCHEMA_LOAD_FAILED (reason f), naming the problem. The broken
+// XML or lacks a required section fails to load with SCHEMA_LOAD_FAILED, naming the problem. The broken
 // files are made from the bundled HED 8.5.0 in a temporary directory.
 describe('Schema files with missing sections', () => {
   const requiredSections = [

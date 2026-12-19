@@ -18,10 +18,9 @@ import SchemaEntryManager from '../../src/schema/entries/schemaEntryManager'
 import SchemaUnit from '../../src/schema/entries/unit'
 
 // Tag, unit class, value class, schema attribute and schema property names are case-insensitive, both where the name
-// is defined and where it is used; unit and unit modifier names are case-sensitive (HED specification 3.1.5). A
-// case-insensitive name written with different capitalization in two schemas of a merge group names one element, and
-// the merged result uses the spelling of the first schema in the version specification that declares it (HED
-// specification 3.1.2.4).
+// is defined and where it is used; unit and unit modifier names are case-sensitive. A
+// case-insensitive name written with different capitalization in two schemas of a namespace group names one element, and
+// the merged result uses the spelling of the first schema in the version specification that declares it.
 //
 // Fixtures: HED_testaux_1.0.0_name_case_unmerged.xml is the hed-tests testaux 1.0.0 with takesValue, unitClass,
 // valueClass, defaultUnits, allowedCharacter, boolRange and the values auxUnits and auxClass written with other
@@ -90,7 +89,7 @@ describe('Case-insensitive schema names', () => {
     })
   })
 
-  describe('in a merge group', () => {
+  describe('in a namespace group', () => {
     const testaux = ['testaux', '1.0.0', testauxPath]
     const testclash = ['testclash', '26.0.0', testclashPath]
 
@@ -283,14 +282,20 @@ describe('Schema names stored in one spelling at load', () => {
     assert.deepStrictEqual(errorCodes('(Definition/MyDef, (Definition/Other))', schemas), ['DEFINITION_INVALID'])
   })
 
-  it('gives the standard elements of a merged copy and of a standard file the standard spelling', async () => {
-    const standardText = fs.readFileSync('spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml', 'utf8')
-    for (const [name, manager] of [
-      ['timeUnits', 'unitClasses'],
-      ['takesValue', 'attributes'],
-      ['numericClass', 'valueClasses'],
-      ['boolRange', 'properties'],
-    ]) {
+  // One test for each name: each builds three schema groups, and twelve builds in one test came close to or over
+  // jest's five-second limit under coverage.
+  it.each([
+    ['timeUnits', 'unitClasses'],
+    ['takesValue', 'attributes'],
+    ['numericClass', 'valueClasses'],
+    ['boolRange', 'properties'],
+  ])(
+    'gives the standard element %s of a merged copy and of a standard file the standard spelling',
+    async (name, manager) => {
+      const standardText = fs.readFileSync(
+        'spec_tests/hed-tests/json_test_data/test_schemas/hedxml/HED8.5.0.xml',
+        'utf8',
+      )
       const respelled = name[0].toUpperCase() + name.slice(1)
       const mergedPath = writeSchema(
         `HED_testaux_1.0.0_${name}.xml`,
@@ -315,8 +320,8 @@ describe('Schema names stored in one spelling at load', () => {
         assert.strictEqual(schemas.getSchema('').entries[manager].getEntry(name.toLowerCase())?.name, expected, label)
         assert.deepStrictEqual(errorCodes('Item-count/1e, Duration/3 s', schemas), ['VALUE_INVALID'], label)
       }
-    }
-  })
+    },
+  )
 
   it('combines the values of an attribute written in several attribute elements', async () => {
     const pattern =
@@ -380,7 +385,7 @@ describe('Schema names stored in one spelling at load', () => {
   })
 })
 
-describe('Merge groups with merged and unmerged members', () => {
+describe('Namespace groups with merged and unmerged members', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hed-merge-case-'))
   const writeSchema = (name, text) => {
     const filePath = path.join(directory, name)

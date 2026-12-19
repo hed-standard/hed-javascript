@@ -1,5 +1,5 @@
 /**
- * This module checks the rows of the extra sections (Sources, Prefixes and External annotations) of a merge group.
+ * This module checks the rows of the extra sections (Sources, Prefixes and External annotations) of a namespace group.
  * @module schema/extraRows
  */
 
@@ -7,7 +7,7 @@ import { IssueError } from '../issues/issues'
 
 /**
  * The extra sections: the section element, the row element, the section name in the specification, and the fields
- * that make up the key of a row (HED specification 3.1.2.2).
+ * that make up the key of a row.
  * @type {{section: string, row: string, name: string, keyFields: string[]}[]}
  */
 const extraSections = [
@@ -42,8 +42,7 @@ function rowFields(row) {
  * Whether a row of an extra section carries the inLibrary attribute.
  *
  * @param {Object} row The XML element of the row.
- * @returns {boolean} Whether the row has the inLibrary attribute. Schema attribute names are case-insensitive (HED
- *     specification 3.1.5).
+ * @returns {boolean} Whether the row has the inLibrary attribute. Schema attribute names are case-insensitive.
  */
 function hasInLibrary(row) {
   return (row.attribute ?? []).some((attribute) => String(attribute.name?._ ?? '').toLowerCase() === 'inlibrary')
@@ -77,13 +76,13 @@ function differentFields(fields, otherFields, keyFields) {
 }
 
 /**
- * Collect the rows of the standard schema partner of a merge group, by section and comparison key.
+ * Collect the rows of the standard schema partner of a namespace group, by section and comparison key.
  *
  * The partner's rows are those of the base of the group: the rows without the inLibrary attribute of the first
  * merged library file, which holds a copy of its partner, else those of the listed or loaded standard schema. A
  * listed standard schema is not among the schemas when a merged library file is the base.
  *
- * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the merge group.
+ * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the namespace group.
  * @returns {Map<string, Map<string, Map<string, string>>>} The fields of the partner's rows, by section name and key.
  */
 function partnerRows(schemaXmls) {
@@ -114,7 +113,7 @@ function partnerRows(schemaXmls) {
  * Check that rows of an extra section with the same key have the same contents.
  *
  * A row is identified by its key, compared without regard to case. Rows with the same key must have the same
- * contents, in two library schemas of a merge group and in a library schema and its standard schema partner, also
+ * contents, in two library schemas of a namespace group and in a library schema and its standard schema partner, also
  * when the library is loaded alone; other contents fail the load (SCHEMA_LOAD_FAILED). Rows with the same contents
  * are kept once, as the partner's row when the key is the partner's. The inLibrary mark is not compared, and neither
  * is the case of a key. The rows a library contributes are every row of an unmerged file and the rows with the
@@ -122,7 +121,7 @@ function partnerRows(schemaXmls) {
  * file, which loads anyway: each of its rows is compared with the partner and the other libraries, never with each
  * other.
  *
- * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the merge group.
+ * @param {Iterable<Object>} schemaXmls The XML data of the schemas of the namespace group.
  * @throws {IssueError} If two rows with the same key have different contents.
  */
 export default function checkExtraRowConflicts(schemaXmls) {

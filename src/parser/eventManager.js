@@ -245,7 +245,7 @@ export class EventManager {
       ]
     }
 
-    // After an Offset, the anchor's process has ended: only a new Onset can follow (TEMPORAL_TAG_ERROR g and j).
+    // After an Offset, the anchor's process has ended: only a new Onset can follow (TEMPORAL_TAG_ERROR).
     if (currentEvent.type === 'Offset' && event.type !== 'Onset') {
       return [
         BidsHedIssue.fromHedIssue(

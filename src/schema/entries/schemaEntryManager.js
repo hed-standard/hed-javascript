@@ -20,7 +20,7 @@ export default class SchemaEntryManager {
    * Constructor.
    *
    * @param {Map<string, T>} definitions A map of schema entry definitions, keyed by the defined spelling.
-   * @param {boolean} caseInsensitive Whether names are looked up without regard to case (HED specification 3.1.5).
+   * @param {boolean} caseInsensitive Whether names are looked up without regard to case.
    */
   constructor(definitions, caseInsensitive = false) {
     this._definitions = definitions
