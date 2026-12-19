@@ -9,7 +9,7 @@ import semver from 'semver'
 import { IssueError } from '../issues/issues'
 
 /**
- * A namespace name or a library name in a version specification: one or more ASCII letters (specification 3.1.1).
+ * A namespace name or a library name in a version specification: one or more ASCII letters.
  */
 const ASCII_LETTERS = /^[a-zA-Z]+$/
 
@@ -220,10 +220,10 @@ export class SchemasSpec {
    * Add a schema to this specification.
    *
    * A schema name (a library name, or the standard schema) may appear only once in a namespace group, whatever the
-   * versions (specification 3.1.2.4). A specification with a local path is not checked here: its name is known only
+   * versions. A specification with a local path is not checked here: its name is known only
    * once its file is read, and the loader checks it then.
    *
-   * Namespace names are case-insensitive (specification 3.1.1), so the schema is filed under its prefix in lower
+   * Namespace names are case-insensitive, so the schema is filed under its prefix in lower
    * case: `ts:8.5.0` and `TS:lang_1.2.0` are one namespace group.
    *
    * @param {SchemaSpec} schemaSpec A schema specification.

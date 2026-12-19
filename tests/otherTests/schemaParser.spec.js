@@ -49,7 +49,7 @@ const parseError = (xml) => {
 }
 
 describe('Schema layer (realignment phase 3)', () => {
-  // Loading assumes that a schema is compliant and loads it even if it is not (specification 3.1.2.4): an error that
+  // Loading assumes that a schema is compliant and loads it even if it is not: an error that
   // concerns one schema is left to schema validation.
   describe('single-schema errors load', () => {
     it('ignores an attribute that the schema does not define', () => {

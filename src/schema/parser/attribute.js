@@ -49,7 +49,7 @@ export default class AttributeParser extends SchemaEntryParser {
    *
    * A property with a value (inLibrary) marks the library that declares the attribute and is not one of its
    * properties. A property name the schema does not define is kept as an unregistered property of that name, so
-   * that two declarations are compared by the names as written (specification 3.1.2.4).
+   * that two declarations are compared by the names as written.
    *
    * @param {Object} schemaXml The XML for a specific schema.
    * @protected
@@ -59,15 +59,15 @@ export default class AttributeParser extends SchemaEntryParser {
     const namesHere = new Set()
     for (const definition of getDefinitionElements(schemaXml.HED, 'schemaAttribute')) {
       const attributeName = getElementName(definition)
-      // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
-      // 3.1.2.4); the first declaration is kept. Schema attribute names are case-insensitive (specification 3.1.5).
+      // A name listed twice in one schema is a compliance error of that schema, which loads anyway;
+      // the first declaration is kept. Schema attribute names are case-insensitive.
       if (namesHere.has(attributeName.toLowerCase())) {
         continue
       }
       namesHere.add(attributeName.toLowerCase())
       if (unmerged && this.standardNames.has(attributeName.toLowerCase())) {
-        // An unmerged partnered library MUST NOT use a name of its standard partner (specification 7.4.1); such a
-        // library cannot be loaded (specification 3.1.2.4).
+        // An unmerged partnered library MUST NOT use a name of its standard partner; such a
+        // library cannot be loaded.
         IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: attributeName })
       }
       if (
@@ -113,7 +113,7 @@ export default class AttributeParser extends SchemaEntryParser {
    */
   _determineAttributeRecursion(attributeName, properties) {
     // The properties are compared as entries, so a property defined or written with other capitalization is the same
-    // property (HED specification 3.1.5).
+    // property.
     const annotationProperty = this.properties.getEntry('annotationProperty')
     if (annotationProperty !== undefined) {
       return !properties.includes(annotationProperty)

@@ -223,11 +223,11 @@ export default class ParsedHedGroup extends ParsedHedSubstring {
   /**
    * Find the repeated expressions among the items of one level of a HED string or tag group.
    *
-   * Items are compared by their normalized forms, so under the case rule of specification 3.2.3 (3.2.7.4).
-   * Identical Definition groups are not repeated expressions (3.2.8.1): each is a definition of its own, and the
-   * definition manager decides whether copies of one name agree (DEFINITION_INVALID i).
+   * Items are compared by their normalized forms, so under the case rule of a tag expression: names
+   * without regard to case, values exactly as written. Identical Definition groups are not repeated expressions: each is a definition of its own, and the
+   * definition manager decides whether copies of one name agree (DEFINITION_INVALID).
    * A tag or group that holds a `#` placeholder is not a repeated expression either: the placeholder can stand
-   * for any value, so whether it repeats is known only when a row is assembled (3.2.9.3 rule 10).
+   * for any value, so whether it repeats is known only when a row is assembled.
    *
    * @param {ParsedHedSubstring[]} items - The items of one level.
    * @returns {string[]} The normalized forms that occur more than once, sorted, each listed once.

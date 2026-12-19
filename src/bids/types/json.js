@@ -185,7 +185,7 @@ export class BidsSidecar extends BidsJsonFile {
     this.sidecarKeys = new Map(
       Object.entries(this.jsonData)
         .map(([key, value]) => {
-          // A key is a column name exactly as written (specification 3.2.10), so it is never trimmed.
+          // A key is a column name exactly as written, so it is never trimmed.
           if (isPaddedName(key)) {
             IssueError.generateAndThrow('paddedSidecarKey', {
               filePath: this.file?.path,
@@ -399,7 +399,7 @@ export class BidsSidecarKey {
       IssueError.generateAndThrow('illegalSidecarHedType', { sidecarKey: key, filePath: sidecar?.file?.path })
     } else {
       this.categoryMap = new Map(Object.entries(data))
-      // A column value matches a key only when identical (specification 3.2.9.1), so a padded key could only match a
+      // A column value matches a key only when identical, so a padded key could only match a
       // padded value, which is itself an error: it can never annotate a row.
       for (const categoricalKey of this.categoryMap.keys()) {
         if (isPaddedName(categoricalKey)) {
@@ -441,13 +441,13 @@ export class BidsSidecarKey {
    * @private
    */
   _parseValueString(hedSchemas, fullValidation) {
-    // The annotation of a value entry has exactly one # (specification 3.2.9.2), so an empty, blank or n/a one is
-    // PLACEHOLDER_INVALID (c).
+    // The annotation of a value entry has exactly one #, so an empty, blank or n/a one is
+    // PLACEHOLDER_INVALID.
     if (this.valueString.trim() === '' || this.valueString === 'n/a') {
       this.parsedValueString = null
       return [[generateIssue('missingPlaceholder', { string: this.valueString, sidecarKey: this.name })], []]
     }
-    // A dummy entry may be a single HED string that holds only definitions (specification 3.2.8.1), so
+    // A dummy entry may be a single HED string that holds only definitions, so
     // definitions are allowed; the parser refuses a string that mixes definitions with other tags or groups.
     const [parsedString, errorIssues, warningIssues] = parseHedString(
       this.valueString,
@@ -484,7 +484,7 @@ export class BidsSidecarKey {
         })
       }
       if (string === 'n/a') {
-        // A column value with no HED annotation has an entry but contributes nothing to a row (specification 3.2.9.2).
+        // A column value with no HED annotation has an entry but contributes nothing to a row.
         this.parsedCategoryMap.set(value, null)
         continue
       }

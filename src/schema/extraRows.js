@@ -7,7 +7,7 @@ import { IssueError } from '../issues/issues'
 
 /**
  * The extra sections: the section element, the row element, the section name in the specification, and the fields
- * that make up the key of a row (HED specification 3.1.2.2).
+ * that make up the key of a row.
  * @type {{section: string, row: string, name: string, keyFields: string[]}[]}
  */
 const extraSections = [
@@ -42,8 +42,7 @@ function rowFields(row) {
  * Whether a row of an extra section carries the inLibrary attribute.
  *
  * @param {Object} row The XML element of the row.
- * @returns {boolean} Whether the row has the inLibrary attribute. Schema attribute names are case-insensitive (HED
- *     specification 3.1.5).
+ * @returns {boolean} Whether the row has the inLibrary attribute. Schema attribute names are case-insensitive.
  */
 function hasInLibrary(row) {
   return (row.attribute ?? []).some((attribute) => String(attribute.name?._ ?? '').toLowerCase() === 'inlibrary')

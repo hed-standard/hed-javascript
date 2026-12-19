@@ -791,7 +791,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-delay-group-at-delayed-time',
-        explanation: 'A Delay group is checked at its row time plus the delay, as its inner group (3.2.10.3)',
+        explanation: 'A Delay group is checked at its row time plus the delay, as its inner group',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {},
@@ -1044,7 +1044,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-duplicate-extension-case',
-        explanation: 'Tag extensions that differ only in case are the same tag expression (3.2.3)',
+        explanation: 'Tag extensions that differ only in case are the same tag expression',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {},
@@ -1067,7 +1067,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-duplicate-def-name-case',
-        explanation: 'Definition names that differ only in case are the same tag expression (3.2.3)',
+        explanation: 'Definition names that differ only in case are the same tag expression',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {},
@@ -1090,7 +1090,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-duplicate-def-name-case-with-value',
-        explanation: 'The name part of a Def is compared without case and its value exactly (3.2.3)',
+        explanation: 'The name part of a Def is compared without case and its value exactly',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {},
@@ -1114,7 +1114,7 @@ export const bidsTestData = [
       {
         testname: 'valid-values-differ-in-case',
         explanation:
-          'Values are compared as written: Label/abc and Label/ABC differ, so do Def/Acc/4.5 and Def/Acc/4.6 (3.2.3)',
+          'Values are compared as written: Label/abc and Label/ABC differ, so do Def/Acc/4.5 and Def/Acc/4.6',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {},
@@ -1691,7 +1691,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-hed-reference-removed-repeat',
-        explanation: 'Removing the {HED} reference leaves (Red), (Red) (3.2.9.3 rule 10)',
+        explanation: 'Removing the {HED} reference leaves (Red), (Red)',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: { event_code: { HED: { face: '(Red, {HED}), (Red)' } } },
@@ -2704,7 +2704,7 @@ export const bidsTestData = [
       },
       {
         testname: 'valid-definitions-in-single-string-dummy-entry',
-        explanation: 'A dummy entry may be a single HED string that holds only definitions (3.2.8.1)',
+        explanation: 'A dummy entry may be a single HED string that holds only definitions',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -2731,8 +2731,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-definition-in-entry-of-table-column-not-used',
-        explanation:
-          'A definition in the entry of a column the table has is an error even when no row uses it (3.2.8.1)',
+        explanation: 'A definition in the entry of a column the table has is an error even when no row uses it',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -2944,7 +2943,7 @@ export const bidsTestData = [
       },
       {
         testname: 'valid-identical-definitions-in-one-string',
-        explanation: 'Identical Definition groups in one string are one definition, not a repeat (3.2.8.1)',
+        explanation: 'Identical Definition groups in one string are one definition, not a repeat',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -2961,7 +2960,7 @@ export const bidsTestData = [
       },
       {
         testname: 'valid-definition-names-differ-in-case',
-        explanation: 'Definitions of X and x with the same contents are one definition (3.2.8.1)',
+        explanation: 'Definitions of X and x with the same contents are one definition',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -2983,7 +2982,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-definition-names-differ-in-case',
-        explanation: 'Definitions of X and x with different contents conflict (DEFINITION_INVALID i)',
+        explanation: 'Definitions of X and x with different contents conflict (DEFINITION_INVALID)',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -3025,7 +3024,7 @@ export const bidsTestData = [
       },
       {
         testname: 'invalid-different-definitions-in-one-string',
-        explanation: 'Two definitions of X with different contents in one string conflict (DEFINITION_INVALID i)',
+        explanation: 'Two definitions of X with different contents in one string conflict (DEFINITION_INVALID)',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -3841,7 +3840,7 @@ export const bidsTestData = [
   },
   {
     name: 'sidecar-annotation-tests',
-    description: 'Empty, blank and n/a annotations in sidecar entries (specification 3.2.9.2).',
+    description: 'Empty, blank and n/a annotations in sidecar entries.',
     tests: [
       {
         testname: 'valid-categorical-annotation-n/a',

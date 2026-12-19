@@ -2,7 +2,7 @@
  *
  * The schemas of a namespace group are merged while they are parsed: each entry-type parser runs over every schema of
  * the group's {@link HedSchemaXMLCollection} and writes into one map. An element declared by more than one schema is
- * kept once; a later declaration is accepted only if it is equivalent to the first (specification 3.1.2.4).
+ * kept once; a later declaration is accepted only if it is equivalent to the first.
  *
  * @module schema/parser/schemaEntry
  */
@@ -64,7 +64,7 @@ export class SchemaEntryParser {
   _preferredSpellings
 
   /**
-   * Whether the names of this entry type are case-insensitive (HED specification 3.1.5).
+   * Whether the names of this entry type are case-insensitive.
    *
    * Unit class, value class, schema attribute and schema property names are; unit modifier names are not, and tags
    * are handled by their own parser.
@@ -112,8 +112,8 @@ export class SchemaEntryParser {
    * The name under which a new entry of this name is built.
    *
    * For a case-insensitive entry type, a name written with different capitalization in two schemas of a namespace group
-   * takes the spelling of the first schema in the version specification that declares it (HED specification
-   * 3.1.2.4). The schemas are parsed in another order (the base schema, then the merged and then the unmerged
+   * takes the spelling of the first schema in the version specification that declares it.
+   * The schemas are parsed in another order (the base schema, then the merged and then the unmerged
    * libraries), so the spellings are collected from the listed order before parsing.
    *
    * @param {string} name The name as written.
@@ -177,9 +177,8 @@ export class SchemaEntryParser {
   /**
    * The name under which an entry of this name is or would be stored.
    *
-   * For a case-insensitive entry type, a name that differs from a stored one only in capitalization is the same name
-   * (HED specification 3.1.5), and the stored spelling, that of the first schema that declares the element, is kept
-   * (HED specification 3.1.2.4).
+   * For a case-insensitive entry type, a name that differs from a stored one only in capitalization is the same name,
+   * and the stored spelling, that of the first schema that declares the element, is kept.
    *
    * @param {string} name The name as written.
    * @returns {string} The key of entryTypeMap for that name.
@@ -391,7 +390,7 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
    *
    * @param {Iterable<Object>} elements The XML elements.
    * @param {function(Object): string} namer A function giving the name of an element.
-   * @param {boolean} foldCase Whether the names are case-insensitive (HED specification 3.1.5).
+   * @param {boolean} foldCase Whether the names are case-insensitive.
    * @returns {[Map<string, Set<SchemaAttribute>>, Map<string, Map<SchemaAttribute, string[]>>, Map<string, string|undefined>]}
    *     The boolean attributes, value attributes, and descriptions of the elements, keyed by name.
    * @protected
@@ -404,8 +403,8 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
 
     for (const element of elements) {
       const elementName = namer(element)
-      // A name listed twice in one schema is a compliance error of that schema, which loads anyway (specification
-      // 3.1.2.4); the first declaration is kept, so only one declaration per schema reaches the merge comparison.
+      // A name listed twice in one schema is a compliance error of that schema, which loads anyway;
+      // the first declaration is kept, so only one declaration per schema reaches the merge comparison.
       const duplicateKey = SchemaEntryParser._duplicateKey(elementName, foldCase)
       if (namesHere.has(duplicateKey)) {
         continue
@@ -426,7 +425,7 @@ export class SchemaEntryWithAttributesParser extends SchemaEntryParser {
    *
    * @param {Object} element The XML element.
    * @returns {[Set<SchemaAttribute>, Map<SchemaAttribute, string[]>]} The boolean and value attributes. An attribute
-   *     the schema does not define is a compliance error of that schema, which loads anyway (specification 3.1.2.4);
+   *     the schema does not define is a compliance error of that schema, which loads anyway;
    *     it is ignored.
    * @private
    */
@@ -513,8 +512,8 @@ export class SchemaDefinitionEntryParser extends SchemaEntryWithAttributesParser
       const description = descriptions.get(name)
       const existing = this.entryTypeMap.get(this._storedName(name))
       if (schemaXml.HED.$?.unmerged === true && existing !== undefined && !existing.hasAttribute('inLibrary')) {
-        // An unmerged partnered library MUST NOT use a name of its standard partner (specification 7.4.1), except a
-        // unit class it names only to add units; such a library cannot be loaded (specification 3.1.2.4).
+        // An unmerged partnered library MUST NOT use a name of its standard partner, except a
+        // unit class it names only to add units; such a library cannot be loaded.
         if (this._extendsPartnerEntry(description, booleanAttributes, valueAttributes)) {
           continue
         }

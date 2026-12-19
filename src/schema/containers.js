@@ -78,8 +78,7 @@ export class HedSchemas {
    * The imported HED schemas.
    *
    * The empty string key ("") corresponds to the schema with no prefix,
-   * while other keys correspond to the respective prefixes, in lower case (namespace names are case-insensitive,
-   * specification 3.1.1).
+   * while other keys correspond to the respective prefixes, in lower case (namespace names are case-insensitive).
    *
    * @type {Map<string, HedSchema>}
    */

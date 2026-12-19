@@ -76,7 +76,7 @@ export class BidsHedTsvValidator extends BidsValidator {
    * Validate a BIDS TSV file. This method returns the complete issue list for convenience.
    */
   validate() {
-    // A padded, blank or repeated column name makes the rows unassemblable: report it and stop (specification 3.2.10).
+    // A padded, blank or repeated column name makes the rows unassemblable: report it and stop.
     const headerIssues = [
       ...this.tsvFile.paddedColumns.map((column) =>
         generateIssue('paddedTsvColumn', { column: JSON.stringify(column) }),
@@ -91,7 +91,7 @@ export class BidsHedTsvValidator extends BidsValidator {
       return
     }
 
-    // An empty line or a wrong cell count: report every offending line and do not validate the rows (3.2.10).
+    // An empty line or a wrong cell count: report every offending line and do not validate the rows.
     const rowIssues = [
       ...this.tsvFile.emptyLines.map((line) => ({ line, issue: generateIssue('emptyTsvLine', { line }) })),
       ...this.tsvFile.badCellCounts.map(({ line, cells, expected }) => ({
@@ -106,7 +106,7 @@ export class BidsHedTsvValidator extends BidsValidator {
       return
     }
 
-    // Rows out of time order are valid but give one warning for the table (3.2.10.4).
+    // Rows out of time order are valid but give one warning for the table.
     this._checkOnsetOrder()
 
     // Validate the BIDS sidecar if it exists and return if there are errors
@@ -156,8 +156,8 @@ export class BidsHedTsvValidator extends BidsValidator {
    * Report once for the table if the rows of a timeline table are not in time order.
    *
    * A row is out of order when its onset is earlier, by more than ONSET_TOLERANCE, than an onset above it. Rows
-   * whose onset is not a number (`n/a`, empty, or other text) have no time and are skipped (specification 3.2.10.4,
-   * Appendix B ONSETS_UNORDERED a).
+   * whose onset is not a number (`n/a`, empty, or other text) have no time and are skipped
+   * (ONSETS_UNORDERED).
    *
    * @private
    */
@@ -190,7 +190,7 @@ export class BidsHedTsvValidator extends BidsValidator {
    * Report each definition in a sidecar entry whose key is a column of this table.
    *
    * An entry whose top-level key is a column name is a categorical or value entry, so a definition in it is
-   * DEFINITION_INVALID whether or not a row uses its annotation (specification 3.2.8.1). Definitions belong in a
+   * DEFINITION_INVALID whether or not a row uses its annotation. Definitions belong in a
    * dummy entry, whose key is not a column name. The sidecar alone passes, since it cannot know the columns.
    *
    * @private
@@ -259,8 +259,8 @@ export class BidsHedTsvValidator extends BidsValidator {
   /**
    * Report the values with leading or trailing whitespace in the columns that the sidecar annotates with HED.
    *
-   * Values are used exactly as written (specification 3.2.9.1), so a padded value would match no categorical key or
-   * be substituted with its whitespace; it is TABULAR_INVALID (specification 3.2.10.2). Each distinct padded value
+   * Values are used exactly as written, so a padded value would match no categorical key or
+   * be substituted with its whitespace; it is TABULAR_INVALID. Each distinct padded value
    * of a column is reported once, at its first line. The HED column and columns without HED annotations are not
    * checked; `''` and `n/a` are missing values, while a blanks-only value and `n/a ` are padded.
    *
@@ -424,7 +424,7 @@ export class BidsHedTsvValidator extends BidsValidator {
    *
    * In a timeline file a Delay is added to the row's onset and a Duration gives the end time of its group, so
    * both must convert to seconds. A valid unit that has no conversionFactor (month and year in HED 8.4.0)
-   * cannot be placed on the timeline (specification Appendix B, TEMPORAL_TAG_ERROR). A non-numeric value or an
+   * cannot be placed on the timeline (TEMPORAL_TAG_ERROR). A non-numeric value or an
    * invalid unit is a VALUE_INVALID or UNITS_INVALID error when the string is parsed, before this check runs.
    * Non-timeline files never reach this check: Duration may use any valid unit there.
    *
@@ -452,8 +452,8 @@ export class BidsHedTsvValidator extends BidsValidator {
   /**
    * Check for repeated expressions in the event markers of a timeline file.
    *
-   * An event marker is the annotation of all rows at one time (specification 3.2.10.4). A group that contains
-   * Delay is validated as though it were in a row at its row's time plus the delay (3.2.10.3): it is moved to that
+   * An event marker is the annotation of all rows at one time. A group that contains
+   * Delay is validated as though it were in a row at its row's time plus the delay: it is moved to that
    * time, as its group without the Delay tag, and joins the rows there, or the other groups delayed to that time.
    * A single row's own annotation is checked when its ParsedHedString is constructed, so a marker made of one piece
    * is not checked again. An issue names the lines of all rows that supplied the marker's pieces, including the
@@ -480,7 +480,7 @@ export class BidsHedTsvValidator extends BidsValidator {
   /**
    * Split the rows of a timeline file into the pieces of their event markers.
    *
-   * Each top-level group holding Delay is a piece at the row's onset plus the delay (specification 3.2.10.3): the
+   * Each top-level group holding Delay is a piece at the row's onset plus the delay: the
    * inner group of a group whose only top tag is Delay, or the group without its Delay tag when Delay accompanies
    * Onset, Offset, Inset or Duration. Any other group holding Delay stays in its row as written. The rest of the
    * row is one piece at the row's onset; a row without a moved group keeps its annotation as written. A row whose
@@ -540,7 +540,7 @@ export class BidsHedTsvValidator extends BidsValidator {
   /**
    * Join the pieces that form one event marker.
    *
-   * Pieces whose times are equal as numbers form one event marker (specification 3.2.10.4), so `1.0` and `1.00` are
+   * Pieces whose times are equal as numbers form one event marker, so `1.0` and `1.00` are
    * joined. As in hed-python, the pieces are sorted by time and a piece joins the current marker while its time is
    * within ONSET_TOLERANCE of the marker's first time. Each marker keeps its pieces in file order.
    *
@@ -589,9 +589,9 @@ export class BidsHedTsvValidator extends BidsValidator {
   /**
    * Verify that this non-temporal file does not contain any timeline-only tags.
    *
-   * A tag whose reserved-tag row has requiresTimeline is valid only in a table with an onset column (specification
-   * 3.2.8, Appendix A.6). The issue carries the ERROR_CODE of the tag's row: TAG_GROUP_ERROR for Event-context
-   * (3.2.8.5, Appendix B TAG_GROUP_ERROR g), TEMPORAL_TAG_ERROR for the temporal tags. A row holding tags of both
+   * A tag whose reserved-tag row has requiresTimeline is valid only in a table with an onset column.
+   * The issue carries the ERROR_CODE of the tag's row: TAG_GROUP_ERROR for Event-context,
+   * TEMPORAL_TAG_ERROR for the temporal tags. A row holding tags of both
    * kinds gets both issues.
    *
    * @param {BidsTsvElement[]} elements - The elements representing a tsv file (with HED string parsed).

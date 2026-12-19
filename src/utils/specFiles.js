@@ -1,4 +1,4 @@
-/** Checks of the machine-readable files the HED specification publishes (Appendix A.6.1).
+/** Checks of the machine-readable files the HED specification publishes.
  *
  * src/data/json/reserved_tags.json, character_sets.json, and unit_plurals.json are verbatim copies of the
  * specification's files of the same names. Each carries a file version X.Y.Z; a validator must not apply a file
@@ -29,7 +29,7 @@ export function checkFileVersion(data, versionKey, fileName) {
   if (match === null || Number(match[1]) !== SUPPORTED_FILE_MAJOR) {
     IssueError.generateAndThrowInternalError(
       `${fileName} has ${versionKey} ${JSON.stringify(version) ?? 'missing'}; this validator applies only file ` +
-        `version ${SUPPORTED_FILE_MAJOR}.x.x (HED specification Appendix A.6.1)`,
+        `version ${SUPPORTED_FILE_MAJOR}.x.x`,
     )
   }
 }

@@ -1,10 +1,10 @@
-/** The HED character sets of specification section 2.2, loaded from the specification's own file.
+/** The HED character sets, loaded from the specification's own file.
  *
  * src/data/json/character_sets.json is a verbatim copy of the character_sets.json that the HED specification
  * publishes (docs/source/_static/character_sets.json); the character_sets.yml workflow fails when it drifts. Both
  * validators load the same file, so the named sets, the per-class defaults, the whole-value rules and the
  * characters forbidden in a HED string cannot drift between them or from the specification text. A file whose
- * file_version major number is not 1 is refused (Appendix A.6.1).
+ * file_version major number is not 1 is refused.
  *
  * @module schema/characterSets
  */
@@ -44,8 +44,7 @@ const escapeRegExp = (character) => character.replace(/[\\^$.*+?()[\]{}|/]/g, '\
 const own = (object, key) => (Object.hasOwn(object, key) ? object[key] : undefined)
 
 /**
- * Look up a value class by name without regard to case: value class names are case-insensitive (HED specification
- * 3.1.5).
+ * Look up a value class by name without regard to case: value class names are case-insensitive.
  *
  * @param {Object} object An object keyed by value class name.
  * @param {string} className The value class name.
@@ -116,7 +115,7 @@ export class CharacterSets {
   }
 
   /**
-   * Whether a name is a set, an alias, or a single literal character (section 2.2, literal names).
+   * Whether a name is a set, an alias, or a single literal character.
    *
    * @param {string} name A character set name.
    * @returns {boolean}

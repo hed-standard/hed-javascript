@@ -542,7 +542,7 @@ describe('HED schemas', () => {
     })
   })
 
-  describe('Namespace names without case (specification 3.1.1)', () => {
+  describe('Namespace names without case', () => {
     const issueCodes = (issues) => issues.map((issue) => issue.hedCode)
 
     it('a tag prefix matches a namespace in another case', async () => {
@@ -609,7 +609,7 @@ describe('HED schemas', () => {
     })
   })
 
-  describe('Version specifications (specification 3.1.1, SCHEMA_LOAD_FAILED g and h)', () => {
+  describe('Version specifications (SCHEMA_LOAD_FAILED)', () => {
     const thrown = (callback) => {
       try {
         callback()

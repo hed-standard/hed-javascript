@@ -5,7 +5,7 @@ import { beforeAll, describe, it } from '@jest/globals'
 import { buildSchemasFromVersion } from '../../src/schema/init'
 import { parseHedString } from '../../src/parser/parser'
 
-// Specification section 3.1.4.4: the deprecated unitPrefix attribute has no effect on validation. A unit is always
+// The deprecated unitPrefix attribute has no effect on validation. A unit is always
 // written after its value, so "$ 50" has the value "$" and the unit "50".
 describe('A unit with the unitPrefix attribute', () => {
   let hedSchemas

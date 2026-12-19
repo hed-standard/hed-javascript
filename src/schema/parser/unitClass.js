@@ -97,9 +97,9 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
   _parseUnits(schemaXml) {
     // The unit classes of each unit in this schema, compared with those of the earlier schemas of the group below.
     const classesOfUnitsHere = new Map()
-    // A unit class declared twice in one schema is a compliance error of that schema, which loads anyway (specification
-    // 3.1.2.4); as in _parseAttributeElements, only its first declaration is kept, units included.
-    // Unit class names are case-insensitive (specification 3.1.5), so the units are kept by lower-cased class name.
+    // A unit class declared twice in one schema is a compliance error of that schema, which loads anyway;
+    // as in _parseAttributeElements, only its first declaration is kept, units included.
+    // Unit class names are case-insensitive, so the units are kept by lower-cased class name.
     const unitClassesHere = new Set()
     for (const element of this._getDefinitions(schemaXml)) {
       const elementName = getElementName(element)
@@ -121,7 +121,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
         this._checkUnitClass(name, elementName)
         const existing = unitClassUnits.get(name)
         if (schemaXml.HED.$?.unmerged === true && existing !== undefined && !existing.hasAttribute('inLibrary')) {
-          // A unit of the standard partner (specification 7.4.1); such a library cannot be loaded (3.1.2.4).
+          // A unit of the standard partner; such a library cannot be loaded.
           IssueError.generateAndThrow('lazyPartneredSchemaOverloadsStandardEntry', { entryName: name })
         }
         const unit = new SchemaUnit(name, description, booleanAttributes, valueAttributes, this.unitModifiers)
@@ -138,7 +138,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
    * Check that a unit an earlier schema of the group declared is in the same unit class here.
    *
    * The unit class is the parent of a unit, and an element shared by two schemas of a namespace group must have the same
-   * ancestor path in each (specification 3.1.2.4). A unit listed in two unit classes of one schema is a compliance
+   * ancestor path in each. A unit listed in two unit classes of one schema is a compliance
    * error of that schema, which loads anyway, so only the earlier schemas are compared.
    *
    * @param {string} unitName The unit name.
@@ -148,7 +148,7 @@ export default class UnitClassParser extends SchemaDefinitionEntryParser {
    */
   _checkUnitClass(unitName, unitClassName) {
     const earlierClasses = this.unitClassesOfUnit.get(unitName)
-    // Unit class names are case-insensitive (specification 3.1.5).
+    // Unit class names are case-insensitive.
     const sameClass = (name) => name.toLowerCase() === unitClassName.toLowerCase()
     if (earlierClasses !== undefined && ![...earlierClasses].some(sameClass)) {
       IssueError.generateAndThrow('lazyPartneredSchemasShareUnitInDifferentUnitClasses', {

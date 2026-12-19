@@ -10,8 +10,8 @@ import characterSetsData from '../../src/data/json/character_sets.json'
 import SchemaValueClass from '../../src/schema/entries/valueClass'
 import { IssueError } from '../../src/issues/issues'
 
-// src/data/json/character_sets.json is the specification's character_sets.json (section 2.2, Appendix B
-// CHARACTER_INVALID); these tests pin how hed-javascript reads it, following hed-python.
+// src/data/json/character_sets.json is the specification's character_sets.json
+// (CHARACTER_INVALID); these tests pin how hed-javascript reads it, following hed-python.
 describe('Character sets from the published character_sets.json', () => {
   describe('the loader', () => {
     it('compiles every named set as a JavaScript Unicode regular expression', () => {
@@ -111,7 +111,7 @@ describe('Character sets from the published character_sets.json', () => {
     })
   })
 
-  // Specification Appendix A.6.1: refuse a file whose file version major number is not 1.
+  // Refuse a file whose file version major number is not 1.
   describe('file version', () => {
     const withVersion = (fields) => {
       const data = { ...characterSetsData, ...fields }

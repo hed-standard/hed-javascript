@@ -18,10 +18,9 @@ import SchemaEntryManager from '../../src/schema/entries/schemaEntryManager'
 import SchemaUnit from '../../src/schema/entries/unit'
 
 // Tag, unit class, value class, schema attribute and schema property names are case-insensitive, both where the name
-// is defined and where it is used; unit and unit modifier names are case-sensitive (HED specification 3.1.5). A
+// is defined and where it is used; unit and unit modifier names are case-sensitive. A
 // case-insensitive name written with different capitalization in two schemas of a namespace group names one element, and
-// the merged result uses the spelling of the first schema in the version specification that declares it (HED
-// specification 3.1.2.4).
+// the merged result uses the spelling of the first schema in the version specification that declares it.
 //
 // Fixtures: HED_testaux_1.0.0_name_case_unmerged.xml is the hed-tests testaux 1.0.0 with takesValue, unitClass,
 // valueClass, defaultUnits, allowedCharacter, boolRange and the values auxUnits and auxClass written with other

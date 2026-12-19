@@ -127,7 +127,7 @@ export default class TagConverter {
    * Find the last slash of the tag path of a value tag.
    *
    * That is the slash that begins the value, or, for Definition, Def and Def-expand, the slash before the second part
-   * of the value (specification 3.2.2).
+   * of the value.
    *
    * @param {SchemaTag} parentTag - The schema tag that takes the value.
    * @param {number} valueLevelIndex - The index of the level where the value begins.
@@ -142,7 +142,7 @@ export default class TagConverter {
   }
 
   /**
-   * Report a blank next to a slash of the tag path (specification 3.2.2, TAG_INVALID b).
+   * Report a blank next to a slash of the tag path (TAG_INVALID).
    *
    * The tokenizer records every blank next to a slash. One next to a slash of the tag path, including the slash that
    * begins the value, is TAG_INVALID; one next to a slash inside the value is part of the value and is left to the
@@ -184,8 +184,8 @@ export default class TagConverter {
           msg: 'Tag extensions must have a parent in the HED schema.',
         })
       }
-      // A reserved tag that takes no value is not extended, even by "#" (TAG_EXTENSION_INVALID c); any other "#"
-      // here stands where its parent has no placeholder child (PLACEHOLDER_INVALID d).
+      // A reserved tag that takes no value is not extended, even by "#" (TAG_EXTENSION_INVALID); any other "#"
+      // here stands where its parent has no placeholder child (PLACEHOLDER_INVALID).
       if (parentTag !== undefined && this.special.noExtensionTags.has(parentTag.name)) {
         this._throwExtensionNotAllowed(parentTag, tagLevelIndex)
       }
@@ -253,7 +253,7 @@ export default class TagConverter {
    * Check that a level of an extension is not a "#" placeholder.
    *
    * A "#" after an extension term (Item/Blech/#) or in place of one (Item/#) has no placeholder child to stand for,
-   * so it is PLACEHOLDER_INVALID in every context (specification 3.2.5 rule 5).
+   * so it is PLACEHOLDER_INVALID in every context.
    *
    * @param {number} index - The index of the level.
    * @throws {IssueError} If the level is a placeholder.
@@ -313,7 +313,7 @@ export default class TagConverter {
    *
    * A letter is A-Z or a-z, or any Unicode letter when the schema's name class allows non-ASCII characters
    * (standard schema 8.3.0 and later). A term without one (3, 1-2, an Arabic-Indic digit) reads as a value
-   * (specification 3.2.5 rule 6). The letter test is the Unicode one for every schema: a name class without
+   * (TAG_EXTENSION_INVALID). The letter test is the Unicode one for every schema: a name class without
    * non-ASCII characters has already rejected them, so only ASCII letters can count there.
    *
    * @param {number} index - The index of the level.

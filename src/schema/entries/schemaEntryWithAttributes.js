@@ -71,7 +71,7 @@ export default class SchemaEntryWithAttributes extends SchemaEntry {
   valueAttributeNames
 
   /**
-   * The boolean attribute names, lower-cased: schema attribute names are case-insensitive (HED specification 3.1.5).
+   * The boolean attribute names, lower-cased: schema attribute names are case-insensitive.
    * @type {Set<string>}
    */
   _foldedBooleanAttributeNames
@@ -127,7 +127,7 @@ export default class SchemaEntryWithAttributes extends SchemaEntry {
     if (this._foldedBooleanAttributeNames.symmetricDifference(other._foldedBooleanAttributeNames).size > 0) {
       return false
     }
-    // Attribute names are compared lower-cased (HED specification 3.1.5).
+    // Attribute names are compared lower-cased.
     const compared = (entry) =>
       [...entry._foldedValueAttributeNames].filter(([name]) => !SchemaEntryWithAttributes._IGNORED_FOLDED.has(name))
     const ours = compared(this)

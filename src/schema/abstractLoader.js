@@ -139,7 +139,7 @@ export default class AbstractHedSchemaLoader {
     // merged file, the base is the listed standard schema, else the partner loaded below.
     let baseSchemaXml = mergedLibrarySchemas.shift() ?? standardSchema
     // The schemas in the order of the version specification, which decides the spelling of a name written with
-    // different capitalization (specification 3.1.2.4); a partner the loader adds comes first.
+    // different capitalization; a partner the loader adds comes first.
     let listedSchemaXmls = xmlData
     // The standard tags take the spelling of the standard partner's own file, not that of a
     // merged library file's copy of it.

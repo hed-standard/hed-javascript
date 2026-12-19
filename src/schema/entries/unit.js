@@ -7,12 +7,12 @@ import { checkFileVersion } from '../../utils/specFiles'
  *
  * src/data/json/unit_plurals.json is a verbatim copy of the unit_plurals.json that the HED specification publishes
  * (docs/source/_static/unit_plurals.json); the unit_plurals.yml workflow fails when it drifts. No plural is derived
- * by a rule (specification section 3.1.4.4): a unit name that is a key has that plural, a unit name that is not a
+ * by a rule: a unit name that is a key has that plural, a unit name that is not a
  * key has none, and a unit symbol is never a key.
  *
  * @param {Object} data The parsed content of a unit_plurals.json file.
  * @returns {Map<string, string>} The plural of each listed unit name, by name (case-sensitive).
- * @throws {IssueError} An internalError if the file's file_version major number is not 1 (Appendix A.6.1).
+ * @throws {IssueError} An internalError if the file's file_version major number is not 1.
  */
 export function readUnitPlurals(data) {
   checkFileVersion(data, 'file_version', 'unit_plurals.json')
@@ -216,7 +216,7 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
    * Whether this unit has the unitPrefix attribute.
    *
    * @deprecated The unitPrefix attribute is deprecated and has no effect on validation: a unit is always written
-   *     after its value (specification 3.1.4.4).
+   *     after its value.
    * @returns {boolean} Whether this unit has the unitPrefix attribute.
    */
   get isPrefixUnit() {
@@ -247,7 +247,7 @@ export default class SchemaUnit extends SchemaEntryWithAttributes {
   }
 
   /**
-   * Unit and unit modifier names are case-sensitive (HED specification 3.1.5).
+   * Unit and unit modifier names are case-sensitive.
    *
    * @returns {boolean} True.
    */

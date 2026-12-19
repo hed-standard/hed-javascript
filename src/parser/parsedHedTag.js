@@ -106,7 +106,7 @@ export default class ParsedHedTag extends ParsedHedSubstring {
   }
 
   /**
-   * Build the normalized form of this tag: its short form under the case rule of specification 3.2.3.
+   * Build the normalized form of this tag: its short form, names without regard to case and the value as written.
    *
    * The schema part is in the schema's case. A tag extension and the name of a definition (the part after
    * Definition, Def or Def-expand) are lowercased; a value, including the value after a definition name, is kept as
@@ -184,7 +184,7 @@ export default class ParsedHedTag extends ParsedHedSubstring {
     // Check if this could have a two-level value
     const [value, rest] = this._getSplitValue(remainder, reserved)
     this._splitValue = rest
-    // After a Definition name only # may follow (specification 3.2.8.1, DEFINITION_INVALID l).
+    // After a Definition name only # may follow (DEFINITION_INVALID).
     if (ReservedChecker.valueForms.get(this.schemaTag.name)?.secondPart === 'placeholder' && rest && rest !== '#') {
       IssueError.generateAndThrow('invalidDefinition', {
         definition: this.originalTag,
@@ -217,7 +217,7 @@ export default class ParsedHedTag extends ParsedHedSubstring {
     } else if (problem) {
       IssueError.generateAndThrow('invalidValue', { tag: this.originalTag, msg: problem.msg })
     }
-    // A reserved tag may limit its value: Delay and Duration are not negative (TEMPORAL_TAG_ERROR p).
+    // A reserved tag may limit its value: Delay and Duration are not negative (TEMPORAL_TAG_ERROR).
     reserved.checkValueLimits(this.schemaTag.name, actualValueString, this.originalTag)
   }
 
@@ -275,8 +275,8 @@ export default class ParsedHedTag extends ParsedHedSubstring {
    * so its value converts only when a unit is written.
    *
    * In a unit class none of whose units has a conversionFactor (timeUnits in HED 8.0.0), an unmodified form of
-   * the default unit or of an SI unit of the class (s, second, seconds) converts with factor 1 (specification
-   * 3.2.8.4); a modified form (ms) or another unit (minute) does not convert.
+   * the default unit or of an SI unit of the class (s, second, seconds) converts with factor 1;
+   * a modified form (ms) or another unit (minute) does not convert.
    *
    * @returns {number|null} The value in default units, or null if the tag takes no value, the value is not
    *     numeric, the unit is invalid, the unit has no conversionFactor (such as month or year), or the value
@@ -467,7 +467,7 @@ export default class ParsedHedTag extends ParsedHedSubstring {
   }
 
   /**
-   * The names of the deprecated unit and unit modifiers in this tag's value (ELEMENT_DEPRECATED b).
+   * The names of the deprecated unit and unit modifiers in this tag's value (ELEMENT_DEPRECATED).
    *
    * @returns {string[]} The unit's name if it has deprecatedFrom, then the name of each SI modifier used that has it.
    */
