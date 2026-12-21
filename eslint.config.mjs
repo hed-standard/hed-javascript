@@ -21,6 +21,7 @@ export default [
   globalIgnores(['src/data/*'], 'Ignore Source Data Directory'),
   globalIgnores(['spec_tests/hed-tests/**/*'], 'Ignore hed-tests Submodule'),
   globalIgnores(['.status/**/*'], 'Ignore Working Notes Directory'),
+  globalIgnores(['.github/modernize/**/*'], 'Ignore Generated Modernize Runtime Directory'),
   ...compat.extends('eslint:recommended', 'prettier'),
   {
     plugins: {
