@@ -147,7 +147,7 @@ export class BidsHedTsvValidator extends BidsValidator {
     }
     this._validateDataset(bidsEvents)
     if (this.errors.length === 0 && this.tsvFile.mergedSidecar?.hasHedData) {
-      this._checkMissingHedWarning()
+      this._checkMissingSpliceColumnWarnings()
       this._checkMissingValueWarnings()
     }
   }
@@ -220,13 +220,20 @@ export class BidsHedTsvValidator extends BidsValidator {
   }
 
   /**
-   * Check for a warning if the HED column is used as a splice but no HED column exists.
+   * Warn for each column referenced in curly braces in the sidecar that this file does not have (SIDECAR_KEY_MISSING).
    * @private
    */
-  _checkMissingHedWarning() {
-    // Check for HED column used as splice but no HED column
-    if (this.tsvFile.mergedSidecar.columnSpliceReferences.has('HED') && !this.tsvFile.parsedTsv.has('HED')) {
-      this.warnings.push(BidsHedIssue.fromHedIssue(generateIssue('hedUsedAsSpliceButNoTsvHed', {}), this.tsvFile.file))
+  _checkMissingSpliceColumnWarnings() {
+    for (const columnName of this.tsvFile.mergedSidecar.columnSpliceReferences) {
+      if (this.tsvFile.parsedTsv.has(columnName)) {
+        continue
+      }
+      const filePath = this.tsvFile.file?.path
+      const issue =
+        columnName === 'HED'
+          ? generateIssue('hedUsedAsSpliceButNoTsvHed', { filePath })
+          : generateIssue('sidecarSpliceColumnMissing', { column: columnName, filePath })
+      this.warnings.push(BidsHedIssue.fromHedIssue(issue, this.tsvFile.file))
     }
   }
 
@@ -248,7 +255,11 @@ export class BidsHedTsvValidator extends BidsValidator {
         const values = '[' + missingValues.join(', ') + ']'
         this.warnings.push(
           BidsHedIssue.fromHedIssue(
-            generateIssue('sidecarKeyMissing', { sidecarKey: columnName, values: values }),
+            generateIssue('sidecarKeyMissing', {
+              sidecarKey: columnName,
+              values: values,
+              filePath: this.tsvFile.file?.path,
+            }),
             this.tsvFile.file,
           ),
         )
