@@ -27,6 +27,10 @@
                <name>unitClass</name>
                <value>AuxUnits</value>
             </attribute>
+            <attribute>
+               <name>valueClass</name>
+               <value>numericClass</value>
+            </attribute>
          </node>
       </node>
    </schema>
