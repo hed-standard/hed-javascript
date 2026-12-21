@@ -1335,7 +1335,8 @@ export const bidsTestData = [
       },
       {
         testname: 'splice-of-non-existent-column',
-        explanation: 'A splice corresponds to a non-existent column in the tsv, but should not result in empty tag.',
+        explanation:
+          '(Warning) A splice corresponds to a non-existent column in the tsv, but should not result in empty tag.',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -1356,7 +1357,17 @@ export const bidsTestData = [
         eventsString: 'onset\tduration\tevent_code\n' + '19\t6\tball\n25\t5\tface\n',
         sidecarErrors: [],
         tsvErrors: [],
-        comboErrors: [],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('sidecarSpliceColumnMissing', {
+              column: 'ball_type',
+              filePath: 'splice-of-non-existent-column.tsv',
+            }),
+            {
+              path: 'splice-of-non-existent-column.tsv',
+            },
+          ),
+        ],
       },
       {
         testname: 'valid-curly-brace-in-sidecar-with-tsv-n/a',
@@ -1483,9 +1494,14 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [],
         comboErrors: [
-          BidsHedIssue.fromHedIssue(generateIssue('hedUsedAsSpliceButNoTsvHed', {}), {
-            path: 'valid-HED-curly-brace-but-tsv-has-no-HED-column.tsv',
-          }),
+          BidsHedIssue.fromHedIssue(
+            generateIssue('hedUsedAsSpliceButNoTsvHed', {
+              filePath: 'valid-HED-curly-brace-but-tsv-has-no-HED-column.tsv',
+            }),
+            {
+              path: 'valid-HED-curly-brace-but-tsv-has-no-HED-column.tsv',
+            },
+          ),
         ],
       },
       {
@@ -1515,8 +1531,8 @@ export const bidsTestData = [
         ],
       },
       {
-        testname: 'valid-curly-brace-but-splice-column-missing',
-        explanation: 'Curly braces but one of them for a splice that has no tsv column.',
+        testname: 'curly-brace-splice-column-missing-from-tsv',
+        explanation: '(Warning) Curly braces but one of them for a splice that has no tsv column.',
         schemaVersion: '8.4.0',
         definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
         sidecar: {
@@ -1537,7 +1553,17 @@ export const bidsTestData = [
         eventsString: 'onset\tduration\tevent_code\tHED\n4.5\t0\tface\tBlue\n5.0\t0\tball\tGreen, Def/MyColor\n',
         sidecarErrors: [],
         tsvErrors: [],
-        comboErrors: [],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('sidecarSpliceColumnMissing', {
+              column: 'ball_type',
+              filePath: 'curly-brace-splice-column-missing-from-tsv.tsv',
+            }),
+            {
+              path: 'curly-brace-splice-column-missing-from-tsv.tsv',
+            },
+          ),
+        ],
       },
       {
         testname: 'invalid-curly-brace-in-HED-tsv-column',
@@ -3789,7 +3815,11 @@ export const bidsTestData = [
         tsvErrors: [],
         comboErrors: [
           BidsHedIssue.fromHedIssue(
-            generateIssue('sidecarKeyMissing', { sidecarKey: 'event_code', values: '[ball, bat]' }),
+            generateIssue('sidecarKeyMissing', {
+              sidecarKey: 'event_code',
+              values: '[ball, bat]',
+              filePath: 'tsv-has-categorical-value-missing-from-sidecar.tsv',
+            }),
             {
               path: 'tsv-has-categorical-value-missing-from-sidecar.tsv',
             },
@@ -3813,9 +3843,43 @@ export const bidsTestData = [
         sidecarErrors: [],
         tsvErrors: [],
         comboErrors: [
-          BidsHedIssue.fromHedIssue(generateIssue('hedUsedAsSpliceButNoTsvHed', {}), {
-            path: 'hed-used-as-splice-but-no-tsv-hed.tsv',
-          }),
+          BidsHedIssue.fromHedIssue(
+            generateIssue('hedUsedAsSpliceButNoTsvHed', { filePath: 'hed-used-as-splice-but-no-tsv-hed.tsv' }),
+            {
+              path: 'hed-used-as-splice-but-no-tsv-hed.tsv',
+            },
+          ),
+        ],
+      },
+      {
+        testname: 'column-used-as-splice-but-no-tsv-column',
+        explanation: '(Warning) {response_time} appears in sidecar but no response_time column in tsv',
+        schemaVersion: '8.4.0',
+        definitions: ['(Definition/Acc/#, (Acceleration/# m-per-s^2, Red))', '(Definition/MyColor, (Label/Pie))'],
+        sidecar: {
+          event_code: {
+            HED: {
+              face: 'Red, {response_time}',
+              ball: 'Blue',
+            },
+          },
+          response_time: {
+            HED: 'Label/#',
+          },
+        },
+        eventsString: 'onset\tduration\tevent_code\n4.5\t0\tface\n5.0\t0\tball\n',
+        sidecarErrors: [],
+        tsvErrors: [],
+        comboErrors: [
+          BidsHedIssue.fromHedIssue(
+            generateIssue('sidecarSpliceColumnMissing', {
+              column: 'response_time',
+              filePath: 'column-used-as-splice-but-no-tsv-column.tsv',
+            }),
+            {
+              path: 'column-used-as-splice-but-no-tsv-column.tsv',
+            },
+          ),
         ],
       },
       {
