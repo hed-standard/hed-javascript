@@ -50,6 +50,8 @@ The husky pre-commit hook runs pretty-quick on staged `src/` files, `npm test` a
 - The type-declaration tests need a fresh `npm run build` first.
 - Changes reach `main` only by pull request.
 - CI fails on any tracked text file with CRLF line endings. `.gitattributes` and `.editorconfig` keep files LF.
+- Do not cite a hed-specification section number, appendix letter or reason letter in source code, comments, error messages, tests or user documentation. They go stale when the specification is reorganized. State the rule in words or name the error code (`TEMPORAL_TAG_ERROR`); a link to an error code's entry in the published specification is fine. Two exceptions: an entry of `CHANGELOG.md` is a dated record and may name the section or reason as it was at that release, and the files copied from hed-specification and hed-schemas (`src/data/json/`, `src/data/schemas/`) and the test schemas in `tests/schemaData/` keep their text.
+- No comment, test name or message cites a working ruling, a person, or a `.status/` decision or plan.
 
 ## Related repositories
 
@@ -83,3 +85,4 @@ None of them are vendored here except the submodule; a session that needs one mu
 - Show evidence, not assertions: the command you ran and its actual output.
 - When reporting a finding or a change, give the file name and line number.
 - Do not commit, push, or create branches unless asked.
+- Work goes on the current branch, never on `main`. If the current branch is `main`, ask before editing.

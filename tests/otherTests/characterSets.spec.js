@@ -216,7 +216,7 @@ describe('Character sets from the published character_sets.json', () => {
       assert.isUndefined(issue, 'a vertical bar is value-text')
     })
 
-    it('allows non-ASCII before 8.3.0 only where the value class does (Kay, 2026-10-19)', () => {
+    it('allows non-ASCII before 8.3.0 only where the value class does', () => {
       const schemas = schemasByVersion.get('8.2.0')
       assert.deepEqual(codes('Description/café', schemas), [])
       assert.deepEqual(codes('Label/café', schemas), ['CHARACTER_INVALID'])
