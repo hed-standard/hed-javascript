@@ -7,7 +7,7 @@ import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
 import { parseHedString } from '../../src/parser/parser'
 
 // The validators never refuse a schema for a compliance fault: older published schemas have many. A value class
-// that cannot be used as written falls back silently to textClass (Kay, 2026-11-05).
+// that cannot be used as written falls back silently to textClass.
 describe('Value class fallback for schema faults', () => {
   const codes = (hedString, schemas) =>
     parseHedString(hedString, schemas, false, false, true)[1].map((issue) => issue.hedCode)
