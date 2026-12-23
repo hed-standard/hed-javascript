@@ -4,6 +4,7 @@
  */
 
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
+import valid from 'semver/functions/valid'
 
 import { IssueError } from '../issues/issues'
 
@@ -26,7 +27,7 @@ const requiredSections = [
  *
  * @param {string} data The XML data.
  * @returns {Object} The schema XML data.
- * @throws {IssueError} If the data is not well-formed XML or lacks a required section.
+ * @throws {IssueError} If the data is not well-formed XML, lacks a required section, or its header has no valid version.
  */
 export default function parseSchemaXML(data) {
   const validation = XMLValidator.validate(data)
@@ -76,6 +77,7 @@ export default function parseSchemaXML(data) {
 
   const xmlData = parser.parse(data)
   checkSections(xmlData)
+  checkHeaderVersion(xmlData)
   setParent(xmlData.HED)
   return xmlData
 }
@@ -95,6 +97,24 @@ function checkSections(xmlData) {
     if (typeof root !== 'object' || root === null || !(section in root)) {
       IssueError.generateAndThrow('missingSchemaSection', { section })
     }
+  }
+}
+
+/**
+ * Check that the header of the schema file has a version and that it is a semantic version.
+ *
+ * @param {Object} xmlData The parsed XML data, whose HED element is known to exist.
+ * @throws {IssueError} If the header has no version or the version is not a semantic version.
+ */
+function checkHeaderVersion(xmlData) {
+  // The parsed header may have no attributes, and the attribute value processor turns a version written "true" or
+  // "false" into a boolean.
+  const version = xmlData.HED.$?.version
+  if (version === undefined) {
+    IssueError.generateAndThrow('missingSchemaHeaderVersion')
+  }
+  if (typeof version !== 'string' || valid(version) === null) {
+    IssueError.generateAndThrow('invalidSchemaHeaderVersion', { version: String(version) })
   }
 }
 
