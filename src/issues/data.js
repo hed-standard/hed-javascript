@@ -425,7 +425,7 @@ const issueData = {
   missingSchemaSection: {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
-    message: issueMessageTemplate`The schema file has no "${'section'}" element. Every section but sources, prefixes and external annotations is required, even if empty.`,
+    message: issueMessageTemplate`The schema file has no "${'section'}" element. Every section but the prologue, epilogue, sources, prefixes and external annotations is required, even if empty.`,
   },
   missingSchemaHeaderVersion: {
     hedCode: 'SCHEMA_LOAD_FAILED',
@@ -436,6 +436,11 @@ const issueData = {
     hedCode: 'SCHEMA_LOAD_FAILED',
     level: 'error',
     message: issueMessageTemplate`The schema file header version "${'version'}" is not a semantic version (major.minor.patch).`,
+  },
+  invalidSchemaHeaderWithStandard: {
+    hedCode: 'SCHEMA_LOAD_FAILED',
+    level: 'error',
+    message: issueMessageTemplate`The schema file header withStandard "${'withStandard'}" is not a semantic version (major.minor.patch).`,
   },
   unsupportedStandardSchemaVersion: {
     hedCode: 'SCHEMA_LOAD_FAILED',

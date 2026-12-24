@@ -11,7 +11,7 @@ import { SchemaSpec, SchemasSpec } from '../../src/schema/specs'
 import { IssueError } from '../../src/issues/issues'
 
 // Every XML schema file has its section elements; SCHEMA_SECTION_MISSING
-// says only the sources, prefixes and external annotations may be missing at load. A file that is not well-formed
+// says only the prologue, epilogue, sources, prefixes and external annotations may be missing at load. A file that is not well-formed
 // XML or lacks a required section fails to load with SCHEMA_LOAD_FAILED, naming the problem. The broken
 // files are made from the bundled HED 8.5.0 in a temporary directory.
 describe('Schema files with missing sections', () => {
@@ -23,7 +23,7 @@ describe('Schema files with missing sections', () => {
     'schemaAttributeDefinitions',
     'propertyDefinitions',
   ]
-  const optionalSections = ['schemaSources', 'schemaPrefixes', 'externalAnnotations']
+  const optionalSections = ['prologue', 'epilogue', 'schemaSources', 'schemaPrefixes', 'externalAnnotations']
 
   const xml = fs.readFileSync(path.join(__dirname, '../../src/data/schemas/HED8.5.0.xml'), 'utf8')
   const sectionPattern = (section) => new RegExp(`<${section}>[\\s\\S]*?</${section}>`)
@@ -56,6 +56,9 @@ describe('Schema files with missing sections', () => {
     expect(error).toBeInstanceOf(IssueError)
     expect(error.issue.hedCode).toBe('SCHEMA_LOAD_FAILED')
     expect(error.issue.parameters.error).toContain(`no "${section}" element`)
+    expect(error.issue.parameters.error).toContain(
+      'Every section but the prologue, epilogue, sources, prefixes and external annotations is required',
+    )
   })
 
   it('should fail to load a file without a HED element', async () => {
