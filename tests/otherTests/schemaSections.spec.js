@@ -75,6 +75,36 @@ describe('Schema files with missing sections', () => {
     expect(error.issue.parameters.error).toContain('not well-formed XML')
   })
 
+  describe.each([
+    ['empty', '<name></name>'],
+    ['blank', '<name>  </name>'],
+    ['missing', ''],
+  ])('with a name that is %s', (kind, replacement) => {
+    it.each([
+      ['node', '<node>'],
+      ['attribute', '<attribute>'],
+      ['unitClassDefinition', '<unitClassDefinition>'],
+      ['unit', '<unit>'],
+      ['unitModifierDefinition', '<unitModifierDefinition>'],
+      ['valueClassDefinition', '<valueClassDefinition>'],
+      ['schemaAttributeDefinition', '<schemaAttributeDefinition>'],
+      ['property', '<property>'],
+      ['propertyDefinition', '<propertyDefinition>'],
+    ])('should fail to load when it is the name of the "%s" element', async (element, tag) => {
+      const text = xml.replace(new RegExp(`(${tag}\\s*)<name>[^<]*</name>`), (_, start) => start + replacement)
+      expect(text).not.toBe(xml)
+      const error = await loadError(`${kind}_${element}`, text)
+      expect(error).toBeInstanceOf(IssueError)
+      expect(error.issue.hedCode).toBe('SCHEMA_LOAD_FAILED')
+      expect(error.issue.parameters.error).toContain(`a "${element}" element with an empty name or no name`)
+    })
+  })
+
+  it('should name the element that contains the one without a name', async () => {
+    const error = await loadError('nested', xml.replace('<name>Sensory-event</name>', ''))
+    expect(error.issue.parameters.error).toContain('in the "node" element "Event"')
+  })
+
   it('should load a file with an empty section and no optional sections', async () => {
     let text = xml.replace(sectionPattern('propertyDefinitions'), '<propertyDefinitions/>')
     for (const section of optionalSections) {

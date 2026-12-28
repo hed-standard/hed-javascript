@@ -5,7 +5,7 @@
 import { BidsHedIssue } from '../types/issues'
 import ParsedHedString from '../../parser/parsedHedString'
 import { parseHedString } from '../../parser/parser'
-import { replaceColumnReferences } from '../../parser/parseUtils'
+import { getTagListString, replaceColumnReferences } from '../../parser/parseUtils'
 import { generateIssue, IssueError } from '../../issues/issues'
 import { getCharacterCount } from '../../utils/string.js'
 import { BidsValidator } from './validator'
@@ -143,7 +143,7 @@ export class BidsHedSidecarValidator extends BidsValidator {
    * @private
    */
   _checkPlaceholders(sidecarKeyName, hedString) {
-    const numberPlaceholders = getCharacterCount(hedString.hedString, '#')
+    const numberPlaceholders = BidsHedSidecarValidator._countPlaceholders(hedString)
     const sidecarKey = this.sidecar.sidecarKeys.get(sidecarKeyName)
     // A dummy entry of definitions, a dictionary or a single string, is not a value entry: the placeholders of a
     // definition are checked with the definition.
@@ -177,7 +177,30 @@ export class BidsHedSidecarValidator extends BidsValidator {
   }
 
   /**
-   * Validate this sidecar's curly braces -- checking recursion and missing columns.
+   * Count the placeholders of an annotation.
+   *
+   * The `#` of a `Def-expand` tag and the `#` in the inner group of the same `Def-expand` group stand for one value,
+   * so such a group counts as one placeholder, as the `Def` tag it is the expanded form of does.
+   *
+   * @param {ParsedHedString} hedString - The parsed HED string object to count placeholders in.
+   * @returns {number} The number of placeholders.
+   * @private
+   */
+  static _countPlaceholders(hedString) {
+    // A `#` inside curly braces is part of a column name.
+    let count = getCharacterCount(hedString.hedString.replace(/\{[^{}]*}/g, ''), '#')
+    for (const topGroup of hedString.tagGroups) {
+      for (const group of topGroup.subParsedGroupIterator('Def-expand')) {
+        if (group.defExpandTags.some((tag) => tag.originalTag.includes('#'))) {
+          count -= getCharacterCount(group.originalTag, '#') - 1
+        }
+      }
+    }
+    return count
+  }
+
+  /**
+   * Validate this sidecar's curly braces -- checking recursion, missing columns and referenced definitions.
    *
    * @returns {BidsHedIssue[]} All issues found.
    * @private
@@ -207,6 +230,33 @@ export class BidsHedSidecarValidator extends BidsValidator {
       }
     }
 
+    issues.push(...this._checkReferencedDefinitions())
+    return issues
+  }
+
+  /**
+   * Report each definition in an entry that curly braces reference.
+   *
+   * The name in curly braces is the name of a column, so the entry is a column's and may not hold a definition.
+   *
+   * @returns {BidsHedIssue[]} One issue for each definition, however many annotations reference its entry.
+   * @private
+   */
+  _checkReferencedDefinitions() {
+    const issues = []
+    for (const reference of this.sidecar.columnSpliceReferences) {
+      const hedData = this.sidecar.parsedHedData.get(reference)
+      const parsedStrings = hedData instanceof Map ? [...hedData.values()] : [hedData]
+      for (const group of parsedStrings.flatMap((parsedString) => parsedString?.definitions ?? [])) {
+        const definition = getTagListString(group.definitionTags)
+        issues.push(
+          BidsHedIssue.fromHedIssue(
+            generateIssue('definitionInReferencedEntry', { definition, sidecarKey: reference }),
+            this.sidecar.file,
+          ),
+        )
+      }
+    }
     return issues
   }
 
@@ -217,10 +267,11 @@ export class BidsHedSidecarValidator extends BidsValidator {
    * substituted, one referenced column at a time, every other reference removed. A referenced value column is
    * substituted with its template, `#` unfilled; `{HED}` is only removed, since its content is known only per row.
    * So the number of strings checked is one more than the sum of the referenced columns' annotations, not their
-   * product. Only repeated expressions are checked: the reserved-tag group rules and anything else that depends on
-   * the other columns of a row are checked when the row is assembled.
+   * product. When the annotation references a single column, each substitution of an annotation of that column, `n/a`
+   * included, gets every check. Any other is checked only for repeated expressions, since the annotation may rely on
+   * the removed columns being filled; its other errors are found when a row is assembled.
    *
-   * @returns {BidsHedIssue[]} One issue for each annotation that has a repeated expression under some substitution.
+   * @returns {BidsHedIssue[]} One issue for each annotation that is invalid under some substitution.
    * @private
    */
   _validateSubstitutions() {
@@ -238,19 +289,22 @@ export class BidsHedSidecarValidator extends BidsValidator {
   }
 
   /**
-   * Check one annotation under the substitutions a row can make and report the first repeated expression found.
+   * Check one annotation under the substitutions a row can make and report the first error found.
    *
    * @param {string} columnName - The column whose annotation is checked.
    * @param {ParsedHedString} annotation - The annotation, with curly-brace references.
-   * @returns {BidsHedIssue[]} An issue for the first substitution that has a repeated expression, or none.
+   * @returns {BidsHedIssue[]} An issue for the first substitution that is invalid, or none.
    * @private
    */
   _checkSubstitutions(columnName, annotation) {
-    for (const [substitution, substituted] of this._substitutions(annotation)) {
+    // An annotation that is invalid as written is reported by the full validation of the sidecar, not again here.
+    const [, ownIssues] = parseHedString(annotation.hedString, this.hedSchemas, false, true, true)
+    for (const [substitution, substituted, isComplete] of this._substitutions(annotation)) {
       if (substituted === '') {
         continue
       }
-      const [, errorIssues] = parseHedString(substituted, this.hedSchemas, false, true, false)
+      const everyCheck = isComplete && ownIssues.length === 0
+      const [, errorIssues] = parseHedString(substituted, this.hedSchemas, false, true, everyCheck)
       const repeat = errorIssues.find((issue) => issue.internalCode === 'duplicateTag')
       if (repeat !== undefined) {
         const issue = generateIssue('duplicateTagInSubstitution', {
@@ -262,6 +316,15 @@ export class BidsHedSidecarValidator extends BidsValidator {
         })
         return [BidsHedIssue.fromHedIssue(issue, this.sidecar.file, { filePath: this.sidecar?.file?.path })]
       }
+      if (everyCheck && errorIssues.length > 0) {
+        return [
+          BidsHedIssue.fromHedIssue(errorIssues[0], this.sidecar.file, {
+            sidecarKey: columnName,
+            hedString: annotation.hedString,
+            filePath: this.sidecar?.file?.path,
+          }),
+        ]
+      }
     }
     return []
   }
@@ -270,12 +333,12 @@ export class BidsHedSidecarValidator extends BidsValidator {
    * The substitutions a row can make in one annotation, the removal of every reference first.
    *
    * @param {ParsedHedString} annotation - The annotation, with curly-brace references.
-   * @yields {Array} A description of each substitution and the substituted string.
+   * @yields {Array} A description of each substitution, the substituted string, and whether it gets every check.
    * @private
    */
   *_substitutions(annotation) {
     const template = annotation.hedString
-    yield ['every curly-brace reference is removed', replaceColumnReferences(template, () => undefined)]
+    yield ['every curly-brace reference is removed', replaceColumnReferences(template, () => undefined), false]
     const references = new Set(annotation.columnSplices.map((splice) => splice.originalTag))
     for (const reference of references) {
       const referencedData = this.sidecar.parsedHedData.get(reference)
@@ -286,12 +349,15 @@ export class BidsHedSidecarValidator extends BidsValidator {
         for (const [value, valueAnnotation] of referencedData) {
           if (valueAnnotation !== null) {
             replacements.push([`the annotation of "${value}"`, valueAnnotation.hedString])
+          } else if (this.sidecar.sidecarKeys.get(reference)?.categoryMap?.get(value) === 'n/a') {
+            // Null also stands for an annotation with an error of its own, which is left out.
+            replacements.push([`the annotation of "${value}"`, 'n/a'])
           }
         }
       }
       for (const [description, replacement] of replacements) {
         const substituted = replaceColumnReferences(template, (name) => (name === reference ? replacement : undefined))
-        yield [`"{${reference}}" is replaced by ${description}`, substituted]
+        yield [`"{${reference}}" is replaced by ${description}`, substituted, references.size === 1]
       }
     }
   }
