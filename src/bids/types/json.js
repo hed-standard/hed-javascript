@@ -9,6 +9,7 @@ import { BidsFile } from './file'
 import BidsHedSidecarValidator from '../validator/sidecarValidator'
 import { IssueError, addIssueParameters, generateIssue } from '../../issues/issues'
 import { DefinitionManager, Definition } from '../../parser/definitionManager'
+import { getTagListString } from '../../parser/parseUtils'
 import { isPaddedName } from '../../utils/string'
 import { isJsonObject, isStringRecord } from '../../utils/types'
 
@@ -502,7 +503,35 @@ export class BidsSidecarKey {
         errors.push(...defIssues)
       }
     }
+    errors.push(...this._checkMixedEntry())
     return [errors, warnings]
+  }
+
+  /**
+   * Check that an entry with definitions has no other annotation.
+   *
+   * Each annotation of the entry has been checked by itself, so an annotation with a definition holds only
+   * definitions. An `n/a` annotation is not a definition. An annotation that could not be parsed has its own error
+   * and is not counted.
+   *
+   * @returns {Issue[]} One issue if the entry has both a definition and another annotation, or none.
+   * @private
+   */
+  _checkMixedEntry() {
+    const parsedStrings = [...this.parsedCategoryMap.values()]
+    const definition = parsedStrings.flatMap((parsedString) => parsedString?.definitions ?? []).at(0)
+    if (definition === undefined) {
+      return []
+    }
+    for (const [value, string] of this.categoryMap) {
+      const parsedString = this.parsedCategoryMap.get(value)
+      if (string === 'n/a' || (parsedString && parsedString.definitions.length === 0)) {
+        return [
+          generateIssue('definitionInMixedEntry', { definition: getTagListString(definition.definitionTags), string }),
+        ]
+      }
+    }
+    return []
   }
 
   /**

@@ -11,7 +11,7 @@ import ParsedHedString from '../../parser/parsedHedString'
 import ParsedHedGroup from '../../parser/parsedHedGroup'
 import { generateIssue } from '../../issues/issues'
 import { ReservedChecker } from '../../parser/reservedChecker'
-import { getTagListString, replaceColumnReferences } from '../../parser/parseUtils'
+import { getTagListString, replaceColumnReferences, replacePlaceholders } from '../../parser/parseUtils'
 import { EventManager, onsetValue } from '../../parser/eventManager'
 
 /**
@@ -118,7 +118,7 @@ export class BidsHedTsvValidator extends BidsValidator {
       if (this.errors.length > 0) {
         return
       }
-      // Only the table says which sidecar keys are column names, so this is checked here and not in the sidecar.
+      // Only the table gives every column name; the sidecar check knows only the columns that curly braces reference.
       this._validateDefinitionColumns()
       if (this.errors.length > 0) {
         return
@@ -191,7 +191,7 @@ export class BidsHedTsvValidator extends BidsValidator {
    *
    * An entry whose top-level key is a column name is a categorical or value entry, so a definition in it is
    * DEFINITION_INVALID whether or not a row uses its annotation. Definitions belong in a
-   * dummy entry, whose key is not a column name. The sidecar alone passes, since it cannot know the columns.
+   * dummy entry, whose key is not a column name. The sidecar alone fails only if curly braces reference the entry.
    *
    * @private
    */
@@ -364,8 +364,8 @@ export class BidsHedTsvValidator extends BidsValidator {
           return
         }
         checkedValues.add(columnValue)
-        // A function replacer inserts the value literally: a value such as "$&" is data, not a replacement pattern.
-        const columnString = columnData.hedString.replace('#', () => columnValue)
+        // Every # is replaced: a valid entry has a second one only in a Def-expand group, for the same value.
+        const columnString = replacePlaceholders(columnData.hedString, columnValue)
         const [parsedString, errorIssues, warningIssues] = parseHedString(
           columnString,
           this.hedSchemas,
@@ -807,7 +807,7 @@ export class BidsHedTsvParser {
       }
 
       if (columnValues instanceof ParsedHedString) {
-        const columnString = columnValues.hedString.replace('#', () => rowColumnValue)
+        const columnString = replacePlaceholders(columnValues.hedString, rowColumnValue)
         columnMap.set(columnName, columnString)
       } else if (columnValues instanceof Map) {
         columnMap.set(columnName, columnValues.get(rowColumnValue)?.hedString)
