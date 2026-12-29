@@ -148,6 +148,14 @@ export class DefinitionChecker {
       return [generateIssue('invalidDefinitionForbidden', { tag: errorTag, tagGroup: group })]
     }
 
+    // A definition cannot contain a tag with the unique attribute, own or inherited, at any level.
+    if (errorTag.schemaTag.name === 'Definition') {
+      const uniqueTag = group.allTags.find((tag) => tag.hasAttribute('unique'))
+      if (uniqueTag) {
+        return [generateIssue('uniqueTagInDefinition', { tag: uniqueTag, definition: errorTag, tagGroup: group })]
+      }
+    }
+
     // Def-expand group cannot have any column splices. (Definition tags have already been checked.)
     if (group.defExpandTags.length > 0) {
       const columnSplices = [...group.columnSpliceIterator()]
