@@ -262,6 +262,10 @@ testSpecs`.
 
 ### Fixed
 
+- A definition whose contents hold, at any level, a tag with the `unique`
+  attribute, own or inherited, is DEFINITION_INVALID (the new issue
+  `uniqueTagInDefinition`). It was accepted, except that `Event-context` was
+  reported as TAG_GROUP_ERROR.
 - Rows of the extra sections (Sources, Prefixes and External annotations)
   with the same key must have the same contents, in two partnered library
   schemas of one namespace group and in a library schema and its standard schema

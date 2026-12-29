@@ -126,6 +126,38 @@ describe('Inherited unique and topLevelTagGroup attributes', () => {
 
   // TAG_GROUP_ERROR: a top-level group holds at most one tag with
   // topLevelTagGroup; a tag and its descendant count as two.
+  // DEFINITION_INVALID: the contents of a definition hold no tag with unique, own or inherited, at any level.
+  describe('a definition holds no unique tag (DEFINITION_INVALID)', () => {
+    const cases = [
+      ['(Definition/Apple, (Uniq-thing))', ['DEFINITION_INVALID']],
+      ['(Definition/Apple, (Red, (Uniq-thing)))', ['DEFINITION_INVALID']],
+      ['(Definition/Apple, (Uniq-child))', ['DEFINITION_INVALID']],
+      ['(Definition/Apple, (Uniq-thing, Uniq-child))', ['DEFINITION_INVALID']],
+      ['(Definition/Apple, (Event-context, Red))', ['DEFINITION_INVALID']],
+      ['(Definition/Apple, (Uniq-thing-other))', []],
+      ['(Definition/Apple, (Red, (Blue)))', []],
+    ]
+    it.each(cases)('sidecar "%s" gives %j', (hedString, expected) => {
+      assert.deepEqual(validateSidecar(hedString), expected)
+    })
+    it.each(cases)('external definition "%s" gives %j', (hedString, expected) => {
+      const [, issues] = Definition.createDefinition(hedString, inheritSchemas)
+      assert.deepEqual(errorCodes(issues), expected)
+    })
+
+    it('names the definition and the tag in the message', () => {
+      const [, issues] = Definition.createDefinition('(Definition/Apple, (Red, (Uniq-child)))', inheritSchemas)
+      assert.lengthOf(issues, 1)
+      assert.equal(issues[0].internalCode, 'uniqueTagInDefinition')
+      assert.include(issues[0].message, 'Definition/Apple')
+      assert.include(issues[0].message, 'Uniq-child')
+    })
+
+    it('allows a unique tag beside the use of a definition', () => {
+      assert.isEmpty(validateString('Def/MyColor, Uniq-thing'))
+    })
+  })
+
   describe('one topLevelTagGroup tag per top-level group (TAG_GROUP_ERROR)', () => {
     const cases = [
       ['(Top-thing, Top-child)', ['TAG_GROUP_ERROR']],

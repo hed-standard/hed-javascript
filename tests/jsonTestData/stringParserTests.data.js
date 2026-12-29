@@ -909,9 +909,10 @@ export const parseTestData = [
         definitionsAllowed: true,
         fullValidation: false,
         errors: [
-          generateIssue('invalidTopLevelTagGroupTag', {
+          generateIssue('uniqueTagInDefinition', {
             tag: 'Event-context',
-            string: '(Definition/Blech, (Event-context, (Blue)))',
+            definition: 'Definition/Blech',
+            tagGroup: '(Definition/Blech, (Event-context, (Blue)))',
           }),
         ],
         warnings: [],
